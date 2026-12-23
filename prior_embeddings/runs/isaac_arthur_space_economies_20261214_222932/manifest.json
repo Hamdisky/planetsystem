@@ -1,0 +1,33 @@
+{
+  "active_run_tag": "isaac_arthur_space_economies_20261214_222932",
+  "source_dir": "C:\\Users\\Hamdi\\Desktop\\Projects\\Terraform\\isaac_arthur_space_economies",
+  "simulator_root": "C:\\Users\\Hamdi\\Desktop\\Projects\\Terraform",
+  "created_at": "2026-12-14T22:29:34.959972",
+  "txt_only": true,
+  "balanced_sampling": true,
+  "num_files_discovered": 23,
+  "num_files_sampled": 23,
+  "num_concepts": 227,
+  "max_chunks_cap": 21000,
+  "dimensions": 128,
+  "chunk_words": 750,
+  "structural_axes": [
+    "commons_vs_enclosure",
+    "autonomy_vs_centralism",
+    "social_solidarity_vs_individualism",
+    "orthodoxy_vs_syncretism",
+    "precaution_vs_acceleration",
+    "institutional_order_vs_critical_rupture"
+  ],
+  "tradition_counts": {
+    "science_cosmos_paradigms": 206,
+    "political_economy_inequality": 106,
+    "liberal_republican_statecraft": 48,
+    "critical_surveillance_tech": 16,
+    "constitutional_law": 24,
+    "postcolonial_decolonial": 20,
+    "islamic_thought": 3,
+    "general_intellectual": 4
+  },
+  "archive_path": "C:\\Users\\Hamdi\\Desktop\\Projects\\Terraform\\prior_embeddings\\runs\\isaac_arthur_space_economies_20261214_222932"
+}

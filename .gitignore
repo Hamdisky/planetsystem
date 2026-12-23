@@ -1,0 +1,21 @@
+# Python bytecode & caches
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+.venv/
+venv/
+env/
+
+# Local third-party / reference clones (install via pip instead)
+Repo_Refinements_1/
+turchin/
+oikoumene/
+OmniaCore/
+
+# OS / editor artifacts
+.DS_Store
+Thumbs.db
+*.tmp
+*.bak
+*.log

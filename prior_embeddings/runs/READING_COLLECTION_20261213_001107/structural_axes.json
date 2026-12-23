@@ -1,0 +1,208 @@
+{
+  "axes_spec": {
+    "commons_vs_enclosure": {
+      "negative_label": "Commons / Trusteeship / Public Goods",
+      "positive_label": "Private Property / Enclosure / Patents",
+      "neg_terms": [
+        "commons",
+        "waqf",
+        "zakat",
+        "public good",
+        "stewardship",
+        "amanah",
+        "collective",
+        "redistribut"
+      ],
+      "pos_terms": [
+        "property rights",
+        "patent",
+        "private property",
+        "enclosure",
+        "capitalist",
+        "market",
+        "contract"
+      ]
+    },
+    "autonomy_vs_centralism": {
+      "negative_label": "Asymmetric Autonomy / Plurinationalism / Devolution",
+      "positive_label": "Centralized Sovereignty / Unitary Command",
+      "neg_terms": [
+        "autonomy",
+        "devolution",
+        "federalism",
+        "plurinational",
+        "self-determination",
+        "subsidiarity",
+        "local"
+      ],
+      "pos_terms": [
+        "sovereignty",
+        "unitary",
+        "centralized",
+        "supreme",
+        "state of exception",
+        "command",
+        "leviathan"
+      ]
+    },
+    "social_solidarity_vs_individualism": {
+      "negative_label": "Solidarity / Ummah / Class & Ecological Embeddedness",
+      "positive_label": "Individual Autonomy / Atomistic Rights",
+      "neg_terms": [
+        "solidarity",
+        "ummah",
+        "class",
+        "worker",
+        "community",
+        "relational",
+        "kinship",
+        "inequality"
+      ],
+      "pos_terms": [
+        "individual",
+        "autonomy",
+        "liberty",
+        "self-interest",
+        "merit",
+        "choice",
+        "agency"
+      ]
+    },
+    "orthodoxy_vs_syncretism": {
+      "negative_label": "Doctrinal Rigor / Canon / Orthodoxy",
+      "positive_label": "Hybridity / Syncretism / Paradigm Shift",
+      "neg_terms": [
+        "orthodoxy",
+        "canon",
+        "fundamental",
+        "pure",
+        "dogma",
+        "scripture",
+        "precedent",
+        "stare decisis"
+      ],
+      "pos_terms": [
+        "hybrid",
+        "syncret",
+        "paradigm",
+        "translation",
+        "creole",
+        "evolution",
+        "reform",
+        "reinterpretation"
+      ]
+    },
+    "precaution_vs_acceleration": {
+      "negative_label": "Ecological / Ethical Precaution & Limits",
+      "positive_label": "Technological Acceleration & Frontier Expansion",
+      "neg_terms": [
+        "precaution",
+        "limits",
+        "ecology",
+        "sustainability",
+        "crisis",
+        "harm",
+        "restraint",
+        "vulnerability"
+      ],
+      "pos_terms": [
+        "progress",
+        "innovation",
+        "expansion",
+        "frontier",
+        "automation",
+        "efficiency",
+        "terraforming"
+      ]
+    },
+    "institutional_order_vs_critical_rupture": {
+      "negative_label": "Institutional Stability / Rule of Law / Order",
+      "positive_label": "Critical Critique / Constituent Rupture / Emancipation",
+      "neg_terms": [
+        "rule of law",
+        "stability",
+        "order",
+        "institution",
+        "legality",
+        "constitutionalism",
+        "procedure"
+      ],
+      "pos_terms": [
+        "revolution",
+        "hegemony",
+        "coloniality",
+        "emancipation",
+        "critique",
+        "rupture",
+        "oppression",
+        "constituent"
+      ]
+    }
+  },
+  "tradition_structural_profiles": {
+    "constitutional_law": {
+      "commons_vs_enclosure": 0.0289,
+      "autonomy_vs_centralism": 0.224,
+      "social_solidarity_vs_individualism": -0.0219,
+      "orthodoxy_vs_syncretism": 0.0816,
+      "precaution_vs_acceleration": -0.0209,
+      "institutional_order_vs_critical_rupture": -0.2198
+    },
+    "science_cosmos_paradigms": {
+      "commons_vs_enclosure": 0.0374,
+      "autonomy_vs_centralism": 0.0797,
+      "social_solidarity_vs_individualism": -0.0404,
+      "orthodoxy_vs_syncretism": 0.2763,
+      "precaution_vs_acceleration": -0.018,
+      "institutional_order_vs_critical_rupture": 0.0329
+    },
+    "political_economy_inequality": {
+      "commons_vs_enclosure": 0.0412,
+      "autonomy_vs_centralism": 0.1385,
+      "social_solidarity_vs_individualism": -0.1714,
+      "orthodoxy_vs_syncretism": 0.1172,
+      "precaution_vs_acceleration": -0.0086,
+      "institutional_order_vs_critical_rupture": -0.1687
+    },
+    "critical_surveillance_tech": {
+      "commons_vs_enclosure": 0.0226,
+      "autonomy_vs_centralism": 0.1402,
+      "social_solidarity_vs_individualism": 0.0087,
+      "orthodoxy_vs_syncretism": 0.0993,
+      "precaution_vs_acceleration": -0.0223,
+      "institutional_order_vs_critical_rupture": -0.2039
+    },
+    "general_intellectual": {
+      "commons_vs_enclosure": 0.0081,
+      "autonomy_vs_centralism": 0.0341,
+      "social_solidarity_vs_individualism": 0.0503,
+      "orthodoxy_vs_syncretism": -0.0178,
+      "precaution_vs_acceleration": -0.027,
+      "institutional_order_vs_critical_rupture": -0.135
+    },
+    "islamic_thought": {
+      "commons_vs_enclosure": 0.032,
+      "autonomy_vs_centralism": 0.2343,
+      "social_solidarity_vs_individualism": -0.0272,
+      "orthodoxy_vs_syncretism": 0.07,
+      "precaution_vs_acceleration": -0.024,
+      "institutional_order_vs_critical_rupture": -0.2398
+    },
+    "liberal_republican_statecraft": {
+      "commons_vs_enclosure": 0.0788,
+      "autonomy_vs_centralism": 0.1439,
+      "social_solidarity_vs_individualism": 0.0528,
+      "orthodoxy_vs_syncretism": 0.1029,
+      "precaution_vs_acceleration": -0.0492,
+      "institutional_order_vs_critical_rupture": -0.1607
+    },
+    "postcolonial_decolonial": {
+      "commons_vs_enclosure": 0.0173,
+      "autonomy_vs_centralism": 0.1034,
+      "social_solidarity_vs_individualism": -0.0122,
+      "orthodoxy_vs_syncretism": 0.1312,
+      "precaution_vs_acceleration": 0.0041,
+      "institutional_order_vs_critical_rupture": -0.1993
+    }
+  }
+}

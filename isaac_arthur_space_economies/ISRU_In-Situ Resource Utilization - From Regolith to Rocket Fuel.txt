@@ -1,0 +1,267 @@
+ISRU: In-Situ Resource Utilization - From Regolith to Rocket Fuel
+
+Chapter 1: Intro
+0:011 secondIn order to succeed in space, we must be  able to produce as much as possible on-site,   or ‘in situ’, but what are the most critical  resources to harvest and how do we do it?
+0:1616 secondsToday we’re discussing ISRU, or In-Situ Resource  Utilization, which includes the collection,  
+0:2222 secondsprocessing, storing, and use of materials found  or manufactured on other astronomical bodies,  
+0:2828 secondssuch as the Moon, or Mars, or  Asteroids, or even the Sun itself.  
+0:3434 secondsToday we’ll be looking at 8 broad categories of  ISRU: Providing Shelter, Extraction of Volatiles,  
+0:4141 secondsRegolith Processing, Energy Production,  Manufacturing and Construction, Agriculture,  
+0:4747 secondsPropellant Production, and Starlifting, and  we’ll go over them in that order because   I feel it loosely represents your priority  list, as for instance Shelter and extraction  
+0:5656 secondsof volatiles are what you need to avoid almost  immediately dying from a lack of protection from  
+1:011 minute, 1 secondradiation and vacuum, and to get air and water  to breathe and drink. And speaking of drinks,  
+1:081 minute, 8 secondsyou might want to grab one, and a  snack, to enjoy for today's episode.  You will have brought those on your  journey and presumably have some reserves,  
+1:161 minute, 16 secondsbut they’re your thinnest and shortest  margin, you can’t live long without either.  
+1:211 minute, 21 secondsAlternatively I’ve put starlifting at the end  because while it is your ultimate ISRU option,   short of something probably impossible like raw  matter and energy production right out of the  
+1:311 minute, 31 secondsquantum foam or vacuum, but also requires truly  epic engineering and infrastructure to get going. 
+1:381 minute, 38 secondsAlong with talking about the types of ISRU  and how to accomplish them, we also want to   contemplate some of the philosophies involved.  For instance, ISRU can support both human and  
+1:471 minute, 47 secondsrobotic space missions, but a lot of the ISRU  we’d like to do for humans is stuff we’d like   to have going before any human even sets  foot there, or which were easy and foolproof  
+1:581 minute, 58 secondsoptions that could expand out from a ship on  landing there in the same was a recreational   vehicle can park and start expanding and unpacking  sections or gear or hooking up to power or water.
+2:092 minutes, 9 secondsAnd a lot of that depends on how capable our  robots and AI systems are. The more autonomous  
+2:152 minutes, 15 secondsthey become, the more ISRU infrastructure they  can establish in advance—digging shelters,  
+2:202 minutes, 20 secondsprocessing volatiles, or even constructing  or assembling living quarters, launchpads,  
+2:252 minutes, 25 secondssolar arrays, or greenhouses. This isn’t just a  question of physical dexterity or rugged design,  
+2:312 minutes, 31 secondsbut also of decision-making: machines  that can adapt to unanticipated terrain,   identify usable resources, or improvise  when a tool breaks. In the long run,  
+2:422 minutes, 42 secondsintelligent automation could allow ISRU operations  to flourish even on hazardous or distant worlds,   where it’s impractical or too  dangerous to send people first.
+2:522 minutes, 52 secondsAt a key level, especially earlier on, ISRU can  significantly reduce the cost and increase the  
+2:582 minutes, 58 secondssustainability of space exploration by minimizing  the amount of materials that need to be launched  
+3:033 minutes, 3 secondsfrom Earth. But ultimately our goal isn’t to just  make exploratory missions and science efforts  
+3:093 minutes, 9 secondscheaper, but to open the door to pioneers and  businesses looking to build new lives and good   prospects out among the stars, with bigger  communities and civilizations to follow.
+Chapter 2: Shelter
+3:213 minutes, 21 secondsThis begins with providing Shelter, and often is  going to be needed for robotic missions too. As  
+3:263 minutes, 26 secondsan example, the James Webb Telescope needs to be  sheltered from sunlight and heat while performing  
+3:323 minutes, 32 secondsits observations, and so it takes advantage of  pre-existing shelter - Earth’s L2 Lagrange point  
+3:383 minutes, 38 secondswith the Sun - which is every bit ISRU as taking  advantage of a crater to build your base in. L2  
+3:453 minutes, 45 secondsis a local resource the James Webb Telescope  Utilizes to get its job done better or cheaper,  
+3:503 minutes, 50 secondsand it also has that big sunshield to  further protect it from light and heat,   which can be incredibly light since it’s deep  in space away from wind and gravity. Indeed we  
+4:004 minutesoften have to build sturdier than needed in  space so that a device made here can survive  
+4:064 minutes, 6 secondsbeing here and being launched from here, a  problem something made in situ doesn't have. 
+4:124 minutes, 12 secondsBut how much better if a probe could land  on a small asteroid, use it for shade,   and extract materials to build more  extensive and robust sun shields? 
+4:214 minutes, 21 secondsIn space, we need shelter mostly from hot  and cold, too much light or too dangerous  
+4:274 minutes, 27 secondsof spectrums and radiation, which can be photons  or charged particles, and we need protection from  
+4:334 minutes, 33 secondsbigger clumps of particles, micrometeors, that  might be hitting ten times faster than a bullet,  
+4:384 minutes, 38 secondsand even when tiny, might act as a powerful  erosive force on equipment or domes. 
+4:444 minutes, 44 secondsNow as mentioned, this can include non-obvious  shelter, like the James Webb Space Telescope and  
+4:504 minutes, 50 secondsEarth’s shadow, and could be for a robotic probe  digging into a small crater for protection of  
+4:554 minutes, 55 secondsinstruments, but we usually mean people. Now whatever ship they came in probably   provides the initial shelter, and unless its a  simple lander or shuttle from a larger craft,  
+5:065 minutes, 6 secondsprobably was very complete in that capacity since  people probably lived in it for many days if not  
+5:115 minutes, 11 secondsmonths or years first, but in most cases ideally  you want to not land large spaceships on rocks or  
+5:185 minutes, 18 secondsice balls, and you want to have minimal shuttles  or landers, preferably two for redundancy.  So you want them to be able to unload everyone  fast and with everything they need to get shelter  
+5:285 minutes, 28 secondsfor themselves going and to support that landing  operation, like getting a landing pad ready as   regolith in places where there’s no weather  tends to be composed of sharp particles that  
+5:375 minutes, 37 secondsdamage everything they touch, and which get blow  everywhere under the force of landing rocket.   We’ll cover that more in our construction  section, but for shelter we tend to assume  
+5:475 minutes, 47 secondsa crater is a good first spot, as it’s readily  accessible - whereas a lava tube requires a bit  
+5:525 minutes, 52 secondsmore work to get at, and the crater covers you  from more angles than a flat or elevated spot  
+5:585 minutes, 58 secondswould. It also provides facilities built nearby  a blast cover if a rocket explodes on the pad. 
+6:056 minutes, 5 secondsInflatable structures are one very good initial  approach, as they let you get air and pressure   and get out of suits for a bit, but they can  puncture easily, and while a small hole is  
+6:156 minutes, 15 secondsnot going to be hard to patch, and can be made  quite robust, we tend to assume the intent is  
+6:216 minutes, 21 secondsto use them temporarily or cover them over with  additional rock or ice. In low gravity areas,  
+6:276 minutes, 27 secondsyou could have very thick shells over top  requiring very little support, and even   someone using a shovel might not have much problem  scooping out sufficient regolith to cover a fairly  
+6:366 minutes, 36 secondsbig habitat in a fairly short time. Though again,  regolith particles are often unweathered and sharp  
+6:426 minutes, 42 secondsand likely to slice your inflatable up. Using existing caves or lava tubes is also   a good approach, but we can dig or melt  into them too. This is early operations,  
+6:536 minutes, 53 secondswe’re not thinking of grand homes or factories  or operational bases yet, or glass domes for  
+6:586 minutes, 58 secondsgrowing food or rotating segments to provide  gravity by spin or enhance what’s already there,  
+7:047 minutes, 4 secondsjust basic shelter, something you could survive  in for several days or in a pinch make work for  
+7:107 minutes, 10 secondsmonths. You don’t necessarily want anything  permanent yet either, as you may need to move.  
+7:157 minutes, 15 secondsYou might be a roving explorer living in something  akin to a tracked vehicle or you might only want  
+7:217 minutes, 21 secondsto be in a spot for a few days to get a landing  pad or access to ice set up before shifting base  
+7:267 minutes, 26 secondsa bit further away to a better spot for residence…  which is never too close to your landing pad,  
+7:327 minutes, 32 secondsthat’s not exactly a safe operation. Again why  crater rim walls are a nice natural barrier for  
+7:387 minutes, 38 secondscontaining blasts or protecting from them. This initial base might include landing,   popping a tent open to inflate, then shoveling  regolith on it, or it could be a planet with  
+7:477 minutes, 47 secondssome air and gravity where you’re ship lands  on an ice pad and then sucks up the water it   just melted with its rockets to spray over  an inflatable or skeletal frame to make an  
+7:567 minutes, 56 secondsigloo with. It could also be that you drop a  probe with a nuclear power source to melt or   dig caves for you and take the other material  to build landing pads. You might dig into a  
+8:078 minutes, 7 secondscrater rim wall and use the material you  dug out as building material for shelter   on the rim just outside that crater. You can  build a much larger hollow structure from the  
+8:168 minutes, 16 secondsmaterial you dig out to make a cave than the  size of that dug out cave, even with thick   walls on that structure. Thick walls protect from  radiation, micrometeors, and air and heat loss. 
+8:278 minutes, 27 secondsOr gain too, you could survive on an airless world  like mercury, blasted by the sun, by finding a  
+8:348 minutes, 34 secondscrater and extending a reflective umbrella shade  over it, one whose supports are poor conductors of  
+8:398 minutes, 39 secondsheat, and then hanging yourself or your tent down  from that shade or up on stilts from the floor,  
+8:458 minutes, 45 secondslike a simple version of our mushroom habitat, and  in deep space, far from warmth, such a reflective  
+8:518 minutes, 51 secondsshade might be inverted into a parabolic dish to  focus more sunlight into some ice cavern you dug  
+8:578 minutes, 57 secondsout, or indeed to help you dig it out by melting  ice at the focal point, or sublimating it into  
+9:029 minutes, 2 secondsvapor on airless worlds. A compaction machine  able to ram regolith into bricks or sturdy flat  
+9:099 minutes, 9 secondssurfaces, or ways to make something like concrete  out of local materials, is also invaluable. 
+9:159 minutes, 15 secondsIn situ isn’t about making everything you need  on site, though that’s ideal, and the other half  
+9:209 minutes, 20 secondsof it is the compact and easy toolbox for survival  and getting going. Some 10 square meter inflatable  
+9:279 minutes, 27 secondsquilt with a reflective side and absorptive  side might only need to way a hundred grams   or a quarter of pound and be inflatable off  your expended breathing gas, carbon dioxide  
+9:379 minutes, 37 secondsor simply oxygen rich with it that you can't  easily scrub or recycle, it might fold up into  
+9:429 minutes, 42 secondssome small pouch that’s ubiquitous on space suits. It’s also a good reminder that in situ is not just  
+9:489 minutes, 48 secondsabout bringing the right tools or making use of  the resources at that site, but also reusing and  
+9:549 minutes, 54 secondsrepurposing your existing gears and supplies, and  recycling the expended ones. You need more air to  
+10:0110 minutes, 1 secondbreathe and water to drink, but your exhaled and  expelled gas and liquid still has value, so you   also want some way to store them too, as you need  shelters for your spare air, water, and waste.
+10:1410 minutes, 14 secondsAll the better if those reserves can be kept  smaller because you’re very good at recycling   and of course, at ISRU in general to get new ones  if your reserves get compromised. But recycling  
+10:2410 minutes, 24 secondsisn’t just a bonus—it’s a vital form of in-situ  resource utilization. Nearly everything a human  
+10:3010 minutes, 30 secondscrew discards, from food scraps to packaging to  CO₂ exhaled into the air, has the potential to be  
+10:3610 minutes, 36 secondsreclaimed. Compact, modular recycling units  might extract water from sweat and waste,  
+10:4210 minutes, 42 secondsrecover rare metals from electronics, or break  down plastics into reusable polymers. Even  
+10:4710 minutes, 47 secondswaste heat from machinery can be recaptured  for climate control or water processing. In  
+10:5310 minutes, 53 secondsthe closed-loop ecosystems of space habitats,  trash isn’t garbage—it’s raw material waiting   to be reused. Or a new resource, like  the methane given off by various waste.
+11:0511 minutes, 5 secondsSpeaking of that, extraction of volatiles  generally means getting air, water, and fuel,   and tends to focus mostly on  water, ammonia, and methane,  
+Chapter 3: Extraction of Volatiles
+11:1411 minutes, 14 secondswhich are generally super-abundant everywhere  that’s not too close to the sun. They’re made   of hydrogen, the most abundant substance in  the universe, plus either oxygen, nitrogen,  
+11:2311 minutes, 23 secondsor carbon, which are also very abundant. It is not  limited to those, and can include hydrogen gas,  
+11:2911 minutes, 29 secondsnitrogen gas, carbon dioxide, or even something  like hydrogen sulfide, which might be blasting out  
+11:3511 minutes, 35 secondsof a volcano on some place like Jupiter’s moon Io Volatiles derives from the Latin word ‘volatilis’  
+11:4211 minutes, 42 secondswhich means ‘to fly’, and in scientific contexts,  it describes materials that can easily evaporate  
+11:4711 minutes, 47 secondsor sublimate, turning from a liquid or solid  into a gas at relatively low temperatures.  
+11:5311 minutes, 53 secondsThe volatility of a substance is a critical  factor in planetary science, astrophysics,   and the search for life, as it influences  the composition of planetary atmospheres,  
+12:0312 minutes, 3 secondsthe presence of liquids on planetary surfaces, and  the potential for habitable environments. In ISRU,  
+12:1112 minutes, 11 secondsidentifying and utilizing volatiles is essential  for supporting human life and operations on other  
+12:1612 minutes, 16 secondsplanets or moons, or asteroids or spaceships  and space habitats for that matter. Knowing  
+12:2212 minutes, 22 secondswhat you can cannibalize from your ship’s stores  to replace a vital loss is also a type of ISRU. 
+12:2912 minutes, 29 secondsWater is a critical one, because besides  being what you and I are mostly made of,   along with everything we eat and drink, it’s  also very easy to turn into breathable oxygen  
+12:3812 minutes, 38 secondsand fuel for rockets or vehicles, or fuel cells  for that matter. This is your most critical phase  
+12:4412 minutes, 44 seconds2 operation because the largest chunk of mass  of your default spaceship is going to be fuel,  
+12:4912 minutes, 49 secondsair, and water, often considerably more than the  mass of the ship itself or its payload, so getting  
+12:5512 minutes, 55 secondsthose volatiles is your first and biggest mass  and cost savings for missions, beyond the raw  
+13:0013 minutesbulk material for a protective shelter and landing  pad. On most objects in this universe, frozen ices  
+13:0613 minutes, 6 secondsof water, methane, and ammonia will be readily  available and volatiles can be easily extracted  
+13:1213 minutes, 12 secondsfrom them. In deep space they often float around  freely, so you could hypothetically resupply  
+13:1813 minutes, 18 secondsby capturing the tiny amounts in the not-quite  vacuum if needed, far from any rock or iceball. 
+13:2413 minutes, 24 secondsHowever, ices of any type are rather uncommon on  most bodies closer to the sun, Earth and Mars have  
+13:3013 minutes, 30 secondsthem, the moon might have some, Venus doesn’t  have ices but has tons of those gasses so you   don’t even need to melt them, see our episodes  on Atmospheric Mining for more discussion of that  
+13:3913 minutes, 39 secondsapproach. Also, some asteroids and maybe even  some dark craters on Mercury might have ices. 
+Chapter 4: Regolith Processing
+13:4613 minutes, 46 secondsBut mostly, all those rocks near us don't  have ices, or precious little of them,  
+13:5113 minutes, 51 secondswhich means if you want volatiles there, you need  to process them out of the rock or regolith. Most   rock is made largely of oxygen, and on the  Moon for instance, the bulk and approximate  
+14:0214 minutes, 2 secondscomposition of lunar regolith, starting from  smallest to biggest on the periodic table,  
+14:0614 minutes, 6 secondsis 10 parts per million lithium, 2-5000 ppm  Sodium, 1000 ppm Potassium, 70 ppm fluorine,  
+14:1514 minutes, 15 seconds50 chlorine, 800 phosphorus, 130 Vanadium, 200 ppm  Nickel, and 8 ppm copper, among other things. For  
+14:2414 minutes, 24 secondsraw weight percentages of more common substances,  Magnesium is 5.5%, 10% for Calcium, 20% for iron,  
+14:3214 minutes, 32 seconds10% Aluminum, 20% Silicon, 1% Titanium, and most  of the rest is oxygen, and concentration varies  
+14:4014 minutes, 40 secondsby location a lot. This is where you’re getting  all your building materials, simple or complex,  
+14:4614 minutes, 46 secondsand extraction is likely to be either by  replicating conditions and facilities on Earth,   or using processes better tailored to vacuum  or low gravity. Outside of places like Venus,  
+14:5614 minutes, 56 secondsor Jupiter, getting access to regolith  to process is going to be the easy part.  You may have noticed I didn’t mention anything  about hydrogen or helium or carbon or nitrogen,  
+15:0515 minutes, 5 secondsand again while those are hyperabundant  in deep space, they tend to get blown   away from low-gravity bodies that also  get a lot of sunlight and solar wind…  
+15:1315 minutes, 13 secondssolar wind, incidentally, is mostly hydrogen  followed by helium, coming off from the sun, and   at speeds any rocket we’ve ever made would envy. As we discussed recently in Settling Mars:  
+15:2415 minutes, 24 secondsPhobos & Deimos, it is possible to make fuel out  of oxygen and just about any material oxygen bonds  
+15:3015 minutes, 30 secondstoo, but electrolysis of water to make hydrogen  and oxygen is much easier and lower energy than   most other options. If you’ve got enough energy,  you can make this work as a supply of oxygen and  
+15:4015 minutes, 40 secondsfuel, but while producing vast amounts of metals  probably lets you sell them for all the water and   nitrogen you need, you will need to get good at  recycling them at many places. Alternatively,  
+15:5115 minutes, 51 secondsoxygen is likely to be the main waste product of  most regolith refining and smelting processes.  If you’ve got enough power, you can make  almost any place in space work, but that  
+16:0016 minutestakes us to energy production, because without  it, no place will work. In the inner system,  
+16:0616 minutes, 6 secondssunlight is your big power source, feeding your  plants, powering your solar panels, lighting and  
+16:1116 minutes, 11 secondswarming your buildings, and even running solar  kilns to smelt metals. There’s no rain or wind  
+16:1716 minutes, 17 secondsto block or damage panels - though unfiltered  sunlight or particles of regolith can be rough  
+16:2216 minutes, 22 secondson them. In many cases, especially further from  the Sun where things get dimmer, you will use  
+16:2816 minutes, 28 secondslarge amounts of cheap reflective materials,  like metals you extracted and polished locally,  
+16:3316 minutes, 33 secondsto focus sunlight onto a panel, or solar thermal  receiver, and you can protect that from dust  
+16:4016 minutes, 40 secondseasier and also make panels that aren't reflective  to the more brutal wavelengths of sunlight.  But energy production isn’t limited to  sunlight nor is it necessarily best.  
+16:5016 minutes, 50 secondsFissile materials will often work great,  either by fission or radioisotope decay,   and fusion is awesome if we can make it work,  as are micro-black hole power generators,  
+Chapter 5: Energy Production
+17:0017 minutesand vacuum or zero point energy if you’ve  got it. See the episodes the Nuclear Option,  
+17:0517 minutes, 5 secondsFusion Power, Kugelblitz Black Holes, and Vacuum  Energy for more discussion of those options. 
+17:1117 minutes, 11 secondsAnother advantage of space is that it’s  relatively easy to move power around or store it,   as wires are easily made and work well in vacuums,  and existing superconductors can function at local  
+17:2217 minutes, 22 secondsroom temperatures on most places significantly  colder than Earth. You can also beam energy around  
+17:2817 minutes, 28 secondsas concentrated sunlight or converted into  microwaves, and store heat for turning into   electricity in the equivalent of a big thermos,  since those work by preventing heat loss by  
+17:3817 minutes, 38 secondsconduction or convection, just allowing radiation,  and that’s all that can happen in a vacuum. 
+17:4417 minutes, 44 secondsYou can use nuclear power for dark places or  periods, or store heat from sunlight. By default,  
+17:5017 minutes, 50 secondsyour best power supply for most early operations  though is an RTG, Radioisotope Thermal Generator,  
+17:5717 minutes, 57 secondsas while they are not cheap or efficient, they are  incredibly simple, durable and reliable, and mass  
+18:0318 minutes, 3 secondsproduction of those by nuclear breeder reactors  may be a major economic sector simply for their  
+18:0818 minutes, 8 secondsportability and reliability, and while RTGs are  not efficient, their waste is in the form of heat,  
+18:1518 minutes, 15 secondsso often when you’ll need energy in cold places  for that anyway, they are entirely efficient. 
+Chapter 6: Manufacturing and Construction
+18:2018 minutes, 20 secondsBeyond staying warm or alive or lighting  food crops, what you mostly want power for  
+18:2618 minutes, 26 secondsis Manufacturing and Construction, as that lets  you expand not only your base or settlement,   but also expand what you can make there,  so you don’t need to import or buy it,  
+18:3518 minutes, 35 secondsand indeed have something to export. Probably the most popular option for discussion  
+18:4018 minutes, 40 secondsis 3D printing. Typically using local materials  to 3D print structures, tools, and components.  
+18:4718 minutes, 47 secondsThis can include building habitats out of regolith  to protect against radiation and micrometeorites,   or it could be a range of objects so wide and  intricate as to parallel a Star Trek Replicator,  
+18:5718 minutes, 57 secondsthought there are some real limits on what 3D  printers or self-replicating nanobots can do,   or do well, as we discussed in our Santa  Claus Machine episode. A lot of times  
+19:0719 minutes, 7 secondsa bigger supply chain running bigger  devices, like smelting kilns, is going   to be faster and more efficient at production. But again, a lot of in-situ production is about  
+19:1619 minutes, 16 secondssaving mass, especially in the early days.  We don’t necessarily want to have to have   everything made at places either as it limits  the need for trade which tends to be a unifying  
+19:2619 minutes, 26 secondsfactor for humanity. You can bring along or  reuse a lot of small and intricate devices,  
+19:3119 minutes, 31 secondsyour microchips and so on, but the ability to  3D print a basic screwdriver, or some tool or  
+19:3619 minutes, 36 secondswidget that was too bulky and non-urgent to bother  bringing along, or maybe bringing along a spare,  
+19:4219 minutes, 42 secondsis exactly what a 3D printer can do well. Even if the printed tool is weaker or   inferior to one coming out from a high-tech and  specialized production facility somewhere. It is  
+19:5219 minutes, 52 secondsnice if you can select from an inventory of a  million tools or basic devices like a panel of   reflective or transparent dome material and dump  in some simple feedstock and get those items out.  
+20:0320 minutes, 3 secondsIn many cases though you will want a specialized  production of something to make it more efficient,   and for instance in asteroid mining  facilities, it might be that there’s a  
+20:1120 minutes, 11 secondsdozen major manufactured products you need  in bulk to work out there and most mines   pick one or two of those to specialize in as a  sideline to mining, and trade them to neighbors  
+20:2120 minutes, 21 secondsfor the other items, or food for that matter. Given that food is something we all like to   have everyday, and preferably a few times a  day, you might wonder why Agriculture wasn’t  
+Chapter 7: Agriculture
+20:3120 minutes, 31 secondshigher on the list, but that’s because it isn’t  very quick to happen. You can melt an ice cube   down to drinkable water very quickly compared to  turning that water into edible food from a plant.  
+20:4220 minutes, 42 secondsYou generally are going to need months to go  from barren rock to even the simplest hydroponic   crops actually growing and yielding food, so you  might think you need to start it right away but  
+20:5220 minutes, 52 secondsyou probably focus on bringing food to begin  with and you also might have had some fresh   vegetables or fruits already growing on your ship. Indeed your earliest crop might well be big algae  
+21:0121 minutes, 1 secondvats for processing regolith into something  more soil-like, and for producing algae to   use as a feedstock for plastics, or livestock  for that matter. Or eating yourself, though  
+21:1221 minutes, 12 secondsI suspect unless we get real good at printing  synthetic food from such feedstocks people will   prefer to eat prepackaged stuff until full scale  agriculture comes online. Folks can talk about  
+21:2221 minutes, 22 secondsnecessity and eating algae or bugs for protein but  the reality is that space is a voluntary affair. 
+21:2821 minutes, 28 secondsAs important as space might be for humanity’s  long term future, and handy it might be for   communications, power production, or certain  materials only producible in micro-gravity,  
+21:3821 minutes, 38 secondshumanity does not actually need space. All the  problems we have currently with humanity and  
+21:4321 minutes, 43 secondsour one lone planet either convert wholesale  to space because they are caused by people,  
+21:4921 minutes, 49 secondsand thus will come with us wherever we go if we  don’t solve them here, such as requiring us to  
+21:5421 minutes, 54 secondsmaster certain recycling or ecological techniques.  So we don’t ‘need’ another planet, let alone any  
+22:0022 minutesdead rocks, we just want them to help us grow  greater as a species, and thus you have some  
+22:0622 minutes, 6 secondsreal limitations on what you can expect folks to  put up with once the novelty of space wears off.  See our space farming and Agricultural Worlds  episodes for more discussion of the details  
+22:1622 minutes, 16 secondson producing food or what farming-focused space  communities might be like, but the key is that you  
+22:2122 minutes, 21 secondsprobably have some limited hydroponics on every  ship and station to help with air recycling, free   carbon dioxide scrubbing, stress, psychological  issues, and of course to get some fresh produce  
+22:3222 minutes, 32 secondsand tasty herbs in to the diet. Beyond that  though, it isn’t likely to be a high priority   to scale up, especially as food production is  one of the hardest things to automate thus far,  
+22:4222 minutes, 42 secondsand most space-based new facilities have some  mission people on it are tasked with, that massive  
+22:4822 minutes, 48 secondsfood production is going to distract from. Food Calories are also not very space or  
+22:5322 minutes, 53 secondsmass consumptive as fuels go, micronutrients and  vitamins even less so. Once we exclude fruits,  
+23:0023 minutesgreen leafies, and some other veggies,  which are mostly air and water,   a one year supply for someone might not take  up much more room or mass than a spacesuit,  
+23:0923 minutes, 9 secondsand the waste products, if stored, are  completely reusable for future production. 
+23:1423 minutes, 14 secondsSo early production is mostly about fresh  food, air recycling, maybe water recycling too,  
+23:1923 minutes, 19 secondsand the psychological benefits of having something  green and alive nearby, and I suspect much like  
+23:2523 minutes, 25 secondsmodern society, everyone else imports their food  from specialist farming habitats, especially  
+23:3023 minutes, 30 secondseverything that stores well. Highly automated  gardens will likely be a thing and whatever  
+23:3623 minutes, 36 secondsautomates most easily while being pleasing to  humans to have around is likely to be what we see. 
+Chapter 8: Propellant Production
+23:4223 minutes, 42 secondsPropellant Production might also seem like  a strange thing to have late on the list,   but you don’t technically need propellant until  you want to leave your new base or settlement.  
+23:5123 minutes, 51 secondsIt is vitally important though. Space is  huge so getting the fuel and propellant   to move around it is a big deal, but fuel  and propellant are not always synonymous.  
+24:0224 minutes, 2 secondsThe Sabatier Reaction and Electrolysis is  our big go-to for fuel. Especially on Mars,   where there’s plentiful water ice and carbon  dioxide, you can make fuel out of either  
+24:1124 minutes, 11 secondssplitting that water into hydrogen and oxygen for  burning, or with the carbon dioxide, make methane  
+24:1624 minutes, 16 secondsand oxygen for burning, which is easier to store  too. And as mentioned, with enough power we can  
+24:2224 minutes, 22 secondsgenerally make a rocket fuel out of oxygen and  just about any material that bonds with oxygen. 
+24:2824 minutes, 28 secondsIn these cases the fuel, and oxidizer, is also  our propellant as we burn them and fire them   out the back of the ship to propel it along,  but in reality, chemical rockets have a real  
+24:3824 minutes, 38 secondslimitation on maximum speed and one barely  good enough for slow interplanetary travel,   because your speed for your ship is based  on how fast your propellant can leave it,  
+24:4724 minutes, 47 secondsand their speed is based on how hot they are made  in the combustion process. Which is limited by   both basic chemistry and the temperature at  which your rocket components start melting. 
+24:5824 minutes, 58 secondsThis is what we like about ion drives as  these are simply some ionized particles,   one with a charge, being propelled by electric  or magnetic fields out the back of the ship,  
+25:0725 minutes, 7 secondsand they can be moving very fast indeed, and  while some materials are better than others,   depending on the drive type, just about anything  can be made to work and to outperform the best  
+25:1725 minutes, 17 secondschemical fuels, assuming they aren't your power  source of course. We detailed many ion drives,  
+25:2325 minutes, 23 secondsand other advanced drive types, in our Advanced  Spaceship Drive Compendium episode, including   interstellar options. Indeed, even something  like a gravitational assist on a spacecraft  
+25:3325 minutes, 33 secondsis an example of the principles of ISRU, as would  be slowing down at a new star by dragging on the  
+25:4025 minutes, 40 secondslocal interstellar medium magnetically, rather  than burning fuel. You use what is available  
+25:4625 minutes, 46 secondslocally to your advantage and it’s always been one  of humanity’s great strengths. Our adaptability  
+25:5125 minutes, 51 secondsto survive in harsh climates is all about ISRU. But when it comes to propellants and ion drives,  
+25:5825 minutes, 58 secondshere your fuel is whatever you’re using  to run those electric or magnetic fields,   to produce electricity with, so there might be  vastly more energy dense options like nuclear  
+26:0726 minutes, 7 secondsor simply solar panels on the ship borrowing  from the Sun. And indeed the solar wind off  
+26:1326 minutes, 13 secondsthe sun is mostly ionized particles, so various  solar sails can use those photons of sunlight or  
+26:1926 minutes, 19 secondsionized particles as free fuel or propellant,  another example of in situ resource utilization. 
+Chapter 9: Starlifting
+26:2526 minutes, 25 secondsSpeaking of using particles from the Sun,  Starlifting is the final and ultimate section of  
+26:3026 minutes, 30 secondsISRU, and one you can get more details on in our  episode on Starlifitng, but the basic approach is  
+26:3626 minutes, 36 secondsto harvest your own sun, and let it pay the bill.  Jupiter has more mass in it then every planet,  
+26:4326 minutes, 43 secondsmoon, and asteroid in this solar system combined,  and yet the Sun is still a thousand times more   massive than it, and there’s no element in this  solar system that isn’t more abundant in the Sun  
+26:5426 minutes, 54 secondsthan everywhere else combined. Everything in the  Sun churns around so heavier elements are near  
+26:5926 minutes, 59 secondsthe top, not just the core, and by using the same  principle as an ion drive, we can electrically or  
+27:0527 minutes, 5 secondsmagnetically suck or blow material off the Sun. Again this is how solar wind works to begin with,  
+27:1227 minutes, 12 secondsand we can use reflective mirrors to bounce  light back down on a patch of the sun so that   heavier elements are moving faster and easier  to blow off. You capture them magnetically,  
+27:2227 minutes, 22 secondsand sort them the same way, a heavier ion’s path  bends less in a magnetic field than a lighter one,  
+27:2927 minutes, 29 secondssimilar to a rainbow, and you can dump the excess  hydrogen back down on the Sun if you want. Indeed  
+27:3527 minutes, 35 secondsthis is a great way to extend the lifetime of  any star, as they typically die long before   running out of fuel by being poisoned by buildups  of helium and heavier elements, though some stars  
+27:4527 minutes, 45 secondsare less convective than others and would be  harder to alter the core concentrations of.  Some star systems also have a lot less metals in  their sun or hanging out in planets and asteroids,  
+27:5527 minutes, 55 secondsso often star lifting might be critical to  any attempt to build up a new star system,   and you would generally have more than enough  materials to build the apparatus there.   They’d be worth importing even  across the interstellar void if not.
+28:0928 minutes, 9 secondsHere on SFIA, we’re no strangers to big ideas—like  mining stars for fuel, or building leviathan  
+28:1628 minutes, 16 secondsstarships the size of small continents to  haul us boldly into the void. But even the   biggest dreams have to contend with the very real  problem of space trying to kill you. Constantly. 
+28:2728 minutes, 27 secondsSo what’s the unlikely hero of deep space travel?  Maybe it's not force fields or fancy alloys—but  
+28:3328 minutes, 33 secondsplain old water. In Fishbowl Starships, this  month’s exclusive, we explore how future vessels  
+28:3928 minutes, 39 secondsmight be wrapped in water—not for swimming laps,  but for surviving the harshest environments in the  
+28:4528 minutes, 45 secondsuniverse. Water pulls triple duty as radiation  shielding, micrometeoroid armor, and thermal  
+28:5128 minutes, 51 secondsregulator—all while keeping your crew hydrated and  your hydroponics alive. We’ll see what other uses  
+28:5628 minutes, 56 secondsit has and how it stacks up to other materials. You can watch Fishbowl Starships now on Nebula,  
+29:0229 minutes, 2 secondswhere all my episodes go up early, ad-free, and  often with bonus content you won’t see on YouTube,  
+29:0829 minutes, 8 secondslike our monthly exclusive and extended  editions. And if you enjoy material science,   you'll also find other brilliant creators there,  like Real Science, whose episode on why spider  
+29:1829 minutes, 18 secondssilk is stronger than steel explains why it might  just work for a megastructure’s tensile supports. 
+29:2429 minutes, 24 secondsWant to bring friends? Nebula’s got Guest  Passes—share a full week of content with no  
+29:2929 minutes, 29 secondscard required. Want to skip monthly fees forever?  Nab a lifetime membership for just $300 and unlock  
+29:3629 minutes, 36 secondseverything, forever. Or go with the annual  plan for only $36—cheaper than a radiation  
+29:4229 minutes, 42 secondssuit and far better at surviving cosmic rays. Join us today at go.nebula.tv/isaacarthur,   and let’s keep building the  future—one outrageous idea at a time.
+29:5329 minutes, 53 secondsIncidentally you may have noticed the  audio shift a few times during the episode,   that’s because this episode originally came out  on Nebula as one of those monthly exclusives and  
+30:0230 minutes, 2 secondsI bring most of those over to youtube after  a year or two but often tweak the episodes or  
+30:0630 minutes, 6 secondsadd extended bits I felt needing more discussion,  as an example, earlier this month we were looking  
+30:1530 minutes, 15 secondsat interstellar travel and how to survive those  very long journeys and it made me want to add   a bit more on this episode about not just  acquiring resources but recycling the ones  
+30:2430 minutes, 24 secondsyou had as being a very important aspect  of ISRU, especially on interstellar ships.  Travel to other star systems is  a good place to close out on too,  
+30:3330 minutes, 33 secondsas this truly requires mastery of ISRU  principles. While hopefully we would have   excellent automation able to serve as vanguard  to new star systems to help setup facilities and  
+30:4230 minutes, 42 secondssupplies in advance of human explorers and  settlers, any colony mission must be nearly   entirely independent of trade and help from Earth  from the moment they leave the docks up in orbit. 
+30:5230 minutes, 52 secondsAs we reach out to other worlds in this solar  system, we can experiment and learn what works   best, and often things we learn on Earth will make  us better at space based ISRU and vice versa. Like  
+31:0431 minutes, 4 secondsI said, we don’t need space to survive, but it  is our path to greatness, and we do need those  
+31:0931 minutes, 9 secondslessons of ISRU we’ll learn in space not only to  survive there, but to better thrive down here.
+
+Sync to video time

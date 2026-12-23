@@ -1,0 +1,208 @@
+{
+  "axes_spec": {
+    "commons_vs_enclosure": {
+      "negative_label": "Commons / Trusteeship / Public Goods",
+      "positive_label": "Private Property / Enclosure / Patents",
+      "neg_terms": [
+        "commons",
+        "waqf",
+        "zakat",
+        "public good",
+        "stewardship",
+        "amanah",
+        "collective",
+        "redistribut"
+      ],
+      "pos_terms": [
+        "property rights",
+        "patent",
+        "private property",
+        "enclosure",
+        "capitalist",
+        "market",
+        "contract"
+      ]
+    },
+    "autonomy_vs_centralism": {
+      "negative_label": "Asymmetric Autonomy / Plurinationalism / Devolution",
+      "positive_label": "Centralized Sovereignty / Unitary Command",
+      "neg_terms": [
+        "autonomy",
+        "devolution",
+        "federalism",
+        "plurinational",
+        "self-determination",
+        "subsidiarity",
+        "local"
+      ],
+      "pos_terms": [
+        "sovereignty",
+        "unitary",
+        "centralized",
+        "supreme",
+        "state of exception",
+        "command",
+        "leviathan"
+      ]
+    },
+    "social_solidarity_vs_individualism": {
+      "negative_label": "Solidarity / Ummah / Class & Ecological Embeddedness",
+      "positive_label": "Individual Autonomy / Atomistic Rights",
+      "neg_terms": [
+        "solidarity",
+        "ummah",
+        "class",
+        "worker",
+        "community",
+        "relational",
+        "kinship",
+        "inequality"
+      ],
+      "pos_terms": [
+        "individual",
+        "autonomy",
+        "liberty",
+        "self-interest",
+        "merit",
+        "choice",
+        "agency"
+      ]
+    },
+    "orthodoxy_vs_syncretism": {
+      "negative_label": "Doctrinal Rigor / Canon / Orthodoxy",
+      "positive_label": "Hybridity / Syncretism / Paradigm Shift",
+      "neg_terms": [
+        "orthodoxy",
+        "canon",
+        "fundamental",
+        "pure",
+        "dogma",
+        "scripture",
+        "precedent",
+        "stare decisis"
+      ],
+      "pos_terms": [
+        "hybrid",
+        "syncret",
+        "paradigm",
+        "translation",
+        "creole",
+        "evolution",
+        "reform",
+        "reinterpretation"
+      ]
+    },
+    "precaution_vs_acceleration": {
+      "negative_label": "Ecological / Ethical Precaution & Limits",
+      "positive_label": "Technological Acceleration & Frontier Expansion",
+      "neg_terms": [
+        "precaution",
+        "limits",
+        "ecology",
+        "sustainability",
+        "crisis",
+        "harm",
+        "restraint",
+        "vulnerability"
+      ],
+      "pos_terms": [
+        "progress",
+        "innovation",
+        "expansion",
+        "frontier",
+        "automation",
+        "efficiency",
+        "terraforming"
+      ]
+    },
+    "institutional_order_vs_critical_rupture": {
+      "negative_label": "Institutional Stability / Rule of Law / Order",
+      "positive_label": "Critical Critique / Constituent Rupture / Emancipation",
+      "neg_terms": [
+        "rule of law",
+        "stability",
+        "order",
+        "institution",
+        "legality",
+        "constitutionalism",
+        "procedure"
+      ],
+      "pos_terms": [
+        "revolution",
+        "hegemony",
+        "coloniality",
+        "emancipation",
+        "critique",
+        "rupture",
+        "oppression",
+        "constituent"
+      ]
+    }
+  },
+  "tradition_structural_profiles": {
+    "constitutional_law": {
+      "commons_vs_enclosure": 0.0599,
+      "autonomy_vs_centralism": 0.035,
+      "social_solidarity_vs_individualism": 0.059,
+      "orthodoxy_vs_syncretism": 0.0014,
+      "precaution_vs_acceleration": -0.0127,
+      "institutional_order_vs_critical_rupture": -0.193
+    },
+    "political_economy_inequality": {
+      "commons_vs_enclosure": 0.0774,
+      "autonomy_vs_centralism": 0.0894,
+      "social_solidarity_vs_individualism": -0.0566,
+      "orthodoxy_vs_syncretism": 0.0616,
+      "precaution_vs_acceleration": -0.0198,
+      "institutional_order_vs_critical_rupture": -0.339
+    },
+    "critical_surveillance_tech": {
+      "commons_vs_enclosure": 0.0214,
+      "autonomy_vs_centralism": 0.0436,
+      "social_solidarity_vs_individualism": 0.0417,
+      "orthodoxy_vs_syncretism": -0.0334,
+      "precaution_vs_acceleration": -0.0135,
+      "institutional_order_vs_critical_rupture": -0.1855
+    },
+    "general_intellectual": {
+      "commons_vs_enclosure": 0.0087,
+      "autonomy_vs_centralism": 0.0225,
+      "social_solidarity_vs_individualism": 0.0121,
+      "orthodoxy_vs_syncretism": -0.0246,
+      "precaution_vs_acceleration": -0.0088,
+      "institutional_order_vs_critical_rupture": -0.0621
+    },
+    "islamic_thought": {
+      "commons_vs_enclosure": 0.0031,
+      "autonomy_vs_centralism": 0.0283,
+      "social_solidarity_vs_individualism": -0.0463,
+      "orthodoxy_vs_syncretism": 0.2362,
+      "precaution_vs_acceleration": -0.0049,
+      "institutional_order_vs_critical_rupture": 0.0477
+    },
+    "liberal_republican_statecraft": {
+      "commons_vs_enclosure": 0.2851,
+      "autonomy_vs_centralism": 0.0629,
+      "social_solidarity_vs_individualism": 0.0771,
+      "orthodoxy_vs_syncretism": 0.0328,
+      "precaution_vs_acceleration": -0.0274,
+      "institutional_order_vs_critical_rupture": -0.2031
+    },
+    "postcolonial_decolonial": {
+      "commons_vs_enclosure": 0.046,
+      "autonomy_vs_centralism": -0.0476,
+      "social_solidarity_vs_individualism": 0.0411,
+      "orthodoxy_vs_syncretism": 0.0711,
+      "precaution_vs_acceleration": 0.0071,
+      "institutional_order_vs_critical_rupture": -0.2713
+    },
+    "science_cosmos_paradigms": {
+      "commons_vs_enclosure": 0.0432,
+      "autonomy_vs_centralism": 0.0449,
+      "social_solidarity_vs_individualism": -0.0007,
+      "orthodoxy_vs_syncretism": 0.2998,
+      "precaution_vs_acceleration": -0.019,
+      "institutional_order_vs_critical_rupture": -0.0174
+    }
+  }
+}

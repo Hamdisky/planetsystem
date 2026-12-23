@@ -1,0 +1,573 @@
+{
+  "spec_version": "1.0.0",
+  "title": "Deterministic Solar-System Space Economy Specification",
+  "corpus_source_dir": "isaac_arthur_space_economies",
+  "archived_prior_run_tag": "isaac_arthur_space_economies_20261214_222932",
+  "num_source_episodes": 23,
+  "torch_free": true,
+  "zero_llm_in_ticks": true,
+  "domains": [
+    "gravity_well_asymmetry_and_shadow_price",
+    "reusability_traffic_turnaround_flywheel",
+    "infrastructure_bootstrapping_and_multimodal_logistics",
+    "isru_propellant_arbitrage_and_industrial_symbiosis",
+    "value_mass_inversion_loss_leaders_and_market_gluts",
+    "energy_compute_waste_heat_and_time_vs_deltav",
+    "institutional_scale_chokepoint_monopolies_and_post_scarcity"
+  ],
+  "parameters": [
+    {
+      "name": "dv_earth_to_leo_kms",
+      "domain": "gravity_well_asymmetry_and_shadow_price",
+      "units": "km/s",
+      "default": 9.4,
+      "min": 8.8,
+      "max": 10.2,
+      "description": "Effective delta-v from 1g planetary surface (Qamar/Earth) to Low Orbit including gravity and aerodynamic drag losses (~8.0 km/s orbital speed + ~1.3-1.5 km/s losses).",
+      "sources": [
+        "Reusable Rockets_The Gateway to Space.txt",
+        "Roads to Orbit_Launch Megastructure.txt",
+        "The Moon Economy_Building Industry Between Earth and Moon.txt"
+      ],
+      "target_module_and_hook": "planet_sim/space_economy.py::SpaceEconomyEngine.compute_gravity_well_shadow_prices"
+    },
+    {
+      "name": "dv_earth_to_geo_kms",
+      "domain": "gravity_well_asymmetry_and_shadow_price",
+      "units": "km/s",
+      "default": 12.0,
+      "min": 11.2,
+      "max": 13.5,
+      "description": "Cumulative delta-v from planetary surface to Geostationary Orbit (~36,000 km altitude), driving GEO slot premium and refueling tug demand.",
+      "sources": [
+        "How the Moon Becomes the Solar System’s Shipping Yard.txt",
+        "The Moon Economy_Building Industry Between Earth and Moon.txt",
+        "Space Elevators_What It Would Actually Cost to Build One.txt"
+      ],
+      "target_module_and_hook": "planet_sim/space_economy.py::SpaceEconomyEngine.compute_gravity_well_shadow_prices"
+    },
+    {
+      "name": "dv_earth_escape_kms",
+      "domain": "gravity_well_asymmetry_and_shadow_price",
+      "units": "km/s",
+      "default": 11.2,
+      "min": 10.8,
+      "max": 11.6,
+      "description": "Surface escape velocity of a 1g homeworld, setting the 62.5 MJ/kg kinetic energy floor and steep chemical rocket mass-ratio wall.",
+      "sources": [
+        "How the Moon Becomes the Solar System’s Shipping Yard.txt",
+        "Roads to Orbit_Launch Megastructure.txt",
+        "Space Elevators_What It Would Actually Cost to Build One.txt"
+      ],
+      "target_module_and_hook": "planet_sim/solar_system_engine.py::SolarSystemEngine.compute_transfer_window"
+    },
+    {
+      "name": "dv_lunar_surface_to_orbit_kms",
+      "domain": "gravity_well_asymmetry_and_shadow_price",
+      "units": "km/s",
+      "default": 1.6,
+      "min": 1.5,
+      "max": 1.9,
+      "description": "Delta-v from airless cislunar moon surface to Low Lunar Orbit, enabling >90% propellant savings relative to Earth liftoff (1 t vs 17 t LH2 benchmark).",
+      "sources": [
+        "How the Moon Becomes the Solar System’s Shipping Yard.txt",
+        "The Moon Economy_Building Industry Between Earth and Moon.txt",
+        "The Great Lunar Boom - Building a Civilization on the Moon.txt"
+      ],
+      "target_module_and_hook": "planet_sim/space_economy.py::SpaceEconomyEngine.compute_k_factor_and_arbitrage"
+    },
+    {
+      "name": "dv_lunar_escape_kms",
+      "domain": "gravity_well_asymmetry_and_shadow_price",
+      "units": "km/s",
+      "default": 2.4,
+      "min": 2.2,
+      "max": 2.6,
+      "description": "Escape velocity from lunar surface directly to cislunar trajectories or Earth-Moon Lagrange depots using electromagnetic mass drivers.",
+      "sources": [
+        "How the Moon Becomes the Solar System’s Shipping Yard.txt",
+        "Factories on the Moon_Building the First Lunar Industries.txt"
+      ],
+      "target_module_and_hook": "planet_sim/solar_system_engine.py::CelestialBody.escape_dv_kms"
+    },
+    {
+      "name": "dv_l1_nrho_stationkeeping_kms",
+      "domain": "gravity_well_asymmetry_and_shadow_price",
+      "units": "km/s",
+      "default": 0.25,
+      "min": 0.05,
+      "max": 0.65,
+      "description": "Hundreds-of-m/s delta-v transfers across weak-stability boundaries between NRHO, EML-1/L2, and GEO orbital warehouses.",
+      "sources": [
+        "The Moon Economy_Building Industry Between Earth and Moon.txt",
+        "Orbital Shipyards - Building Fleets.txt"
+      ],
+      "target_module_and_hook": "planet_sim/space_economy.py::SpaceEconomyEngine._build_logistics_graph"
+    },
+    {
+      "name": "isp_chemical_hydrolox_sec",
+      "domain": "gravity_well_asymmetry_and_shadow_price",
+      "units": "s",
+      "default": 450.0,
+      "min": 310.0,
+      "max": 465.0,
+      "description": "Specific impulse of high-efficiency LOX/LH2 chemical propulsion used to compute Tsiolkovsky mass ratios (R = exp(dv / (Isp * g0))).",
+      "sources": [
+        "The Space Mining Boom - How Resources Will Shape the Future Economy.txt",
+        "ISRU_In-Situ Resource Utilization - From Regolith to Rocket Fuel.txt"
+      ],
+      "target_module_and_hook": "planet_sim/space_economy.py::tsiolkovsky_mass_ratio"
+    },
+    {
+      "name": "dv_nea_return_kms",
+      "domain": "gravity_well_asymmetry_and_shadow_price",
+      "units": "km/s",
+      "default": 5.0,
+      "min": 3.2,
+      "max": 7.5,
+      "description": "Typical return delta-v from Near-Earth Asteroids (mass ratio ~2.9 at 450s Isp, ~1.9 tons propellant per ton of delivered asteroid cargo).",
+      "sources": [
+        "The Space Mining Boom - How Resources Will Shape the Future Economy.txt",
+        "Life As An Asteroid Miner.txt"
+      ],
+      "target_module_and_hook": "planet_sim/space_economy.py::SpaceEconomyEngine.compute_mining_economics"
+    },
+    {
+      "name": "dv_main_belt_return_kms",
+      "domain": "gravity_well_asymmetry_and_shadow_price",
+      "units": "km/s",
+      "default": 15.0,
+      "min": 11.5,
+      "max": 18.5,
+      "description": "Typical return delta-v from the Main Asteroid Belt (mass ratio ~20 at 450s Isp, ~19 tons propellant per ton delivered—an order-of-magnitude fuel penalty over NEAs).",
+      "sources": [
+        "The Space Mining Boom - How Resources Will Shape the Future Economy.txt",
+        "Life As An Asteroid Miner.txt"
+      ],
+      "target_module_and_hook": "planet_sim/space_economy.py::SpaceEconomyEngine.compute_mining_economics"
+    },
+    {
+      "name": "benchmark_heavy_lift_launch_cost_usd_per_ton",
+      "domain": "gravity_well_asymmetry_and_shadow_price",
+      "units": "USD/ton",
+      "default": 2000000.0,
+      "min": 300000.0,
+      "max": 7000000.0,
+      "description": "Baseline partially-reusable heavy-lift Earth-to-LEO launch price (~$2.0M-$2.3M/ton Falcon Heavy vs $6M-$7M/ton rideshare), setting the initial shadow price of orbital mass.",
+      "sources": [
+        "The Space Mining Boom - How Resources Will Shape the Future Economy.txt",
+        "Reusable Rockets_The Gateway to Space.txt"
+      ],
+      "target_module_and_hook": "planet_sim/space_economy.py::LaunchArchitectureState.shadow_launch_cost_usd_per_ton"
+    },
+    {
+      "name": "benchmark_early_lunar_surface_delivery_usd_per_ton",
+      "domain": "gravity_well_asymmetry_and_shadow_price",
+      "units": "USD/ton",
+      "default": 1200000000.0,
+      "min": 50800000.0,
+      "max": 1500000000.0,
+      "description": "Early lunar surface payload delivery cost (~$1.2M/kg = $1.2B/ton, dropping toward ~$381k-$50.8k/kg), incentivizing maximum local ISRU substitution.",
+      "sources": [
+        "How the Moon Becomes the Solar System’s Shipping Yard.txt",
+        "Factories on the Moon_Building the First Lunar Industries.txt"
+      ],
+      "target_module_and_hook": "planet_sim/space_economy.py::SpaceEconomyEngine.compute_k_factor_and_arbitrage"
+    },
+    {
+      "name": "mature_in_space_bulk_steel_usd_per_ton",
+      "domain": "gravity_well_asymmetry_and_shadow_price",
+      "units": "USD/ton",
+      "default": 10000.0,
+      "min": 2500.0,
+      "max": 300000.0,
+      "description": "Mature orbital supply-chain price for structural steel ($10,000/ton -> $1T for 100M-ton O'Neill Cylinder frame, vs $200T if lifted at $2M/ton).",
+      "sources": [
+        "The Space Mining Boom - How Resources Will Shape the Future Economy.txt",
+        "Why the Future Will Be Built in Space.txt",
+        "Orbital Shipyards - Building Fleets.txt"
+      ],
+      "target_module_and_hook": "planet_sim/space_economy.py::SpaceEconomyEngine.compute_mining_economics"
+    },
+    {
+      "name": "booster_manufacturing_cost_musd",
+      "domain": "reusability_traffic_turnaround_flywheel",
+      "units": "M_USD",
+      "default": 60.0,
+      "min": 10.0,
+      "max": 250.0,
+      "description": "Reusable booster manufacturing cost ($60M benchmark: 1 flight=$60M, 15 flights=$4M/flight, 30 flights=$2M/flight hardware amortization).",
+      "sources": [
+        "Reusable Rockets_The Gateway to Space.txt"
+      ],
+      "target_module_and_hook": "planet_sim/space_economy.py::SpaceEconomyEngine.step_launch_flywheel"
+    },
+    {
+      "name": "booster_refurbishment_cost_musd",
+      "domain": "reusability_traffic_turnaround_flywheel",
+      "units": "M_USD",
+      "default": 3.0,
+      "min": 0.25,
+      "max": 25.0,
+      "description": "Per-flight recovery, inspection, and refurbishment expense ($3M agile booster vs multi-month Shuttle tile/saltwater overhaul).",
+      "sources": [
+        "Reusable Rockets_The Gateway to Space.txt"
+      ],
+      "target_module_and_hook": "planet_sim/space_economy.py::SpaceEconomyEngine.step_launch_flywheel"
+    },
+    {
+      "name": "reusable_payload_penalty_opportunity_musd",
+      "domain": "reusability_traffic_turnaround_flywheel",
+      "units": "M_USD",
+      "default": 5.0,
+      "min": 0.5,
+      "max": 20.0,
+      "description": "Opportunity cost of sacrificed payload capacity due to reserve landing propellant, thermal protection, and recovery hardware ($5M benchmark; mass fraction ~15-35%).",
+      "sources": [
+        "Reusable Rockets_The Gateway to Space.txt"
+      ],
+      "target_module_and_hook": "planet_sim/space_economy.py::SpaceEconomyEngine.step_launch_flywheel"
+    },
+    {
+      "name": "upper_stage_v2_reentry_energy_ratio",
+      "domain": "reusability_traffic_turnaround_flywheel",
+      "units": "dimensionless",
+      "default": 12.5,
+      "min": 4.0,
+      "max": 25.0,
+      "description": "Kinetic energy ratio (0.5*m*v^2 at ~8 km/s orbital speed vs suborbital Stage-1 separation), making upper-stage thermal reuse far harder than first-stage reuse.",
+      "sources": [
+        "Reusable Rockets_The Gateway to Space.txt"
+      ],
+      "target_module_and_hook": "planet_sim/space_economy.py::SpaceEconomyEngine.step_launch_flywheel"
+    },
+    {
+      "name": "tower_catch_turnaround_multiplier",
+      "domain": "reusability_traffic_turnaround_flywheel",
+      "units": "dimensionless",
+      "default": 1.45,
+      "min": 1.0,
+      "max": 2.5,
+      "description": "Cadence and payload gain from offloading landing legs onto ground chopstick catch-towers, traded off against single-pad failure concentration risk.",
+      "sources": [
+        "Reusable Rockets_The Gateway to Space.txt",
+        "Space Elevators_What It Would Actually Cost to Build One.txt"
+      ],
+      "target_module_and_hook": "planet_sim/space_economy.py::SpaceEconomyEngine.step_launch_flywheel"
+    },
+    {
+      "name": "deep_space_expendable_probe_share",
+      "domain": "reusability_traffic_turnaround_flywheel",
+      "units": "fraction",
+      "default": 0.14,
+      "min": 0.02,
+      "max": 0.60,
+      "description": "Persistent market share of expendable upper stages/probes for high-delta-v one-way outer-system injections where recovery hardware never pays back.",
+      "sources": [
+        "Reusable Rockets_The Gateway to Space.txt"
+      ],
+      "target_module_and_hook": "planet_sim/space_economy.py::LaunchArchitectureState.expendable_probe_share"
+    },
+    {
+      "name": "ideal_earth_escape_specific_energy_mj_per_kg",
+      "domain": "infrastructure_bootstrapping_and_multimodal_logistics",
+      "units": "MJ/kg",
+      "default": 62.5,
+      "min": 31.0,
+      "max": 65.0,
+      "description": "Theoretical gravitational potential energy floor to escape 1g Earth gravity well (~62.5 MJ/kg = ~17.36 kWh/kg; <$5/kg raw electricity floor).",
+      "sources": [
+        "Roads to Orbit_Launch Megastructure.txt",
+        "How the Moon Becomes the Solar System’s Shipping Yard.txt",
+        "Space Elevators_What It Would Actually Cost to Build One.txt"
+      ],
+      "target_module_and_hook": "planet_sim/space_economy.py::SpaceEconomyEngine.evaluate_megastructure_amortization"
+    },
+    {
+      "name": "mass_driver_accel_g_limit",
+      "domain": "infrastructure_bootstrapping_and_multimodal_logistics",
+      "units": "g",
+      "default": 25.0,
+      "min": 3.0,
+      "max": 500.0,
+      "description": "Design acceleration governing track length via d = v^2 / (2*a): cargo pods tolerate 20-100g (short tracks), whereas human passengers require <=3g (hundreds/thousands of km).",
+      "sources": [
+        "How the Moon Becomes the Solar System’s Shipping Yard.txt",
+        "Roads to Orbit_Launch Megastructure.txt"
+      ],
+      "target_module_and_hook": "planet_sim/space_economy.py::SpaceEconomyEngine.evaluate_megastructure_amortization"
+    },
+    {
+      "name": "megastructure_amortization_throughput_tons_yr",
+      "domain": "infrastructure_bootstrapping_and_multimodal_logistics",
+      "units": "tons/year",
+      "default": 250000.0,
+      "min": 15000.0,
+      "max": 10000000.0,
+      "description": "Minimum annual orbital cargo throughput required for high-capex fixed launchers (skyhooks, launch loops, space elevators, orbital rings) to undercut reusable rockets.",
+      "sources": [
+        "Roads to Orbit_Launch Megastructure.txt",
+        "Space Elevators_What It Would Actually Cost to Build One.txt",
+        "Orbital Shipyards - Building Fleets.txt"
+      ],
+      "target_module_and_hook": "planet_sim/space_economy.py::SpaceEconomyEngine.evaluate_megastructure_amortization"
+    },
+    {
+      "name": "space_elevator_2x_geo_whip_dv_kms",
+      "domain": "infrastructure_bootstrapping_and_multimodal_logistics",
+      "units": "km/s",
+      "default": 3.8,
+      "min": 1.5,
+      "max": 6.0,
+      "description": "Free excess interplanetary release delta-v from extending a space elevator tether to 2x GEO (tip speed ~6.0 km/s vs 2.2 km/s local circular orbit).",
+      "sources": [
+        "Space Elevators_What It Would Actually Cost to Build One.txt"
+      ],
+      "target_module_and_hook": "planet_sim/space_economy.py::SpaceEconomyEngine.evaluate_megastructure_amortization"
+    },
+    {
+      "name": "dual_space_architecture_rocket_floor_share",
+      "domain": "infrastructure_bootstrapping_and_multimodal_logistics",
+      "units": "fraction",
+      "default": 0.18,
+      "min": 0.05,
+      "max": 0.50,
+      "description": "Complementary share retained by rapid-response reusable rockets alongside fixed tether/driver megastructures for off-plane LEO, defense, and fast crew sorties.",
+      "sources": [
+        "Space Elevators_What It Would Actually Cost to Build One.txt",
+        "Orbital Shipyards - Building Fleets.txt",
+        "How the Moon Becomes the Solar System’s Shipping Yard.txt"
+      ],
+      "target_module_and_hook": "planet_sim/space_economy.py::LaunchArchitectureState.modal_shares"
+    },
+    {
+      "name": "cislunar_k_factor_crossover",
+      "domain": "isru_propellant_arbitrage_and_industrial_symbiosis",
+      "units": "dimensionless",
+      "default": 1.0,
+      "min": 0.10,
+      "max": 3.0,
+      "description": "K-factor = (Delivered Orbital ISRU Cost) / (Earth Launch Cost). Below 1.0, 'sell propellant first' arbitrage at LEO/NRHO/EML-1 depots becomes self-sustaining.",
+      "sources": [
+        "The Moon Economy_Building Industry Between Earth and Moon.txt",
+        "ISRU_In-Situ Resource Utilization - From Regolith to Rocket Fuel.txt"
+      ],
+      "target_module_and_hook": "planet_sim/space_economy.py::SpaceEconomyEngine.compute_k_factor_and_arbitrage"
+    },
+    {
+      "name": "regolith_smelting_oxygen_byproduct_fraction",
+      "domain": "isru_propellant_arbitrage_and_industrial_symbiosis",
+      "units": "kg_O2/kg_metal",
+      "default": 0.42,
+      "min": 0.25,
+      "max": 0.65,
+      "description": "Stoichiometric oxygen liberated per kg of aluminum/iron/silicon smelted via molten-regolith or ilmenite electrolysis ( supplying ~85% of bipropellant mass as LOX).",
+      "sources": [
+        "ISRU_In-Situ Resource Utilization - From Regolith to Rocket Fuel.txt",
+        "The Space Mining Boom - How Resources Will Shape the Future Economy.txt",
+        "Factories on the Moon_Building the First Lunar Industries.txt"
+      ],
+      "target_module_and_hook": "planet_sim/space_economy.py::SpaceEconomyEngine.step_isru_and_volatile_symbiosis"
+    },
+    {
+      "name": "ammonia_oxidation_n2_yield_ratio",
+      "domain": "isru_propellant_arbitrage_and_industrial_symbiosis",
+      "units": "kg_N2/kg_NH3",
+      "default": 0.822,
+      "min": 0.70,
+      "max": 0.824,
+      "description": "Mass yield of buffer N2 from reacting imported comet/outer-moon ammonia with regolith oxygen (2 NH3 + 1.5 O2 -> N2 + 3 H2O; also yields 1.588 kg H2O per kg NH3).",
+      "sources": [
+        "Comet Mining_Building New Worlds from Ice.txt",
+        "Atmospheric Mining.txt",
+        "Terraforming the Asteroids_Turning Rubble into Worlds.txt"
+      ],
+      "target_module_and_hook": "planet_sim/space_economy.py::SpaceEconomyEngine.step_isru_and_volatile_symbiosis"
+    },
+    {
+      "name": "earth_high_complexity_import_mass_fraction",
+      "domain": "isru_propellant_arbitrage_and_industrial_symbiosis",
+      "units": "fraction",
+      "default": 0.03,
+      "min": 0.002,
+      "max": 0.25,
+      "description": "Vitamin-import fraction: bulk mass (97%+) built from local ISRU regolith/ice while importing low-mass/high-complexity chips, catalysts, and precision optics from Qamar.",
+      "sources": [
+        "Colonial Economies_Building a New World from Scratch.txt",
+        "Factories on the Moon_Building the First Lunar Industries.txt",
+        "ISRU_In-Situ Resource Utilization - From Regolith to Rocket Fuel.txt"
+      ],
+      "target_module_and_hook": "planet_sim/space_economy.py::SpaceEconomyEngine.compute_k_factor_and_arbitrage"
+    },
+    {
+      "name": "nea_gold_spot_price_musd_per_ton",
+      "domain": "value_mass_inversion_loss_leaders_and_market_gluts",
+      "units": "M_USD/ton",
+      "default": 124.0,
+      "min": 15.0,
+      "max": 180.0,
+      "description": "Pre-glut precious-metal spot price ($124M/ton benchmark vs $40M/ton production/debt cost and $62M/ton FOB departure sale discounting transit lag & actuarial risk).",
+      "sources": [
+        "The Space Mining Boom - How Resources Will Shape the Future Economy.txt"
+      ],
+      "target_module_and_hook": "planet_sim/space_economy.py::SpaceEconomyEngine.compute_mining_economics"
+    },
+    {
+      "name": "precious_metal_glut_scale_tons_yr",
+      "domain": "value_mass_inversion_loss_leaders_and_market_gluts",
+      "units": "tons/year",
+      "default": 450.0,
+      "min": 50.0,
+      "max": 5000.0,
+      "description": "Annual space-returned precious-metal inflow threshold above which market expectations compress PGM/gold prices toward marginal extraction + reentry-pod cost.",
+      "sources": [
+        "The Space Mining Boom - How Resources Will Shape the Future Economy.txt",
+        "Life As An Asteroid Miner.txt"
+      ],
+      "target_module_and_hook": "planet_sim/space_economy.py::SpaceEconomyEngine.compute_mining_economics"
+    },
+    {
+      "name": "paraterraforming_conversion_rate",
+      "domain": "value_mass_inversion_loss_leaders_and_market_gluts",
+      "units": "1/year",
+      "default": 0.035,
+      "min": 0.005,
+      "max": 0.12,
+      "description": "Rate at which depleted mining shafts, slag, and rubble-pile tunnels convert into pressurized spin/dome real estate, averting mining ghost-town collapse.",
+      "sources": [
+        "Terraforming the Asteroids_Turning Rubble into Worlds.txt",
+        "Life As An Asteroid Miner.txt",
+        "The Great Lunar Boom - Building a Civilization on the Moon.txt"
+      ],
+      "target_module_and_hook": "planet_sim/space_economy.py::SpaceEconomyEngine.compute_mining_economics"
+    },
+    {
+      "name": "radiator_heat_rejection_kw_per_m2",
+      "domain": "energy_compute_waste_heat_and_time_vs_deltav",
+      "units": "kW/m^2",
+      "default": 0.42,
+      "min": 0.15,
+      "max": 1.80,
+      "description": "Effective infrared waste-heat rejection flux in vacuum (Stefan-Boltzmann sigma*epsilon*T^4 at ~330-380 Kelectronics loop), capping orbital AI data center & smelter density.",
+      "sources": [
+        "Why Data Centers in Space Could Launch a New Space Economy.txt",
+        "The Dyson Sphere Economy - Mega Structures, Mega Markets, and Mega-Wealth.txt"
+      ],
+      "target_module_and_hook": "planet_sim/space_economy.py::SpaceEconomyEngine.step_orbital_compute_and_heat"
+    },
+    {
+      "name": "terrestrial_datacenter_grid_share",
+      "domain": "energy_compute_waste_heat_and_time_vs_deltav",
+      "units": "fraction",
+      "default": 0.045,
+      "min": 0.02,
+      "max": 0.28,
+      "description": "Share of planetary electricity demanded by AI/cloud compute (~2% baseline doubling/tripling), offloadable to 24/7 baseload solar-compute platforms within ~1s light-lag.",
+      "sources": [
+        "Why Data Centers in Space Could Launch a New Space Economy.txt"
+      ],
+      "target_module_and_hook": "planet_sim/space_economy.py::SpaceEconomyEngine.step_orbital_compute_and_heat"
+    },
+    {
+      "name": "lunar_night_storage_penalty_days",
+      "domain": "energy_compute_waste_heat_and_time_vs_deltav",
+      "units": "days",
+      "default": 14.0,
+      "min": 0.04,
+      "max": 15.0,
+      "description": "Two-week lunar night shadow duration (~336 hrs vs ~1 hr LEO eclipse), requiring heated-basalt thermal batteries, polar peaks-of-light beaming, or compact fission.",
+      "sources": [
+        "How the Moon Becomes the Solar System’s Shipping Yard.txt",
+        "The Moon Economy_Building Industry Between Earth and Moon.txt"
+      ],
+      "target_module_and_hook": "planet_sim/celss_thermodynamics.py::CELSSThermodynamicsEngine._compute_eroi_and_power"
+    },
+    {
+      "name": "telepresence_light_lag_cutoff_sec",
+      "domain": "energy_compute_waste_heat_and_time_vs_deltav",
+      "units": "seconds",
+      "default": 3.0,
+      "min": 0.5,
+      "max": 10.0,
+      "description": "Two-way latency threshold (~2.6s cislunar) below which Earth/Lunar operators can tele-operate robots in real time; beyond it, onboard autonomy or local crews are mandatory.",
+      "sources": [
+        "Jobs In Space.txt",
+        "The Moon Economy_Building Industry Between Earth and Moon.txt",
+        "Why Data Centers in Space Could Launch a New Space Economy.txt"
+      ],
+      "target_module_and_hook": "planet_sim/spacer_demographics.py::SpacerDemographicsEngine.step"
+    },
+    {
+      "name": "cycler_and_megafreighter_fuel_saving_factor",
+      "domain": "energy_compute_waste_heat_and_time_vs_deltav",
+      "units": "dimensionless",
+      "default": 0.22,
+      "min": 0.05,
+      "max": 0.65,
+      "description": "Propellant/shielding cost fraction for Aldrin cyclers (amortizing heavy radiation shielding permanently) and decade-scale ballistic megafreighters vs fast direct burns.",
+      "sources": [
+        "Buzz Aldrin's Cyclers - A Safe Spaceship To Mars And Beyond.txt",
+        "The Dyson Sphere Economy - Mega Structures, Mega Markets, and Mega-Wealth.txt"
+      ],
+      "target_module_and_hook": "planet_sim/space_economy.py::SpaceEconomyEngine.solve_multimodal_trade_flows"
+    },
+    {
+      "name": "chokepoint_monopoly_rent_ceiling",
+      "domain": "institutional_scale_chokepoint_monopolies_and_post_scarcity",
+      "units": "fraction",
+      "default": 0.38,
+      "min": 0.05,
+      "max": 0.75,
+      "description": "Maximum extractive markup a chartered megacorporation can levy on life-support air/water, mass-driver slots, or depot hoses before triggering Z3/SAT trust-busting or strikes.",
+      "sources": [
+        "Megacorporations in Space.txt",
+        "Colonial Economies_Building a New World from Scratch.txt",
+        "The Moon Economy_Building Industry Between Earth and Moon.txt"
+      ],
+      "target_module_and_hook": "planet_sim/space_economy.py::verify_space_economy_invariants_sat"
+    },
+    {
+      "name": "autarky_hoarding_inflation_gain",
+      "domain": "institutional_scale_chokepoint_monopolies_and_post_scarcity",
+      "units": "dimensionless",
+      "default": 0.45,
+      "min": 0.10,
+      "max": 1.20,
+      "description": "Price inflation and ration-hoarding multiplier in isolated or company-scrip colonies lacking standardized open-port trade redundancy.",
+      "sources": [
+        "Colonial Economies_Building a New World from Scratch.txt",
+        "Megacorporations in Space.txt"
+      ],
+      "target_module_and_hook": "planet_sim/economy_cpi.py::EconomyCPIEngine.step"
+    },
+    {
+      "name": "post_scarcity_positional_weight",
+      "domain": "institutional_scale_chokepoint_monopolies_and_post_scarcity",
+      "units": "fraction",
+      "default": 0.65,
+      "min": 0.05,
+      "max": 0.95,
+      "description": "As bulk energy/matter become near-free, share of economic value migrating to positional/non-material scarcities (GEO/L1 slots, time, attention, verified human authorship, trust).",
+      "sources": [
+        "The Economics of a Post Scarcity Universe - What Happens When Everything Is Free.txt",
+        "Post Scarcity Black Markets.txt",
+        "The Dyson Sphere Economy - Mega Structures, Mega Markets, and Mega-Wealth.txt"
+      ],
+      "target_module_and_hook": "planet_sim/space_economy.py::SpaceEconomyEngine.step_post_scarcity_and_black_markets"
+    },
+    {
+      "name": "post_scarcity_black_market_elasticity",
+      "domain": "institutional_scale_chokepoint_monopolies_and_post_scarcity",
+      "units": "dimensionless",
+      "default": 0.52,
+      "min": 0.10,
+      "max": 1.25,
+      "description": "Intensity of non-material & regulatory-arbitrage black markets (unthrottled AI compute enclaves, unauthorized bioforming, provenance/heritage smuggling) under high post-scarcity + restrictive orthodoxy.",
+      "sources": [
+        "Post Scarcity Black Markets.txt",
+        "The Economics of a Post Scarcity Universe - What Happens When Everything Is Free.txt"
+      ],
+      "target_module_and_hook": "planet_sim/space_economy.py::SpaceEconomyEngine.step_post_scarcity_and_black_markets"
+    }
+  ]
+}

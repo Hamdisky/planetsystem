@@ -1,0 +1,312 @@
+{
+  "schema_version": "1.1.0",
+  "provider": "ambientCG",
+  "license": "CC0 1.0 Universal",
+  "offline_only_runtime": true,
+  "slots": {
+    "ground": {
+      "slot": "ground",
+      "asset_id": "Ground111",
+      "source": "ambientCG",
+      "license": "CC0 1.0 Universal",
+      "resolution": "1K-JPG",
+      "usage": "Planetary soil & fertile lowland surface",
+      "maps": {
+        "ao": {
+          "file": "ao.jpg",
+          "url": "/static/assets/textures/pbr/ground/ao.jpg",
+          "local_path": "planet_sim/static/assets/textures/pbr/ground/ao.jpg",
+          "color_space": "linear",
+          "bytes": 738567
+        },
+        "color": {
+          "file": "color.jpg",
+          "url": "/static/assets/textures/pbr/ground/color.jpg",
+          "local_path": "planet_sim/static/assets/textures/pbr/ground/color.jpg",
+          "color_space": "sRGB",
+          "bytes": 1872901
+        },
+        "normal": {
+          "file": "normal_gl.jpg",
+          "url": "/static/assets/textures/pbr/ground/normal_gl.jpg",
+          "local_path": "planet_sim/static/assets/textures/pbr/ground/normal_gl.jpg",
+          "color_space": "linear",
+          "bytes": 2027069
+        },
+        "roughness": {
+          "file": "roughness.jpg",
+          "url": "/static/assets/textures/pbr/ground/roughness.jpg",
+          "local_path": "planet_sim/static/assets/textures/pbr/ground/roughness.jpg",
+          "color_space": "linear",
+          "bytes": 800542
+        }
+      }
+    },
+    "rock": {
+      "slot": "rock",
+      "asset_id": "Rock064",
+      "source": "ambientCG",
+      "license": "CC0 1.0 Universal",
+      "resolution": "1K-JPG",
+      "usage": "Planetary highland rock & off-world regolith",
+      "maps": {
+        "ao": {
+          "file": "ao.jpg",
+          "url": "/static/assets/textures/pbr/rock/ao.jpg",
+          "local_path": "planet_sim/static/assets/textures/pbr/rock/ao.jpg",
+          "color_space": "linear",
+          "bytes": 569344
+        },
+        "color": {
+          "file": "color.jpg",
+          "url": "/static/assets/textures/pbr/rock/color.jpg",
+          "local_path": "planet_sim/static/assets/textures/pbr/rock/color.jpg",
+          "color_space": "sRGB",
+          "bytes": 1674986
+        },
+        "normal": {
+          "file": "normal_gl.jpg",
+          "url": "/static/assets/textures/pbr/rock/normal_gl.jpg",
+          "local_path": "planet_sim/static/assets/textures/pbr/rock/normal_gl.jpg",
+          "color_space": "linear",
+          "bytes": 1710852
+        },
+        "roughness": {
+          "file": "roughness.jpg",
+          "url": "/static/assets/textures/pbr/rock/roughness.jpg",
+          "local_path": "planet_sim/static/assets/textures/pbr/rock/roughness.jpg",
+          "color_space": "linear",
+          "bytes": 700019
+        }
+      }
+    },
+    "grass": {
+      "slot": "grass",
+      "asset_id": "Grass005",
+      "source": "ambientCG",
+      "license": "CC0 1.0 Universal",
+      "resolution": "1K-JPG",
+      "usage": "Bio-engineered vegetation & verdant lowlands",
+      "maps": {
+        "ao": {
+          "file": "ao.jpg",
+          "url": "/static/assets/textures/pbr/grass/ao.jpg",
+          "local_path": "planet_sim/static/assets/textures/pbr/grass/ao.jpg",
+          "color_space": "linear",
+          "bytes": 981258
+        },
+        "color": {
+          "file": "color.jpg",
+          "url": "/static/assets/textures/pbr/grass/color.jpg",
+          "local_path": "planet_sim/static/assets/textures/pbr/grass/color.jpg",
+          "color_space": "sRGB",
+          "bytes": 1875015
+        },
+        "normal": {
+          "file": "normal_gl.jpg",
+          "url": "/static/assets/textures/pbr/grass/normal_gl.jpg",
+          "local_path": "planet_sim/static/assets/textures/pbr/grass/normal_gl.jpg",
+          "color_space": "linear",
+          "bytes": 2137845
+        },
+        "roughness": {
+          "file": "roughness.jpg",
+          "url": "/static/assets/textures/pbr/grass/roughness.jpg",
+          "local_path": "planet_sim/static/assets/textures/pbr/grass/roughness.jpg",
+          "color_space": "linear",
+          "bytes": 851896
+        }
+      }
+    },
+    "sand": {
+      "slot": "sand",
+      "asset_id": "Ground054",
+      "source": "ambientCG",
+      "license": "CC0 1.0 Universal",
+      "resolution": "1K-JPG",
+      "usage": "Arid basins & golden Thurayya dunes",
+      "maps": {
+        "ao": {
+          "file": "ao.jpg",
+          "url": "/static/assets/textures/pbr/sand/ao.jpg",
+          "local_path": "planet_sim/static/assets/textures/pbr/sand/ao.jpg",
+          "color_space": "linear",
+          "bytes": 525627
+        },
+        "color": {
+          "file": "color.jpg",
+          "url": "/static/assets/textures/pbr/sand/color.jpg",
+          "local_path": "planet_sim/static/assets/textures/pbr/sand/color.jpg",
+          "color_space": "sRGB",
+          "bytes": 1551439
+        },
+        "normal": {
+          "file": "normal_gl.jpg",
+          "url": "/static/assets/textures/pbr/sand/normal_gl.jpg",
+          "local_path": "planet_sim/static/assets/textures/pbr/sand/normal_gl.jpg",
+          "color_space": "linear",
+          "bytes": 2010904
+        },
+        "roughness": {
+          "file": "roughness.jpg",
+          "url": "/static/assets/textures/pbr/sand/roughness.jpg",
+          "local_path": "planet_sim/static/assets/textures/pbr/sand/roughness.jpg",
+          "color_space": "linear",
+          "bytes": 666018
+        }
+      }
+    },
+    "snow": {
+      "slot": "snow",
+      "asset_id": "Snow015",
+      "source": "ambientCG",
+      "license": "CC0 1.0 Universal",
+      "resolution": "1K-JPG",
+      "usage": "Polar ice caps & glacial moons",
+      "maps": {
+        "ao": {
+          "file": "ao.jpg",
+          "url": "/static/assets/textures/pbr/snow/ao.jpg",
+          "local_path": "planet_sim/static/assets/textures/pbr/snow/ao.jpg",
+          "color_space": "linear",
+          "bytes": 918336
+        },
+        "color": {
+          "file": "color.jpg",
+          "url": "/static/assets/textures/pbr/snow/color.jpg",
+          "local_path": "planet_sim/static/assets/textures/pbr/snow/color.jpg",
+          "color_space": "sRGB",
+          "bytes": 1683440
+        },
+        "normal": {
+          "file": "normal_gl.jpg",
+          "url": "/static/assets/textures/pbr/snow/normal_gl.jpg",
+          "local_path": "planet_sim/static/assets/textures/pbr/snow/normal_gl.jpg",
+          "color_space": "linear",
+          "bytes": 2089649
+        },
+        "roughness": {
+          "file": "roughness.jpg",
+          "url": "/static/assets/textures/pbr/snow/roughness.jpg",
+          "local_path": "planet_sim/static/assets/textures/pbr/snow/roughness.jpg",
+          "color_space": "linear",
+          "bytes": 779211
+        }
+      }
+    },
+    "asphalt": {
+      "slot": "asphalt",
+      "asset_id": "Asphalt033",
+      "source": "ambientCG",
+      "license": "CC0 1.0 Universal",
+      "resolution": "2K-JPG",
+      "usage": "District roads, spaceport aprons & Ecumenopolis arteries",
+      "maps": {
+        "ao": {
+          "file": "ao.jpg",
+          "url": "/static/assets/textures/pbr/asphalt/ao.jpg",
+          "local_path": "planet_sim/static/assets/textures/pbr/asphalt/ao.jpg",
+          "color_space": "linear",
+          "bytes": 3863012
+        },
+        "color": {
+          "file": "color.jpg",
+          "url": "/static/assets/textures/pbr/asphalt/color.jpg",
+          "local_path": "planet_sim/static/assets/textures/pbr/asphalt/color.jpg",
+          "color_space": "sRGB",
+          "bytes": 5431586
+        },
+        "normal": {
+          "file": "normal_gl.jpg",
+          "url": "/static/assets/textures/pbr/asphalt/normal_gl.jpg",
+          "local_path": "planet_sim/static/assets/textures/pbr/asphalt/normal_gl.jpg",
+          "color_space": "linear",
+          "bytes": 9673280
+        },
+        "roughness": {
+          "file": "roughness.jpg",
+          "url": "/static/assets/textures/pbr/asphalt/roughness.jpg",
+          "local_path": "planet_sim/static/assets/textures/pbr/asphalt/roughness.jpg",
+          "color_space": "linear",
+          "bytes": 2878188
+        }
+      }
+    },
+    "metal": {
+      "slot": "metal",
+      "asset_id": "Metal064",
+      "source": "ambientCG",
+      "license": "CC0 1.0 Universal",
+      "resolution": "2K-JPG",
+      "usage": "Arcology towers, orbital hulls & metallic structures",
+      "maps": {
+        "color": {
+          "file": "color.jpg",
+          "url": "/static/assets/textures/pbr/metal/color.jpg",
+          "local_path": "planet_sim/static/assets/textures/pbr/metal/color.jpg",
+          "color_space": "sRGB",
+          "bytes": 5528832
+        },
+        "metalness": {
+          "file": "metalness.jpg",
+          "url": "/static/assets/textures/pbr/metal/metalness.jpg",
+          "local_path": "planet_sim/static/assets/textures/pbr/metal/metalness.jpg",
+          "color_space": "linear",
+          "bytes": 2971029
+        },
+        "normal": {
+          "file": "normal_gl.jpg",
+          "url": "/static/assets/textures/pbr/metal/normal_gl.jpg",
+          "local_path": "planet_sim/static/assets/textures/pbr/metal/normal_gl.jpg",
+          "color_space": "linear",
+          "bytes": 3552538
+        },
+        "roughness": {
+          "file": "roughness.jpg",
+          "url": "/static/assets/textures/pbr/metal/roughness.jpg",
+          "local_path": "planet_sim/static/assets/textures/pbr/metal/roughness.jpg",
+          "color_space": "linear",
+          "bytes": 3384788
+        }
+      }
+    },
+    "concrete": {
+      "slot": "concrete",
+      "asset_id": "Concrete049",
+      "source": "ambientCG",
+      "license": "CC0 1.0 Universal",
+      "resolution": "2K-JPG",
+      "usage": "Urban building blocks, habitat domes & foundations",
+      "maps": {
+        "ao": {
+          "file": "ao.jpg",
+          "url": "/static/assets/textures/pbr/concrete/ao.jpg",
+          "local_path": "planet_sim/static/assets/textures/pbr/concrete/ao.jpg",
+          "color_space": "linear",
+          "bytes": 3389988
+        },
+        "color": {
+          "file": "color.jpg",
+          "url": "/static/assets/textures/pbr/concrete/color.jpg",
+          "local_path": "planet_sim/static/assets/textures/pbr/concrete/color.jpg",
+          "color_space": "sRGB",
+          "bytes": 7546038
+        },
+        "normal": {
+          "file": "normal_gl.jpg",
+          "url": "/static/assets/textures/pbr/concrete/normal_gl.jpg",
+          "local_path": "planet_sim/static/assets/textures/pbr/concrete/normal_gl.jpg",
+          "color_space": "linear",
+          "bytes": 9070950
+        },
+        "roughness": {
+          "file": "roughness.jpg",
+          "url": "/static/assets/textures/pbr/concrete/roughness.jpg",
+          "local_path": "planet_sim/static/assets/textures/pbr/concrete/roughness.jpg",
+          "color_space": "linear",
+          "bytes": 2956237
+        }
+      }
+    }
+  }
+}

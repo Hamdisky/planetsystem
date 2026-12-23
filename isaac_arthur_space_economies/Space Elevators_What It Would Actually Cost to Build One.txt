@@ -1,0 +1,316 @@
+Space Elevators_What It Would Actually Cost to Build One
+
+Chapter 1: Intro
+0:011 secondThroughout history, great civilizations have  built monumental infrastructure—roads, canals,  
+0:077 secondsrailways, and highways—that reshaped the world.  Could the next great engineering project be a  
+0:1414 secondssuperhighway to space? A space elevator could  revolutionize access to orbit, but like all grand  
+0:2020 secondsinfrastructure projects, its success depends  on two key factors: materials and economics. 
+0:3131 secondsA few months ago, we explored space elevators, the  improvements in their designs, and the challenges  
+0:3636 secondsthat remain. We concluded that the prospects  are improving, as we now have non-microscopic  
+0:4242 secondsquantities of materials strong enough to make one  feasible. However, many obstacles still stand in  
+0:4747 secondsthe way, and we didn’t get to cover them all. That  episode ran nearly an hour long, and even then,  
+0:5353 secondswe only scratched the surface of certain topics. Two key areas that deserved more attention were  
+0:5858 secondsthe economics of space elevators—how they would  be funded, built, and operated—and a deeper dive  
+1:041 minute, 4 secondsinto material options. Today, we’ll focus on the  economics and practical uses of a space elevator,  
+1:101 minute, 10 secondsand next month, we’ll take a deep dive into  the materials that could make it possible.  And of course, if you’d like to be  notified when that and other episodes  
+1:181 minute, 18 secondscome out, be sure to like and subscribe! The Economics of Building a Space Elevator 
+Chapter 2: The Economics of Building a Space Elevator
+1:251 minute, 25 secondsThere are essentially five phases to space  elevator economics, and right now, we’re still in  
+1:301 minute, 30 secondsPhase 1: Basic Groundwork and Theory. Soon, we’ll  move into Phase 2: R&D and Basic Prototyping,  
+1:381 minute, 38 secondsas our ability to mass-produce Graphene, Graphene  Super-Laminate (GSL), Carbon Nanotubes (CNT),  
+1:451 minute, 45 secondsand other ultra-strong materials continues to  improve. And it is improving—but we’ll save the   specifics of that for the materials episode. Phase 2 would likely conclude with  
+1:561 minute, 56 secondsreal-world stress testing, such as: * Stretching a prototype tether several   kilometers long horizontally under great  force to check for unexpected behavior. 
+2:062 minutes, 6 seconds* Suspending tethers from high-altitude  balloons anchored to the ground to observe  
+2:122 minutes, 12 secondshow weather and wind conditions affect them. While modeling is valuable, real-world data  
+2:172 minutes, 17 secondsis critical. These first two phases are unlikely  to be particularly expensive, but they also offer  
+2:242 minutes, 24 secondsno profit—only investment and expenditure. Though  you might have other areas of related investment  
+2:302 minutes, 30 secondsprosper, as graphene research would likely find  a strong market in airplane wings, car hoods,  
+2:362 minutes, 36 secondsand many other areas that would fuel research  that would benefit space elevator development.  Phase 3: Launching a Prototype is where  things get more serious—and potentially,  
+2:472 minutes, 47 secondswhere the first revenue might emerge. At this  stage, while we’ll primarily be testing climbers  
+2:522 minutes, 52 secondson a small-scale elevator, we might also see  early commercial interest. Even with higher  
+2:582 minutes, 58 secondsrisks compared to rockets, some companies  may be willing to pay for cargo transport.   Space elevators are vastly cheaper to run  than a rocket, at least for climber cost,  
+3:083 minutes, 8 secondswe’ll get to other costs soon, but it makes sense  to run your tests with climbers carrying a load   and there’s a lot of satellites or fuel that might  benefit from climbing up on a system where the  
+3:183 minutes, 18 secondsprimary cost is launch, not construction.  Companies may be happy to take that risk. 
+3:243 minutes, 24 secondsHowever, we must be realistic about the risks.  We should assume at least a 50/50 chance that   the first prototype will experience a critical  failure. Rockets were hardly new technology  
+3:343 minutes, 34 secondswhen SpaceX got started, for instance, and yet  the majority of their early rockets blew up or   otherwise failed, which is part of the reason  early space launch prototypes, from rockets to  
+3:443 minutes, 44 secondsmass drivers, tend to be focused on carrying cargo  not people. In fact, this early phase of space  
+3:503 minutes, 50 secondselevator development doesn’t even plan on carrying  humans—it’s entirely focused on cargo, testing,  
+3:563 minutes, 56 secondsand redundancy-building before we can consider  passenger transport, and risk losing people. 
+4:024 minutes, 2 secondsThis early space elevator doesn’t  go down, not because it can’t,   but because a single tether can only be used one  way at a time, and each trip takes a week or two,  
+4:124 minutes, 12 secondsthough faster ones may be developed later.  There’s not much demand for bringing people   down from space—though amusingly, I’m writing  this just after SpaceX launched a rescue mission  
+4:224 minutes, 22 secondson Pi Day to retrieve our stranded astronauts. Cargo return isn’t a priority either. If needed,  
+4:284 minutes, 28 secondswe could bring cargo down via the elevator, but  it’s far simpler to send reentry-capable pods up,  
+4:354 minutes, 35 secondsassemble them in orbit, and let them return  to Earth naturally. Even when we have dozens   of elevators in operation, we’ll likely still  only have one dedicated to bringing people back,  
+4:454 minutes, 45 secondsand maybe a second for redundancy,  given that it takes a week or two   to re-task a tether with traffic moving up it. So, for the most part, our climbers only go up,  
+4:544 minutes, 54 secondsand we use them as building materials once they  reach the top. As a reminder, large stations  
+5:005 minutespositioned at or above geostationary orbit serve  as counterweights and hubs for space travel. Every  
+5:055 minutes, 5 secondstime we add another tether, strand, or ribbon  to the elevator, we also need to increase the   station’s mass or extend the upper portion of the  tether. This extra mass can be used to whip ships  
+5:165 minutes, 16 secondsout into deep space, toward the Moon, Lagrange  Points, Mars, the Asteroid Belt, or anywhere else  
+5:225 minutes, 22 secondsin the solar system—all at a fraction of the cost  of launching from low orbit, let alone from Earth. 
+5:295 minutes, 29 secondsPhase 4: Early Operations At this stage, we've moved beyond the   prototype phase and into full-scale operations,  though we’re still refining and improving the  
+5:395 minutes, 39 secondssystem. This is also when we begin to see a major  shift from rockets to space elevators for cargo  
+5:445 minutes, 44 secondstransport. With multiple elevators in operation,  prices start to drop, but strategically. It is  
+5:505 minutes, 50 secondsworth noting that rocket costs are generally  given as the cost to LEO - Low Earth Orbit,   while Space Elevators go to GEO or beyond,  which is far more expensive for a rocket. 
+6:016 minutes, 1 secondEarly on, the cost per kilogram is cheaper  than rockets, but not by much. After all,  
+6:076 minutes, 7 secondswhy charge only $10 per kilogram to break even  when rockets are still charging $1,000 per  
+6:126 minutes, 12 secondskilogram? Instead, you might charge $500 per  kilogram, making a 5,000% profit while still  
+6:206 minutes, 20 secondsmassively undercutting rocketry, and allowing  for more and bigger elevators to be paid for. 
+6:266 minutes, 26 secondsThere are only three reasons  you would drop prices further:  1. Government Subsidies – A government,  corporation, or coalition funds lower  
+6:356 minutes, 35 secondspricing to accelerate space expansion. 2. Competition – Another company builds   a competing space elevator,  forcing you to adjust prices. 
+6:446 minutes, 44 seconds3. Market Expansion – Lowering prices attracts  more business, increasing total revenue. 
+6:516 minutes, 51 secondsFor example, if you can make $1 billion in  annual profit by charging $100 per kilogram  
+6:566 minutes, 56 secondsand moving 11 million kilograms to space, that’s  far better than making only $500 million by moving  
+7:027 minutes, 2 secondsjust 1 million kilograms at a higher price.  We could also see regulation or government  
+7:077 minutes, 7 secondspressure to lower prices too, though I would guess  a desire for more traffic would be the main force. 
+7:147 minutes, 14 secondsLet’s not forget—the people willing to invest in a  space elevator in the first place are likely to be   strong advocates of space expansion. They might  even accept lower short-term profits to drive  
+7:247 minutes, 24 secondslong-term growth in space infrastructure.  And whoever owns that tether factory  
+7:297 minutes, 29 secondswants to keep churning out space elevators too. Phase 5: Late-Generation Technology & Operations 
+7:367 minutes, 36 secondsThis phase focuses on advanced space elevator  technology and large-scale operations, which isn’t  
+7:427 minutes, 42 secondsour main concern today. However, we’ll revisit  it later to discuss topics such as non-equatorial   elevators, the mass transit of millions or even  billions of tons of cargo and people per day, and  
+7:527 minutes, 52 secondsoff-world applications like tethers to Lagrange  points or space elevators on other planets. 
+7:587 minutes, 58 secondsThe key idea here is that a carbon-based tether  tens of thousands of miles long could likely be   produced for less than the cost of just  a few miles of highway. Carbon is cheap,  
+8:088 minutes, 8 secondsand nothing about producing graphene or carbon  nanotubes (CNTs) is inherently expensive or  
+8:148 minutes, 14 secondsrequires rare materials. Boron nitride, on  the other hand, could be a different story—but  
+8:198 minutes, 19 secondswe’ll cover that in the materials episode. Even optimistically, a space elevator can   probably only lift a mass similar to that of the  tether itself, so it won’t have the throughput  
+8:298 minutes, 29 secondsof a highway. The baseline 12,000 layer thick  ribbon we discussed in our last Space Elevator  
+8:348 minutes, 34 secondsepisode is designed to carry 7 20 ton climbers  and mass around 1000 tons, so and even we assumed  
+8:418 minutes, 41 secondswe could manufacture that at more or less the  cost of the carbon feedstock, say graphite,   that would still run a million bucks. Right now  that production cost would be vastly higher,  
+8:518 minutes, 51 secondsbut we might imagine it getting into the low  millions for such a tether down the road. In   the nearer-term, a tether capable of carrying  a dozen 50-ton climbers at once could cost  
+9:019 minutes, 1 secondless than a billion dollars to manufacture  and launch into space. If we assume such a   tether operates for more than a decade before  needing replacement or equivalent maintenance,  
+9:119 minutes, 11 secondsits cost per kilogram becomes remarkably low. For example, if it lifts 50 metric tons (50,000  
+9:179 minutes, 17 secondskg) per day for 4,000 days (about 11  years), that’s 200,000 metric tons  
+9:249 minutes, 24 secondsor 200 million kilograms transported. Such a  tether would mass around 2-3 million kilograms,  
+9:309 minutes, 30 secondsand the feedstock is only a few bucks a kilogram,  so we could imagine that tether costing just 10   million to make and maybe 10 million more to  carry up another space elevator, but let’s  
+9:409 minutes, 40 secondsgo with a billion dollars for the moment.  Even that might be optimistic for tether #1. 
+9:469 minutes, 46 secondsAt that scale, the cost per kilogram taken  to orbit would be around $5 per kilogram,   and just ten cents if that lower twenty million  dollar figure ever became possible. That’s more  
+9:569 minutes, 56 secondsor less our high and low end estimates though, and  we should certainly assume the high end early on. 
+10:0210 minutes, 2 secondsOf course, power costs would be higher, likely  several dollars per kilogram based on current   energy prices. But by the time we reach  this stage, space elevators will have made  
+10:1110 minutes, 11 secondsaccess to geostationary orbit so affordable  that large-scale space-based solar power is  
+10:1710 minutes, 17 secondsalmost certain to be in place. At that point,  terawatts of solar energy harvested in orbit  
+10:2310 minutes, 23 secondswould make power on Earth vastly cheaper—and  energy costs for vehicles in space even lower. 
+10:2910 minutes, 29 secondsIn fact, we might not even need beamed power  anymore—we could be running electricity directly   down space elevator tethers instead. We also need  to consider other operational costs, but by this  
+10:3910 minutes, 39 secondsstage, a ticket to orbit might cost about the same  as a transcontinental or transatlantic flight,  
+10:4510 minutes, 45 secondsand we’d likely be living in a world where GDP  per capita and median income are significantly  
+10:5010 minutes, 50 secondshigher than today. Early Operations 
+Chapter 3: Early Operations & Ship-Based Launch Platforms
+10:5610 minutes, 56 secondsWe’ll revisit Phase 5 later, but for now, our  focus is on Phases 3 and 4, where space elevators  
+11:0211 minutes, 2 secondsmove from prototypes to early operations. In the Space Elevator episode from late last year,   we discussed a prototype climber and tether  design. While its selection is semi-arbitrary,  
+11:1211 minutes, 12 secondsthe default model proposed by the International  Space Elevator Consortium (ISEC) features:  * A 20-ton climber * A ribbon-shaped tether 
+11:2011 minutes, 20 seconds* A material as thin and translucent as Saran Wrap * And a width similar to a roll of gift wrap 
+11:2811 minutes, 28 secondsIn this system, one tether is launched per day,   with multiple climbers ascending at once. Given  how we traditionally think about space launches,  
+11:3611 minutes, 36 secondsit’s easy to assume this would require a  massive facility—but in reality, the setup   is surprisingly modest. The most practical  approach is likely a large ship stationed  
+11:4511 minutes, 45 secondsalong the equator, serving as the deployment  and support base for the elevator system.  This doesn’t require a custom-built vessel  either. While a helipad might be useful,  
+11:5611 minutes, 56 secondsthe only essential requirements are: * The ability to onboard   cargo in the 10-ton range. * A below-deck area for handling  
+12:0212 minutes, 2 secondsand preparing cargo for transport. * And sufficient mass to anchor   the tether against wind and other force.s That last means that generally these ships  
+12:1112 minutes, 11 secondscan afford a lot of space for cargo, operations,  guests, and so on as they do need to be decently  
+12:1712 minutes, 17 secondsbig. Though a powerful engine and fast-reacting  computer could let you get away with smaller ones,  
+12:2212 minutes, 22 secondsmaybe even in the large yacht size range. In theory, you could limit cargo size to under   1,000 pounds or even what a person could carry,  allowing the climber to be loaded manually while  
+12:3212 minutes, 32 secondshanging rather than requiring the ship to support  its full weight. But you did need a certain amount   of mass to keep the tether from yanking the ship  around, there’s a lot of perturbing forces in  
+12:4112 minutes, 41 secondsplay, from our planet not being a perfect sphere  to it having wind and weather, so a big container  
+12:4712 minutes, 47 secondsship or an old nuclear powered aircraft carrier  might both be ideal, though probably anything in   the same general mass range as that tether -  which we expect to be in the low thousand of  
+12:5612 minutes, 56 secondstons - ought to be sufficient. It might need to  be big enough to push back on the air drag a meter  
+13:0213 minutes, 2 secondslong ribbon passing through several kilometers  of atmosphere might exert, and for instance a 1  
+13:0713 minutes, 7 secondsmeter wide tether experiences a 40 mile per hour  wind on, say, 10 kilometers of height or 10,000  
+13:1313 minutes, 13 secondssquare meters of surface area will experience  440,000 pounds of force, the equivalent of 220  
+13:1913 minutes, 19 secondstons. You’d obviously have a problem if your  ship engine wasn’t designed to move that much   mass… for context a modern US aircraft carrier is  generally around 100,000 tons, and container ships  
+13:3013 minutes, 30 secondscan be much smaller or much larger than that. For my part I like the idea of a tether that  
+13:3613 minutes, 36 secondsmight retract above the atmosphere in bad weather  and drop to let someone’s personal yacht, or even   personal spacecraft, attach to it, but that’s  definitely not an early or mid-term scenario. 
+13:4713 minutes, 47 secondsThat said, considering the scale of  operations and other costs involved,   a medium-large ship would be more practical. A  refurbished feeder-class container ship—even on  
+13:5613 minutes, 56 secondsthe smaller end of that category—would offer: * Sufficient storage for weeks’   worth of cargo awaiting launch. * Onboard equipment for loading,  
+14:0414 minutes, 4 secondsmaintenance, and climber storage. * Crew quarters and operational space.  And the cost? A used feeder-class container ship  runs just a few million dollars at most—far less  
+14:1414 minutes, 14 secondsthan the aircraft carrier-sized operation some  might imagine. At this early, low-capacity stage  
+14:2014 minutes, 20 secondsof space elevator development, you don’t need a  Panamax-class freighter or Aircraft Carrier or  
+14:2614 minutes, 26 secondsanything remotely that large—just a well-equipped  mid-sized ship to serve as a stable, mobile base. 
+14:3314 minutes, 33 secondsThat’s the last item we can assign a specific  price to, as we simply don’t know what a tether   will cost to produce. Until Starship becomes  fully operational and reaches mainline production,  
+14:4314 minutes, 43 secondswe also can’t estimate how large of a tether  we could deploy in the first launch or what the   cost per kilogram for that launch would be. We also haven’t settled on an exact design  
+14:5214 minutes, 52 secondsfor the climbers, as we’re still determining the  best climbing method. As we’ve discussed before,   space elevator tethers are not only  hyper-strong but also extremely slippery,  
+15:0215 minutes, 2 secondssimilar to ice. This makes climbing them difficult  and prevents easy attachment methods like gripping  
+15:0815 minutes, 8 secondsmechanisms or drilled pins—especially since the  material is so incredibly sharp, it could slice  
+15:1315 minutes, 13 secondsa steel pin in half under a twist or shear. People often ask whether a tether could be   sabotaged—for example, by cutting it. That’s  certainly possible. But if you swung a sword  
+15:2415 minutes, 24 secondsat a tether ribbon you would slice it  in half - the sword, not the tether.  Now, we have good reason to think we can get  the coefficient of friction up to something  
+15:3215 minutes, 32 secondsmore like 0.6—more akin to pushing a brick across  a table—which would solve the problem. That’s a  
+15:3915 minutes, 39 secondstopic we’ll explore further in our deep dive  on space elevator materials. But this is one   of those challenges where real-world testing  is essential. You need large quantities of the  
+15:4815 minutes, 48 secondsmaterial in production before you can properly  evaluate design options. No one doubts that we   can build a working climber, but we can’t finalize  the design until we understand how it interacts  
+15:5815 minutes, 58 secondswith the tether. The various climbing mechanisms  must be tested on the actual material first. 
+16:0516 minutes, 5 secondsCurrent adaptations of the 20-ton climber design  suggest a cargo capacity between 10 and 14 tons.  
+16:1116 minutes, 11 secondsIf we were to replace that with passengers,  additional mass would be needed for life support,   accommodations, food, water,  air, and radiation shielding,  
+16:2016 minutes, 20 secondssince the journey would take one to two weeks. Faster climbers would likely be developed over   time, as reducing the travel duration would  cut down on the mass needed for life support  
+16:2916 minutes, 29 secondsand crew supplies. While it’s speculative at  this stage, the trade-off between speed and   added hardware would likely favor faster  climbers once the technology matures. 
+16:4016 minutes, 40 secondsFor comparison, the SpaceX Dragon capsule has a  dry mass of 12.5 metric tons and can carry 4 to  
+16:4616 minutes, 46 seconds7 crew members. So suggesting that a 20-ton  climber could accommodate a similar number   of passengers isn’t an overambitious idea. That said, passenger climbers would likely  
+16:5716 minutes, 57 secondsbe larger and more comfortable, whereas the 20-ton  version is primarily designed for cargo—especially  
+17:0217 minutes, 2 secondsin the early days, when its main role would  be hauling up additional and larger tethers.   But this design should still be capable of  carrying people if needed. The challenge comes  
+17:1217 minutes, 12 secondswhen it’s time to bring them back home. Unless you increase the return capacity,   you’d need one of three solutions: 1. Modify a climber for re-entry,  
+17:2217 minutes, 22 secondsallowing it to safely return to Earth. 2. Assemble re-entry pods at the Terminus Station,  
+17:2817 minutes, 28 secondsso passengers can return in separate vehicles. 3. Dedicate a climber line for descending  
+17:3417 minutes, 34 secondspassengers or clear the existing line  periodically to allow return trips.  To be fair, we could also imagine a more flexible  system where climbers can detach from the tether,  
+17:4417 minutes, 44 secondsthrust away for a few minutes, and then  reconnect, allowing multiple cars to   pass each other. Considering we can now catch  rockets with chopsticks, this isn’t the most  
+Chapter 4: Climber Economics: Reuse vs. Repurposing
+17:5317 minutes, 53 secondsextreme engineering challenge ever imagined. Climber Economics: Reuse vs. Repurposing 
+18:0018 minutesFrom an economic standpoint, the key issue  isn’t whether climbers can be reused,   but how they can be repurposed. They aren’t  expected to be highly complex, but then again,  
+18:0918 minutes, 9 secondsneither was a rocket—until we started  building them. These climbers might end up   being a significant cost factor in the system. Given that an empty climber weighs 6–10 tons,  
+18:2018 minutes, 20 secondsyou could run two or three times as many  down on a dedicated return line as you   send up on the primary ascent line.  But whether that’s viable depends on  
+18:2718 minutes, 27 secondshow expensive climbers are to manufacture. One alternative is to salvage and repurpose  
+18:3318 minutes, 33 secondstheir components once they reach orbit. Their  materials and hardware could be valuable for space  
+18:3818 minutes, 38 secondsconstruction—not just as cheap radiation shielding  or raw building materials, but as high-value  
+18:4318 minutes, 43 secondscomponents for ongoing projects. You might strip  out expensive, low-mass parts and send them back  
+18:4918 minutes, 49 secondsto Earth for reuse, but odds are virtually all  the mass and components would find a hungry market   awaiting them up in space. Nonetheless  you do need some sort of return option. 
+19:0019 minutesFor example, the space elevator might not  run every single day. If we assumed it was   offline for maintenance a few weeks per year,  you could collect all high-value components,  
+19:0919 minutes, 9 secondsload them into one or two climbers, and send them  back down just after the last inbound climber   arrived. A lot depends on how much demand  there is in space for climber components  
+19:1819 minutes, 18 secondsversus their cost of production on Earth. If we ballpark the cost of a climber at   $1 million—which is likely on the high end—and  assume a payload capacity of 10 tons, the low end,  
+19:3019 minutes, 30 secondsthen the per-kilogram cost of discarding a climber  after each use would be $100 per kilogram. You  
+19:3619 minutes, 36 secondsmight recoup some of that cost by reselling  components, but even with resale, this pushes   the cost toward the edge of economic feasibility,  especially considering other operating expenses.  
+19:4519 minutes, 45 secondsAnd personally, I tend to think Starship  will hit its launch cost targets or at least   come close enough to remain competitive. On the other hand, if we assume a more  
+19:5419 minutes, 54 secondsreasonable cost of $100,000 per climber carrying  a 14-ton payload, the price drops to just $7 per  
+20:0120 minutes, 1 secondkilogram. At that rate, you could turn a profit  just selling the scrap—especially if it’s usable  
+20:0720 minutes, 7 secondsfor something like radiation shielding in space. The actual cost could end up higher than $1   million or lower than $100,000,  but somewhere within that range,  
+20:1620 minutes, 16 secondsa balance will emerge between reuse, resale, and  recycling. If you're regularly moving people and  
+20:2220 minutes, 22 secondstheir luggage down the elevator, it makes sense to  send valuable cargo back down as well. Of course,  
+20:2820 minutes, 28 secondsany descending cargo must be worth more than  the opportunity cost of sending additional mass   up—so what qualifies as “worth it” will vary. That price point will likely shift over time  
+20:3920 minutes, 39 secondsas production scales and space infrastructure  expands. And there’s always the hybrid approach:  
+20:4520 minutes, 45 secondsstrip out the low-mass, high-value components for  return via climber or re-entry pod, and leave the  
+Chapter 5: Expanding the Elevator Network
+20:5020 minutes, 50 secondsrest to be used or repurposed in orbit. Expanding the Elevator Network 
+20:5720 minutes, 57 secondsMy hunch is that once the first tether is  operational, it wouldn’t be long before it   spawned sibling and cousin elevators,  with at least one dedicated down-line.  
+21:0521 minutes, 5 secondsIndeed the first cargo of a space elevator might  well be another one, or the components of one. You  
+21:1121 minutes, 11 secondscan then thicken and add capacity to a tether by  simply running some more tether in parallel, even   skinnier ones of the tether can't carry the entire  weight of an additional tether. And if one masses  
+21:2121 minutes, 21 seconds1000 tons and a climber can only carry 20 tons,  this implies you are assembling tethers in space  
+21:2621 minutes, 26 secondsor using many smaller ones to bundle together. Keeping tight clusters of tethers together without  
+21:3221 minutes, 32 secondscollisions is a challenge, but if that proves  infeasible, we could simply space them out. In   theory, we could have thousands of ships, each  with its own tether, spaced just a kilometer or  
+21:4221 minutes, 42 secondsso apart, covering every available section of  the equatorial ocean. You could also have the   actual cargo pod of the climber suspended on  shorter tethers that extended out like legs to  
+21:5221 minutes, 52 secondsgrasp many tethers at some distance with a foot  that climbed each. Tethers do not precisely have  
+21:5821 minutes, 58 secondsto be at the equator either, so don’t think of  a long line of tethers right on the equator,  
+22:0322 minutes, 3 secondsall in parallel, many might be miles off it. There’s nothing inherently expensive about the  
+22:0922 minutes, 9 secondstether, ground station, or counterweight station,  so once a single tether is operational, we’re  
+22:1622 minutes, 16 secondslikely to see a major surge in space launches.  Not every nation will want one, but every country  
+22:2222 minutes, 22 secondswith a space program likely will—and you can  bet the major space powers will want multiple.  
+22:2722 minutes, 27 secondsAfter that first tether, the cost of setting up  another could drop to a billion dollars or less,  
+22:3322 minutes, 33 secondsmaybe way less, depending on how expensive  tethers are to manufacture at that point. 
+22:3822 minutes, 38 secondsYes, a tether may just be carbon, but so  is diamond—and this isn’t just raw coal,  
+22:4422 minutes, 44 secondsbut ultra-high-precision manufactured carbon. That  first tether will likely weigh a thousand tons,  
+22:5022 minutes, 50 secondspossibly more. Given the advantages of  microgravity for material manufacturing,  
+22:5522 minutes, 55 secondswe might even haul coal or graphite into orbit  to manufacture tethers in space, which would  
+23:0023 minutesremove the issue of sending one up on a rocket  or a climber, or trying to join thin tethers   or shorter segments. But it wouldn’t take long  before we started sourcing carbon from off-world,  
+23:1123 minutes, 11 secondsusing asteroid mining or lunar resources. While a space elevator is ideal for reaching  
+23:1823 minutes, 18 secondsgeostationary orbit (GEO) or heading off toward  interplanetary destinations, rockets will still  
+23:2323 minutes, 23 secondshave a vital role to play. Peter Swan—one of the  experts from the International Space Elevator   Consortium who helped edit this script—calls  this the Dual Space Architecture. Space elevators  
+23:3423 minutes, 34 secondsaren’t well-suited for reaching Low Earth  Orbit (LEO), because most of the tether’s   stress comes from the portion that passes through  Earth’s atmosphere and lower orbital regions. As  
+23:4423 minutes, 44 secondsclimbers ascend, gravity weakens, allowing the  system to handle more mass the higher up it goes. 
+23:5023 minutes, 50 secondsThat’s why rockets will likely remain a good  method for reaching LEO. You could drag a payload   a few hundred kilometers up the tether and detach  it to fire into orbit, which saves some fuel and  
+24:0124 minutes, 1 secondreduces high-speed atmospheric stresses—but not  enough to make rockets obsolete. Dropping payloads  
+24:0724 minutes, 7 secondsfrom higher altitudes and relying on atmospheric  skipping or air braking to settle into a low Earth  
+24:1324 minutes, 13 secondstrajectory is plausible, but frankly, I wince  at the prospect. We may also see skyhooks and  
+24:1924 minutes, 19 secondsrotovators take on that role, particularly for  transferring payloads from high orbits to low, but  
+24:2424 minutes, 24 secondsfor more on those options, check out our Skyhooks  and Rotovators episode from a few months back.  
+24:3024 minutes, 30 secondsYou also might use space elevator tethers to  hang a mass driver from, so that its muzzle   exited over the atmosphere, which might  be a good approach to cheap LEO launches. 
+24:4024 minutes, 40 secondsA proven and reliable rocket system will still  have plenty of customers for a long time,   especially for quick deployments, LEO launches,  and specialized missions. A space elevator  
+24:5024 minutes, 50 secondscomplements rockets, but doesn’t replace them. What Space elevators do is allow us to move   enormous amounts of mass beyond low Earth  orbit (LEO). Any module small enough to  
+25:0125 minutes, 1 secondfit into a climber or easily assembled from  multiple transported pieces can now be sent to  
+25:0625 minutes, 6 secondsgeostationary orbit (GEO) or even higher altitudes  at a fraction of traditional launch costs. 
+25:1325 minutes, 13 secondsOnce you’re beyond medium Earth orbit (MEO),  the fuel required to achieve stable circular   or eccentric orbits—such as a Molniya  orbit—drops significantly. Additionally,  
+25:2325 minutes, 23 secondsthe engineering challenges of spacecraft  construction also decrease, since slow-burning   a rocket engine in the vacuum of space is  far simpler and less stressful on materials  
+25:3325 minutes, 33 secondsthan surviving atmospheric exit and reentry. We tend to estimate operational costs for a space  
+25:3925 minutes, 39 secondselevator at around $10 per kilogram. It could end  up higher or lower, but I like using round numbers  
+25:4525 minutes, 45 secondsfor discussion, especially given the uncertainty  in all the projections, plus these episodes get   watched for years and inflation tweaks the numbers  anyway. Capital costs and amortization could  
+25:5525 minutes, 55 secondsincrease that figure significantly, but even in  the most pessimistic scenarios, a space elevator’s   cost structure still competes with the most  optimistic estimates for Starship’s cost to GEO. 
+26:0626 minutes, 6 secondsThat said, a space elevator isn’t primarily  for reaching geostationary orbit—though many  
+26:1226 minutes, 12 secondssatellites, solar power farms, manufacturing hubs,  and fuel depots would benefit from deployment  
+26:1826 minutes, 18 secondsthere. Even if geostationary transport  was all the elevator did, it would still   likely result in every G20 nation (and many  others) having their own station positioned  
+26:2726 minutes, 27 secondsabove some stretch of their country’s longitude,  essentially just hanging there, and most probably   within a decade of that first elevator, and  either lots of privately owned ones of people  
+26:3826 minutes, 38 secondsrenting out space from that counterweight  station, or other nations' own stations.  Moving between stations in the geostationary ring  requires very little fuel, and if enough stations  
+26:4826 minutes, 48 secondsexisted, they could be connected into a ring  with tethers—not even requiring super-strong   materials. Such a system could serve as  a transport network for people, cargo,  
+26:5826 minutes, 58 secondsand power between geostationary platforms. And critically, this could be built in a way  
+27:0327 minutes, 3 secondsthat allows stations to bypass unfriendly ones, on  Earth’s equator or over it at GEO, it a thin band,  
+Chapter 6: Beyond GEO: Space Elevators as Interplanetary Boosters
+27:1127 minutes, 11 secondsnot a one dimensional ring, preventing any  one country or entity from monopolizing or  
+27:1627 minutes, 16 secondsbottlenecking movement in geostationary orbit.  In fact you can extend very long arms or tethers  
+27:2227 minutes, 22 secondsnorth and south from GEO so long as they are  attached and counterbalanced to something at   GEO or the opposite side. Beyond GEO:  
+27:3327 minutes, 33 secondsSpace Elevators as Interplanetary Boosters A space elevator’s primary purpose isn’t just  
+27:3927 minutes, 39 secondsreaching GEO—that’s icing on the cake. The tether  doesn’t stop at the counterweight station—in fact,  
+27:4427 minutes, 44 secondsa counterweight isn’t even strictly necessary  if the tether extends far enough beyond GEO,  
+27:4927 minutes, 49 secondsit will counter itself. The key is maintaining  balance, with mass above the geostationary orbit  
+27:5627 minutes, 56 secondspulling up to counter the mass below GEO pulling  down. This works because, at a 24-hour rotation,  
+28:0228 minutes, 2 secondsanything beyond GEO moves faster than  needed to stay in orbit at that altitude,   creating tension that keeps the system stable. If the tether extends beyond GEO, the speed at  
+28:1328 minutes, 13 secondswhich objects move along it increases: * At twice GEO distance, you're moving  
+28:1728 minutes, 17 secondstwice as fast around Earth—4 mi/s (6  km/s) instead of 2 mi/s (3 km/s) at GEO. 
+28:2628 minutes, 26 seconds* But the orbital velocity there is only  1.4 mi/s (2.2 km/s), meaning you get "free"  
+28:3328 minutes, 33 secondsdelta-v just by releasing from that point. That already sets you on a good transfer speed  
+28:3828 minutes, 38 secondsto the Moon—or even better, to the terminus of  a lunar space elevator, likely positioned at the   Lunar L1 Lagrange Point. Since a lunar elevator  can be built from aluminum rather than exotic  
+28:4928 minutes, 49 secondsmaterials, we can assume one has been deployed,  probably extending down to the lunar South Pole.  
+28:5428 minutes, 54 secondsAfter all, elevators don’t have to be equatorial. Even a modest extension past GEO, requiring no  
+29:0029 minutesadditional engineering challenges, saves massive  amounts of fuel for operations in CisLunar space  
+29:0629 minutes, 6 secondsand around the Earth-Moon Lagrange Points. * At three times GEO distance, your orbital  
+29:1229 minutes, 12 secondsvelocity drops to 1.2 mi/s (1.9 km/s). * But your actual speed along the  
+29:1829 minutes, 18 secondstether increases to 5.7 mi/s (9.2 km/s). * That’s a free delta-v of 4.5 mi/s (7.3  
+29:2829 minutes, 28 secondskm/s)—enough to reach interplanetary transfer  speeds exceeding basic Hohmann transfers. 
+29:3429 minutes, 34 secondsYou might need fuel to go even faster, and  you’d still need onboard fuel to fine-tune   your trajectory and rendezvous with  your destination—whether it’s a planet,  
+29:4329 minutes, 43 secondsJovian moon, or asteroid mine. But by  fueling at the counterweight station,   which likely stores large amounts  of propellant as part of its mass,  
+29:5129 minutes, 51 secondsyou haven’t burned any fuel yet from your onboard  tanks—a huge advantage for deep-space missions. 
+29:5829 minutes, 58 secondsAt this point, ion drives become an excellent  option. While they provide low thrust,   their high efficiency makes them useless  for escaping planetary gravity but perfect  
+30:0830 minutes, 8 secondsfor interplanetary travel, where time is  abundant and solar power is plentiful.  Additionally, those large solar  power collectors we discussed  
+30:1630 minutes, 16 secondsbuilding at GEO could serve a dual purpose: * Beaming power to departing or arriving ships,  
+30:2230 minutes, 22 secondseither boosting ion drives or providing  direct radiant pressure for propulsion.  * Powering electromagnetic catapults that  could launch spare fuel pods to spacecraft,  
+30:3230 minutes, 32 secondsreducing the need for onboard fuel storage. For more on this concept, check out our Mass   Driver vs. Rockets episode from earlier  this year, where we explored the potential  
+30:4230 minutes, 42 secondsof mass-driver-based launch systems. And again, I expect we'll see a wide   array of launch and propulsion systems in the  future—just as we still use rockets, planes,  
+30:5130 minutes, 51 secondsand trains, alongside cars, bikes,  and even good old-fashioned walking.
+30:5830 minutes, 58 secondsBefore we get back to the nuts  and bolts of megastructures,   and why they might be a good investment, let me  pitch you something just as wild—but a bit wetter. 
+31:0631 minutes, 6 secondsImagine launching into space in a starship  that’s basically a glorified aquarium. It’s  
+31:1231 minutes, 12 secondsnot a sci-fi fever dream—it’s a serious concept,  and we dive deep into it in Fishbowl Starships,  
+31:1831 minutes, 18 secondsour latest monthly exclusive. The idea? Use  water—yes, the same stuff you shower with—as  
+31:2531 minutes, 25 secondsradiation shielding, impact armor, thermal  control, and even reaction mass. Because if  
+31:3131 minutes, 31 secondsyou're crossing the void at high speed, it turns  out a giant tank of H₂O might just save your life. 
+31:3731 minutes, 37 secondsYou can catch Fishbowl Starships only  on Nebula, the creator-owned platform   where I release all my episodes early,  ad-free, and occasionally aquatically.  
+31:4631 minutes, 46 secondsYou’ll also find brilliant deep dives of other  crazy-sounding engineering projects like our   Space Elevator, such as Real Engineering’s look  at the Insane Engineering of the F-117 Nighthawk,  
+31:5731 minutes, 57 secondsjust some of the great content on  Nebula in addition to this channel.  Want to support the channel and never worry  about another renewal again? Nebula now  
+32:0532 minutes, 5 secondsoffers lifetime memberships—$300 one-time, and  you’re set forever. Or go with the annual plan,  
+32:1232 minutes, 12 secondsjust $36 a year—cheaper than a tank of  gas and probably safer in deep space.  Head over to go.nebula.tv/isaacarthur,  and see how we’re turning speculative  
+32:2232 minutes, 22 secondsscience into spectacular storytelling.  And trust me—this ship is watertight.
+Chapter 7: Why Space Elevators Change Everything
+32:2932 minutes, 29 secondsWhy Space Elevators Change Everything The key takeaway is that once space   elevators are in play, they drive down  the cost of everything we do in space.  
+32:3832 minutes, 38 secondsThey allow ships to reach Mars faster and at a  lower cost, which in turn reduces the need for   heavy radiation shielding, since shorter  trips mean less exposure. And even that  
+32:4832 minutes, 48 secondsshielding becomes cheaper to transport, making  deep-space missions more viable and scalable. 
+32:5332 minutes, 53 secondsThis cost reduction scales everything up—the  cheaper space access becomes, the more we  
+32:5932 minutes, 59 secondscan build, explore, and expand. That’s one of  the most powerful aspects of space elevators. 
+33:0533 minutes, 5 secondsStarship is an incredible system, and I  fully expect SpaceX will make it work,   but it won’t single-handedly create a  Star Trek-style or Space Opera future,  
+33:1433 minutes, 14 secondswhere most people visit space at least once in  their lives, and many work or even live there.  This isn’t just about cost or even  the environmental concerns of using  
+33:2433 minutes, 24 secondsvast amounts of fuel. Yes, we could make fuel  more sustainably with space-based solar power,  
+33:3033 minutes, 30 secondselectrolyzing water into hydrogen and oxygen,  or even producing carbon-neutral methane and   hydrocarbons from Carbon dioxide and water  using excess energy from space-based power  
+33:4033 minutes, 40 secondsstations or abundant nuclear fission or fusion.  But ultimately, true large-scale space expansion  
+33:4733 minutes, 47 secondsrequires infrastructure that scales, and space  elevators can scale, while we can’t really have  
+33:5333 minutes, 53 secondsseveral thousand large rocket launches a day. We could have several thousand space elevators   operating along the equator, each with  far higher capacity than the 20-ton  
+34:0434 minutes, 4 secondsclimbers we discussed for early operations.  As mentioned, early tethers would be as thin  
+34:0934 minutes, 9 secondsas yarn or as wide as a roll of gift wrap—but  capacity scales linearly with cross-section. 
+34:1534 minutes, 15 secondsFor example, a circular tether 100 times wider has  a cross-section 10,000 times larger, allowing it  
+34:2134 minutes, 21 secondsto carry 10,000 times more cargo—say, 200,000 tons  per climber. At that point, we’re in freight train  
+34:2934 minutes, 29 secondsterritory, and yet, the tether itself would  still be no wider than a modest tree trunk. 
+34:3634 minutes, 36 secondsSpace elevators are quiet, low-energy, and  generate minimal waste heat—a key advantage,  
+34:4234 minutes, 42 secondsespecially when considering far-future  Kardashev-scale civilizations, where waste   heat management becomes a major bottleneck.  Indeed a K1 civilization, a planet-wide city,  
+34:5234 minutes, 52 secondsor Ecumenopolis, might find it more energy  efficient, in terms of waste heat on earth,  
+34:5734 minutes, 57 secondsto grow food in space and bring it down by tether. Speaking of big cities, this lack of rocket blast  
+35:0335 minutes, 3 secondsalso means elevators can be located within  cities. While equatorial locations are ideal,  
+35:0935 minutes, 9 secondsnon-equatorial elevators are possible by  having tethers from opposite hemispheres   converge at a shared counterweight station.  This adds significant weight to an already  
+35:1835 minutes, 18 secondsmass-constrained system, but if feasible,  it would lead to direct urban space access. 
+35:2635 minutes, 26 secondsNon-Equatorial Space Elevators & Urban Integration If non-equatorial elevators become practical,  
+Chapter 8: Non-Equatorial Space Elevators & Urban Integration
+35:3235 minutes, 32 secondswe could see them in use for many reasons: * Extending directly from major cities,   rather than remote equatorial launch sites. * Operating from boats in coastal harbors,  
+35:4135 minutes, 41 secondsallowing flexible placement. * Generating less noise than   a train—and likely being much quieter. * Avoiding the need to cut through cities,  
+35:4935 minutes, 49 secondssince they ascend nearly straight up, with a less  steep angle the farther they are from the equator.  Not too sharp an angle even at higher  latitude though, as being a few thousand  
+35:5935 minutes, 59 secondsmiles north or south is fairly small compared  to 22,000 miles distance to GEO, and would be  
+36:0536 minutes, 5 secondsan angle of just 8 degrees off directly up. So it won’t interfere with city operations   but a skyscraper-based space elevator terminal  isn’t out of the question either. Even a tether  
+36:1536 minutes, 15 secondscapable of lifting an entire freight train  would still be thinner than a telephone pole,   making it far less intrusive than cell  towers or airplanes cluttering the skyline. 
+36:2536 minutes, 25 secondsTo maintain stability, you’d likely need  winching systems to keep the tether taut.   As we’ve discussed before, if tethers turn out  to be highly sensitive to weather, they may need  
+36:3436 minutes, 34 secondsto be disconnected and reeled up above the lower  atmosphere—which, at just 1% of the total tether   length, wouldn’t be a major operational challenge. But that same winching and reeling system could  
+36:4436 minutes, 44 secondsallow us to experiment with direct orbital  tethers—extending from space all the way   to Lagrange points or lunar elevator stations.  With further advancements, we could even develop  
+36:5436 minutes, 54 secondslonger tethers capable of delivering high  interplanetary speeds for outbound missions.  For more concepts along these lines, check  out our Interplanetary Infrastructure episode,  
+37:0437 minutes, 4 secondswhere we explore how space elevators and  their cousin systems, the Orbital Ring   and Rotovators, could evolve into even  larger-scale transportation networks. 
+37:1237 minutes, 12 secondsFor now, the potential of space elevators is  exciting enough. Imagine leaving directly from any  
+37:1837 minutes, 18 secondscity for a trip to high orbit—a journey that might  take a week initially, but with improvements,   could be reduced to under a day. And all for  less than the cost of an overseas flight. 
+37:2837 minutes, 28 secondsMore importantly, this could mean affordable  trips to the Moon and back for not much more.  This is exactly the kind of technology that  snowballs quickly. Once a space elevator is  
+37:3937 minutes, 39 secondsoperational, I’d expect that within a couple  of decades, a person could afford a trip to the   Moon. And once the materials are ready—which could  happen within this decade (a topic we’ll discuss  
+37:4937 minutes, 49 secondsnext month)—we could see space elevators popping  up worldwide within the decade that follows. 
+37:5537 minutes, 55 secondsBy the late 21st century, it’s entirely possible  that couples will be taking honeymoons at  
+38:0038 minutesCounterweight Station Hotels or even on the Moon. With or without Space Elevators, the slow crawl  
+38:0738 minutes, 7 secondsto space is speeding up to a sprint, but if we  can make them work, that sprint will become an  
+38:1338 minutes, 13 secondsavalanche, one that inexorably takes us  up, not down, into a bright new future.
+
+Sync to video time

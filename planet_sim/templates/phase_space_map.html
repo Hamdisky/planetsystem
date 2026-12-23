@@ -1,0 +1,346 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Terraform — 3D Civilization Phase-Space Map</title>
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background: #070b14;
+      color: #e2e8f0;
+      font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif;
+      overflow: hidden;
+      height: 100vh;
+      width: 100vw;
+      user-select: none;
+    }
+    #stage { display: block; width: 100%; height: 100%; cursor: grab; }
+    #stage:active { cursor: grabbing; }
+    .hud {
+      position: fixed;
+      top: 14px;
+      left: 14px;
+      width: 290px;
+      background: rgba(11, 16, 27, 0.86);
+      border: 1px solid rgba(148, 163, 184, 0.25);
+      border-radius: 10px;
+      padding: 14px;
+      backdrop-filter: blur(8px);
+      font-size: 12px;
+      line-height: 1.45;
+    }
+    .hud h1 { font-size: 14px; color: #f8fafc; margin-bottom: 4px; }
+    .hud .sub { color: #94a3b8; font-size: 11px; margin-bottom: 10px; }
+    .hud .controls { display: flex; flex-direction: column; gap: 6px; margin-bottom: 10px; }
+    .hud label { display: flex; align-items: center; gap: 8px; cursor: pointer; }
+    .swatch { width: 10px; height: 10px; border-radius: 2px; display: inline-block; }
+    .btns { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 8px; }
+    button, a.btn {
+      background: #1e293b;
+      color: #e2e8f0;
+      border: 1px solid #334155;
+      border-radius: 6px;
+      padding: 5px 9px;
+      font-size: 11px;
+      cursor: pointer;
+      text-decoration: none;
+    }
+    button:hover, a.btn:hover { background: #334155; }
+    .telemetry {
+      margin-top: 10px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(148, 163, 184, 0.2);
+      font-family: ui-monospace, SFMono-Regular, Menlo, monospace;
+      font-size: 11px;
+      color: #cbd5e1;
+    }
+    .hint {
+      position: fixed;
+      bottom: 12px;
+      left: 50%;
+      transform: translateX(-50%);
+      background: rgba(11, 16, 27, 0.78);
+      border: 1px solid rgba(148, 163, 184, 0.2);
+      border-radius: 999px;
+      padding: 6px 14px;
+      font-size: 11px;
+      color: #94a3b8;
+      pointer-events: none;
+    }
+  </style>
+</head>
+<body>
+  <canvas id="stage"></canvas>
+
+  <div class="hud">
+    <h1>3D Phase-Space Map</h1>
+    <div class="sub">Axes: X = cap (0–1) · Y = ψ (0–1.15) · Z = log₁₀ Pop</div>
+    <div class="controls">
+      <label><input type="checkbox" id="chk-arrows" checked /> 3D Slope / Direction Arrows</label>
+      <label><input type="checkbox" id="chk-diff" /> Δ Diff Field (After − Before One-World)</label>
+      <label><input type="checkbox" id="chk-plane" checked /> ψ = 0.70 Bifurcation Plane</label>
+      <label><input type="checkbox" id="chk-live" checked /> Live Simulator Marker</label>
+      <label><input type="checkbox" id="chk-baseline" checked /><span class="swatch" style="background:#38bdf8"></span> Baseline (Y0 → 2T)</label>
+      <label><input type="checkbox" id="chk-default" checked /><span class="swatch" style="background:#f97316"></span> Reckless Debt Default</label>
+      <label><input type="checkbox" id="chk-union" checked /><span class="swatch" style="background:#22c55e"></span> Monetary Union / One-World Reg</label>
+      <label><input type="checkbox" id="chk-panic" checked /><span class="swatch" style="background:#ef4444"></span> God Mode: banking_panic</label>
+    </div>
+    <div class="btns">
+      <button id="btn-autorotate">Auto-Rotate: OFF</button>
+      <button id="btn-reset">Reset View</button>
+      <button id="btn-refresh">Refresh Live</button>
+      <a class="btn" href="/">← Dashboard</a>
+    </div>
+    <div class="telemetry" id="live-readout">Loading live state…</div>
+  </div>
+
+  <div class="hint">Drag: Rotate · Scroll: Zoom · Shift+Drag / Right-Drag: Pan</div>
+
+  <script>
+    const canvas = document.getElementById('stage');
+    const ctx = canvas.getContext('2d');
+
+    let W = 0, H = 0;
+    function resize() {
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      W = window.innerWidth; H = window.innerHeight;
+      canvas.width = W * dpr; canvas.height = H * dpr;
+      ctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+    }
+    window.addEventListener('resize', resize);
+    resize();
+
+    // Camera state
+    let yaw = -0.68, pitch = 0.42, zoom = 1.0, panX = 0, panY = 0;
+    let autoRotate = false;
+    let livePoint = null;
+
+    function project(x, y, z) {
+      // Center normalized box [0..1]³ at origin
+      let cx = x - 0.5, cy = y - 0.5, cz = z - 0.5;
+      // Rotate Y (yaw)
+      const cosY = Math.cos(yaw), sinY = Math.sin(yaw);
+      let rx = cx * cosY - cz * sinY;
+      let rz = cx * sinY + cz * cosY;
+      // Rotate X (pitch)
+      const cosP = Math.cos(pitch), sinP = Math.sin(pitch);
+      let ry = cy * cosP - rz * sinP;
+      let rz2 = cy * sinP + rz * cosP;
+      const dist = 2.9 / zoom;
+      const scale = Math.min(W, H) * 0.72 / (dist + rz2);
+      return { sx: W * 0.55 + panX + rx * scale, sy: H * 0.52 + panY - ry * scale, depth: rz2 };
+    }
+
+    function toNorm(cap, psi, popLog10) {
+      return [
+        Math.max(0, Math.min(1, cap)),
+        Math.max(0, Math.min(1, psi / 1.15)),
+        Math.max(0, Math.min(1, (popLog10 - 1.3) / (12.35 - 1.3)))
+      ];
+    }
+
+    function capPsiField(cap, psi, chokepointReg = 0, debtShock = 0, panicShock = 0) {
+      const stressDrag = 1.0 - 0.55 * Math.max(0, Math.min(1.3, psi));
+      let dcap = 0.14 * cap * (1 - cap) * stressDrag + 0.028 * (1 - cap) * (1 - 0.35 * debtShock) + 0.022 * chokepointReg * (1 - cap);
+      const secOsc = 0.06 * Math.sin(2.6 * Math.PI * cap) * (0.25 + 0.75 * psi);
+      const dpsi = 0.22 * Math.pow(Math.max(0, 1 - cap), 1.4) + secOsc - 0.26 * psi * (0.45 + 0.55 * cap) - 0.14 * chokepointReg * psi + 0.18 * debtShock * (1 - 0.4 * psi) + 0.24 * panicShock * (1 - 0.3 * psi);
+      return [dcap, dpsi];
+    }
+
+    function integrate(chokepointReg = 0, debtShock = 0, panicShock = 0) {
+      let cap = 0.05, psi = 0.22;
+      const pts = [];
+      for (let k = 0; k < 220; k++) {
+        const ds = (k >= 55 && k <= 95) ? debtShock : 0;
+        const ps = (k >= 70 && k <= 105) ? panicShock : 0;
+        const cr = (k >= 65) ? chokepointReg : 0;
+        const [dcap, dpsi] = capPsiField(cap, psi, cr, ds, ps);
+        cap = Math.max(0.01, Math.min(0.995, cap + 0.08 * dcap));
+        psi = Math.max(0.02, Math.min(1.15, psi + 0.08 * dpsi));
+        const popLog10 = 1.3 + (12.3 - 1.3) * Math.pow(cap, 0.85);
+        pts.push(toNorm(cap, psi, popLog10));
+      }
+      return pts;
+    }
+
+    const trajectories = [
+      { id: 'chk-baseline', color: '#38bdf8', pts: integrate(0, 0, 0) },
+      { id: 'chk-default', color: '#f97316', pts: integrate(0, 1, 0) },
+      { id: 'chk-union', color: '#22c55e', pts: integrate(1, 0, 0) },
+      { id: 'chk-panic', color: '#ef4444', pts: integrate(0, 0.45, 1) },
+    ];
+
+    function drawLine3D(a, b, color, width = 1, alpha = 1) {
+      const p1 = project(a[0], a[1], a[2]);
+      const p2 = project(b[0], b[1], b[2]);
+      ctx.save();
+      ctx.globalAlpha = alpha;
+      ctx.strokeStyle = color;
+      ctx.lineWidth = width;
+      ctx.beginPath();
+      ctx.moveTo(p1.sx, p1.sy);
+      ctx.lineTo(p2.sx, p2.sy);
+      ctx.stroke();
+      ctx.restore();
+    }
+
+    function drawBoxAndAxes() {
+      const corners = [
+        [0,0,0],[1,0,0],[1,0,1],[0,0,1],
+        [0,1,0],[1,1,0],[1,1,1],[0,1,1]
+      ];
+      const edges = [[0,1],[1,2],[2,3],[3,0],[4,5],[5,6],[6,7],[7,4],[0,4],[1,5],[2,6],[3,7]];
+      edges.forEach(([i,j]) => drawLine3D(corners[i], corners[j], '#334155', 1, 0.65));
+
+      // Bifurcation plane psi = 0.70
+      if (document.getElementById('chk-plane').checked) {
+        const py = 0.70 / 1.15;
+        const p = [[0,py,0],[1,py,0],[1,py,1],[0,py,1]].map(c => project(c[0], c[1], c[2]));
+        ctx.save();
+        ctx.fillStyle = 'rgba(244, 63, 94, 0.10)';
+        ctx.strokeStyle = 'rgba(244, 63, 94, 0.55)';
+        ctx.lineWidth = 1;
+        ctx.beginPath();
+        ctx.moveTo(p[0].sx, p[0].sy);
+        p.slice(1).forEach(q => ctx.lineTo(q.sx, q.sy));
+        ctx.closePath();
+        ctx.fill(); ctx.stroke();
+        ctx.restore();
+      }
+
+      // Axis labels
+      ctx.fillStyle = '#cbd5e1';
+      ctx.font = '11px system-ui, sans-serif';
+      const lx = project(1.06, 0, 0), ly = project(0, 1.07, 0), lz = project(0, 0, 1.07);
+      ctx.fillText('cap →', lx.sx, lx.sy);
+      ctx.fillText('ψ ↑', ly.sx, ly.sy);
+      ctx.fillText('log₁₀ Pop ↗', lz.sx, lz.sy);
+    }
+
+    function drawArrows() {
+      const showArrows = document.getElementById('chk-arrows').checked;
+      const showDiff = document.getElementById('chk-diff').checked;
+      if (!showArrows && !showDiff) return;
+
+      for (let i = 0; i < 6; i++) {
+        for (let j = 0; j < 6; j++) {
+          for (let k = 0; k < 4; k++) {
+            const cap = 0.1 + i * 0.16;
+            const psi = 0.1 + j * 0.18;
+            const z = 0.15 + k * 0.23;
+            const [u0, v0] = capPsiField(cap, psi, 0, 0, 0);
+            let u = u0, v = v0, color = '#64748b';
+            if (showDiff) {
+              const [u1, v1] = capPsiField(cap, psi, 1, 0, 0);
+              u = u1 - u0; v = v1 - v0;
+              color = (u0 * u1 + v0 * v1 < 0) ? '#f43f5e' : '#22c55e';
+            }
+            const mag = Math.hypot(u, v) + 1e-6;
+            const len = 0.065;
+            const a = [cap, psi / 1.15, z];
+            const b = [cap + (u / mag) * len, (psi + (v / mag) * len) / 1.15, z + (showDiff ? 0 : 0.02 * (u / mag))];
+            drawLine3D(a, b, color, showDiff ? 1.6 : 1.0, showDiff ? 0.85 : 0.45);
+            const pb = project(b[0], b[1], b[2]);
+            ctx.fillStyle = color;
+            ctx.beginPath(); ctx.arc(pb.sx, pb.sy, showDiff ? 2.1 : 1.5, 0, Math.PI * 2); ctx.fill();
+          }
+        }
+      }
+    }
+
+    function render() {
+      ctx.fillStyle = '#070b14';
+      ctx.fillRect(0, 0, W, H);
+      if (autoRotate) yaw += 0.004;
+
+      drawBoxAndAxes();
+      drawArrows();
+
+      trajectories.forEach(t => {
+        if (!document.getElementById(t.id).checked) return;
+        ctx.save();
+        ctx.strokeStyle = t.color;
+        ctx.lineWidth = 2.4;
+        ctx.beginPath();
+        t.pts.forEach((pt, idx) => {
+          const p = project(pt[0], pt[1], pt[2]);
+          if (idx === 0) ctx.moveTo(p.sx, p.sy);
+          else ctx.lineTo(p.sx, p.sy);
+        });
+        ctx.stroke();
+        const end = project(...t.pts[t.pts.length - 1]);
+        ctx.fillStyle = t.color;
+        ctx.beginPath(); ctx.arc(end.sx, end.sy, 4.5, 0, Math.PI * 2); ctx.fill();
+        ctx.restore();
+      });
+
+      if (livePoint && document.getElementById('chk-live').checked) {
+        const lp = toNorm(livePoint.cap, livePoint.psi, livePoint.pop_log10);
+        const p = project(lp[0], lp[1], lp[2]);
+        ctx.save();
+        ctx.strokeStyle = '#fde047';
+        ctx.fillStyle = '#fde047';
+        ctx.lineWidth = 2;
+        ctx.beginPath(); ctx.arc(p.sx, p.sy, 7, 0, Math.PI * 2); ctx.stroke();
+        ctx.beginPath(); ctx.arc(p.sx, p.sy, 3.2, 0, Math.PI * 2); ctx.fill();
+        ctx.font = 'bold 11px system-ui, sans-serif';
+        ctx.fillText(`LIVE Y${livePoint.year}`, p.sx + 10, p.sy + 4);
+        ctx.restore();
+      }
+
+      requestAnimationFrame(render);
+    }
+
+    // Mouse controls
+    let dragging = false, panning = false, lastX = 0, lastY = 0;
+    canvas.addEventListener('contextmenu', e => e.preventDefault());
+    canvas.addEventListener('mousedown', e => {
+      dragging = true;
+      panning = e.shiftKey || e.button === 2;
+      lastX = e.clientX; lastY = e.clientY;
+    });
+    window.addEventListener('mouseup', () => { dragging = false; });
+    window.addEventListener('mousemove', e => {
+      if (!dragging) return;
+      const dx = e.clientX - lastX, dy = e.clientY - lastY;
+      lastX = e.clientX; lastY = e.clientY;
+      if (panning) { panX += dx; panY += dy; }
+      else {
+        yaw += dx * 0.008;
+        pitch = Math.max(-1.45, Math.min(1.45, pitch + dy * 0.008));
+      }
+    });
+    canvas.addEventListener('wheel', e => {
+      e.preventDefault();
+      zoom = Math.max(0.45, Math.min(3.5, zoom * (e.deltaY > 0 ? 0.92 : 1.09)));
+    }, { passive: false });
+
+    document.getElementById('btn-autorotate').addEventListener('click', e => {
+      autoRotate = !autoRotate;
+      e.target.textContent = `Auto-Rotate: ${autoRotate ? 'ON' : 'OFF'}`;
+    });
+    document.getElementById('btn-reset').addEventListener('click', () => {
+      yaw = -0.68; pitch = 0.42; zoom = 1.0; panX = 0; panY = 0;
+    });
+
+    async function fetchLive() {
+      try {
+        const res = await fetch('/api/phase_space_data');
+        const data = await res.json();
+        livePoint = data.live;
+        document.getElementById('live-readout').textContent =
+          `Y${livePoint.year} | cap=${livePoint.cap} | ψ=${livePoint.psi}\n` +
+          `log10Pop=${livePoint.pop_log10} | r-g=${(livePoint.r_minus_g*100).toFixed(2)}%\n` +
+          `Debt=${(livePoint.debt_to_gdp*100).toFixed(1)}% | π=${(livePoint.cpi_inflation*100).toFixed(2)}% | ${livePoint.regime}`;
+      } catch (err) {
+        document.getElementById('live-readout').textContent = 'Live API unavailable';
+      }
+    }
+    document.getElementById('btn-refresh').addEventListener('click', fetchLive);
+    fetchLive();
+    setInterval(fetchLive, 4000);
+    render();
+  </script>
+</body>
+</html>

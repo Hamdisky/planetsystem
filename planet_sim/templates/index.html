@@ -1,0 +1,1228 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Hamdi's Planet Simulator</title>
+    <link rel="stylesheet" href="/static/css/style.css">
+    <link rel="stylesheet" href="/static/css/branched_menu.css">
+    <script type="importmap">
+    {
+        "imports": {
+            "three": "/static/vendor/three/three.webgpu.min.js",
+            "three/webgpu": "/static/vendor/three/three.webgpu.min.js",
+            "three/tsl": "/static/vendor/three/three.tsl.min.js"
+        }
+    }
+    </script>
+</head>
+
+<body>
+
+    <!-- Header & Telemetry Strip -->
+    <header id="header">
+        <div class="brand">
+            <div class="brand-icon"></div>
+            <div>
+                <span class="brand-title">Hamdi's Planet Simulator</span>
+                <span class="brand-subtitle">Version 5.0</span>
+            </div>
+        </div>
+
+        <div class="telemetry-strip">
+            <div class="tele-item">
+                <span class="tele-label">Simulation</span>
+                <span id="tele-year" class="tele-val">Year 0</span>
+            </div>
+            <div class="tele-item">
+                <span class="tele-label">Phase</span>
+                <span id="tele-era" class="tele-val" style="color:#fbbf24;font-size:11px;">Outpost Pods</span>
+            </div>
+            <div class="tele-item">
+                <span class="tele-label">Habitability</span>
+                <span id="tele-hab" class="tele-val warn">0.0%</span>
+            </div>
+            <div class="tele-item">
+                <span class="tele-label">Temperature</span>
+                <span id="tele-temp" class="tele-val">215 K (-58 °C)</span>
+            </div>
+            <div class="tele-item">
+                <span class="tele-label">Pressure</span>
+                <span id="tele-pres" class="tele-val">0.08 atm</span>
+            </div>
+            <div class="tele-item">
+                <span class="tele-label">Oxygen O₂</span>
+                <span id="tele-o2" class="tele-val">0.05 %</span>
+            </div>
+            <div class="tele-item">
+                <span class="tele-label">Population</span>
+                <span id="tele-pop" class="tele-val">2.00 M</span>
+            </div>
+            <div class="tele-item">
+                <span class="tele-label">Stress (PSI)</span>
+                <span id="tele-psi" class="tele-val good">0.08</span>
+            </div>
+        </div>
+
+        <div class="playback-controls">
+            <button id="btn-play" class="btn-ctrl btn-play">▶ Start</button>
+            <button id="btn-autopilot" class="btn-ctrl" style="border-color:#38bdf8;color:#bae6fd;"
+                title="Hand control to real-time Administrator AI">🤖 Autopilot: OFF</button>
+            <button id="btn-timeskip-toggle" class="btn-ctrl" style="border-color:#a855f7;color:#e9d5ff;"
+                title="Fast-forward simulation by custom years (headless batch step)">⏭ Skip Time</button>
+            <span id="timeskip-panel"
+                style="display:none;align-items:center;gap:4px;background:#090e17;border:1px solid #4c1d95;border-radius:6px;padding:2px 6px;">
+                <input type="number" id="timeskip-years" value="1000" min="1" max="250000" step="1"
+                    title="Years to skip"
+                    style="width:66px;background:#1a2538;border:1px solid #334155;color:#f8fafc;padding:2px 5px;border-radius:4px;font-size:11px;">
+                <span style="font-size:10px;color:#94a3b8;">yr</span>
+                <button id="btn-timeskip-go" class="btn-ctrl"
+                    style="padding:2px 8px;font-size:10px;background:#3b0764;border-color:#c084fc;color:#f3e8ff;">Go</button>
+            </span>
+            <button id="btn-reset" class="btn-ctrl">↺ Reseed</button>
+        </div>
+    </header>
+
+    <!-- Main Container -->
+    <div id="main-container">
+
+        <!-- Viewport Center -->
+        <main id="viewport-container">
+            <div class="viewport-toolbar">
+                <button id="btn-view-3d" class="tool-btn active">3D Globe</button>
+                <button id="btn-view-2d" class="tool-btn">2D Multi-Scale Map</button>
+                <button id="btn-view-orrery" class="tool-btn">Solar System Orrery</button>
+                <select id="surface-body-select" class="tool-btn" style="padding:3px 6px;margin-left:4px;">
+                    <option value="homeworld">Body: Qamar</option>
+                    <option value="thurayya">Body: Thurayya (Gold)</option>
+                </select>
+                <button id="btn-visit-thurayya" class="tool-btn" style="border-color:#fbbf24;color:#fde68a;"
+                    title="Fly to Gold Thurayya">Visit Thurayya</button>
+                <button id="btn-3d-reset-orbit" class="tool-btn" title="Reset 3D Orbital Camera">Orbit</button>
+                <div id="map-layer-controls"
+                    style="display:none;align-items:center;gap:6px;margin-left:6px;border-left:1px solid #212f47;padding-left:8px;">
+                    <button id="btn-toggle-borders" class="tool-btn active" title="Voronoi Borders">Borders</button>
+                    <button id="btn-toggle-network" class="tool-btn active"
+                        title="NetworkX Trade & Alliances">Networks</button>
+                    <select id="heatmap-mode-select" class="tool-btn" style="padding:3px 6px;">
+                        <option value="none">Heatmap: Off</option>
+                        <option value="instability">Heatmap: PSI Stress</option>
+                        <option value="development">Heatmap: Development</option>
+                        <option value="awareness">Heatmap: Eco-Awareness</option>
+                    </select>
+                    <button id="btn-zoom-reset" class="tool-btn">Reset Zoom</button>
+                </div>
+                <span style="font-size:10px;color:#576982;margin-left:8px;">Scroll/Pinch Zoom | Drag/WASD Pan | 1–4
+                    Bands | Click City</span>
+            </div>
+
+            <div class="canvas-wrapper">
+                <canvas id="canvas-3d" class="sim-canvas"></canvas>
+                <canvas id="canvas-2d" class="sim-canvas" style="display:none;"></canvas>
+                <canvas id="canvas-orrery" class="sim-canvas" style="display:none;"></canvas>
+                <div id="timeskip-progress-modal"
+                    style="display:none;position:absolute;top:50%;left:50%;transform:translate(-50%,-50%);width:340px;background:rgba(13,18,29,0.96);border:1px solid #a855f7;border-radius:10px;padding:16px 18px;z-index:40;box-shadow:0 12px 32px rgba(0,0,0,0.75);text-align:center;">
+                    <div style="font-size:12px;font-weight:700;color:#e9d5ff;margin-bottom:6px;">⏭ Fast-Forwarding
+                        Simulation</div>
+                    <div id="timeskip-progress-detail"
+                        style="font-size:10px;color:#94a3b8;margin-bottom:10px;font-family:Consolas,monospace;">0 / 1000
+                        yr (0%)</div>
+                    <div
+                        style="width:100%;height:8px;background:#1e293b;border-radius:4px;overflow:hidden;border:1px solid #334155;">
+                        <div id="timeskip-progress-fill"
+                            style="width:0%;height:100%;background:linear-gradient(90deg,#8b5cf6,#38bdf8);transition:width 0.15s ease;">
+                        </div>
+                    </div>
+                </div>
+                <div id="orrery-body-drawer"
+                    style="display:none;position:absolute;top:12px;left:12px;width:295px;max-height:78%;overflow-y:auto;background:rgba(13,18,29,0.94);border:1px solid #38bdf8;border-radius:8px;padding:10px;z-index:20;box-shadow:0 8px 24px rgba(0,0,0,0.6);">
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:6px;">
+                        <b id="orrery-drawer-title" style="color:#38bdf8;font-size:12px;">Celestial Body</b>
+                        <button id="btn-close-orrery-drawer" class="tool-btn" style="padding:1px 6px;">✕</button>
+                    </div>
+                    <div id="orrery-drawer-content" style="font-size:10px;color:#cbd5e1;line-height:1.45;"></div>
+                    <div style="display:flex;gap:6px;margin-top:8px;">
+                        <button id="btn-switch-homeworld-surface" class="btn-ctrl"
+                            style="flex:1;justify-content:center;font-size:10px;border-color:#fbbf24;color:#fde68a;">
+                            Visit 3D Globe
+                        </button>
+                        <button id="btn-switch-body-2d" class="btn-ctrl"
+                            style="flex:1;justify-content:center;font-size:10px;border-color:#38bdf8;color:#bae6fd;">
+                            View 2D Map
+                        </button>
+                    </div>
+                </div>
+            </div>
+
+            <div id="sandbox-fx-overlay" style="position:absolute;inset:0;pointer-events:none;z-index:25;overflow:hidden;"></div>
+            <div class="zoom-indicator">
+                <span id="webgl-lod-telemetry" style="color:#38bdf8;margin-right:10px;">WebGL Quadtree LOD Ready</span>
+                <span id="zoom-level-text">1.0x — Planetary Scale</span>
+            </div>
+        </main>
+
+        <!-- Right Side Control HUD -->
+        <aside id="sidebar-panel">
+            <nav id="sidebar-branched-menu"></nav>
+
+            <div class="sidebar-content">
+
+                <!-- Tab 1: Terraforming Sliders & Governance -->
+                <div id="tab-terra" class="tab-pane active">
+                    <section class="hud-section">
+                        <h3>Governance Policy Mode</h3>
+                        <div
+                            style="display:flex;justify-content:space-between;align-items:center;margin-bottom:8px;padding:6px 8px;background:#090e17;border:1px solid #1e293b;border-radius:6px;">
+                            <div>
+                                <div style="font-size:10px;font-weight:700;color:#38bdf8;">Administrator Autopilot</div>
+                                <div id="autopilot-status-lbl" style="font-size:9px;color:#8fa2bd;">Manual control
+                                    active</div>
+                            </div>
+                            <button id="btn-autopilot-tab" class="tool-btn">OFF</button>
+                        </div>
+                        <div id="autopilot-domains-grid"
+                            style="display:grid;grid-template-columns:1fr 1fr;gap:4px;margin-bottom:8px;padding:6px 8px;background:#090e17;border:1px solid #1e293b;border-radius:6px;font-size:9.5px;color:#cbd5e1;">
+                            <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" class="ap-domain-cb" data-domain="terraforming" checked> Terraforming</label>
+                            <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" class="ap-domain-cb" data-domain="economy" checked> Economy</label>
+                            <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" class="ap-domain-cb" data-domain="utility" checked> Utility Opt</label>
+                            <label style="display:flex;align-items:center;gap:5px;cursor:pointer;"><input type="checkbox" class="ap-domain-cb" data-domain="diplomacy" checked> Diplomacy</label>
+                        </div>
+                        <div class="governance-selector">
+                            <div class="gov-radio-label" data-mode="player">Player Only</div>
+                            <div class="gov-radio-label active" data-mode="combined">Combined</div>
+                            <div class="gov-radio-label" data-mode="civilization">Civilization</div>
+                        </div>
+                        <div style="font-size:10px;color:#8fa2bd;margin-top:6px;">
+                            Civ Ecological Awareness: <b id="civ-awareness-val" style="color:#38bdf8">10.0%</b>
+                            &nbsp;|&nbsp;
+                            Stance: <b id="civ-stance-val" style="color:#34d399">0.00</b>
+                        </div>
+                    </section>
+
+                    <section class="hud-section">
+                        <h3>Atmospheric Levers</h3>
+
+                        <div class="slider-group">
+                            <div class="slider-header">
+                                <span>Greenhouse Injection (GH)</span>
+                                <span style="font-size:9px;color:#576982">Civ Desired: <span
+                                        id="shadow-gh">0.0</span></span>
+                            </div>
+                            <div class="slider-row">
+                                <input type="range" id="slider-gh" min="0" max="1" step="0.001" value="0.10">
+                                <input type="number" id="entry-gh" min="0" max="1" step="0.001" value="0.100">
+                            </div>
+                        </div>
+
+                        <div class="slider-group">
+                            <div class="slider-header">
+                                <span>Oxygen Production (O₂)</span>
+                                <span style="font-size:9px;color:#576982">Civ Desired: <span
+                                        id="shadow-ox">0.0</span></span>
+                            </div>
+                            <div class="slider-row">
+                                <input type="range" id="slider-ox" min="0" max="1" step="0.001" value="0.05">
+                                <input type="number" id="entry-ox" min="0" max="1" step="0.001" value="0.050">
+                            </div>
+                        </div>
+
+                        <div class="slider-group">
+                            <div class="slider-header">
+                                <span>Water Delivery (H₂O)</span>
+                                <span style="font-size:9px;color:#576982">Civ Desired: <span
+                                        id="shadow-wa">0.0</span></span>
+                            </div>
+                            <div class="slider-row">
+                                <input type="range" id="slider-wa" min="0" max="1" step="0.001" value="0.15">
+                                <input type="number" id="entry-wa" min="0" max="1" step="0.001" value="0.150">
+                            </div>
+                        </div>
+
+                        <div class="slider-group">
+                            <div class="slider-header">
+                                <span>Solar Mirror (-1 warm / +1 cool)</span>
+                                <span style="font-size:9px;color:#576982">Civ Desired: <span
+                                        id="shadow-mir">0.0</span></span>
+                            </div>
+                            <div class="slider-row">
+                                <input type="range" id="slider-mir" min="-1" max="1" step="0.01" value="0.00">
+                                <input type="number" id="entry-mir" min="-1" max="1" step="0.01" value="0.00">
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="hud-section">
+                        <h3>Socioeconomic Levers</h3>
+
+                        <div class="slider-group">
+                            <div class="slider-header">
+                                <span>Elite Tax Rate</span>
+                            </div>
+                            <div class="slider-row">
+                                <input type="range" id="slider-tax" min="0" max="1" step="0.01" value="0.12">
+                                <input type="number" id="entry-tax" min="0" max="1" step="0.01" value="0.12">
+                            </div>
+                        </div>
+
+                        <div class="slider-group">
+                            <div class="slider-header">
+                                <span>Public Goods & Welfare</span>
+                            </div>
+                            <div class="slider-row">
+                                <input type="range" id="slider-welfare" min="0" max="1" step="0.01" value="0.18">
+                                <input type="number" id="entry-welfare" min="0" max="1" step="0.01" value="0.18">
+                            </div>
+                        </div>
+
+                        <div class="slider-group" style="margin-top:14px;">
+                            <div class="slider-header">
+                                <span>Simulation Speed</span>
+                                <b id="speed-label" style="color:#38bdf8">4.0 yr/s</b>
+                            </div>
+                            <div class="slider-row">
+                                <input type="range" id="speed-range" min="0" max="100" step="1" value="30">
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="hud-section">
+                        <h3>Planetary Resource & Asteroid Budget</h3>
+                        <div id="resource-budget-readout"
+                            style="font-size:10px;color:#cbd5e1;line-height:1.55;font-family:Consolas,monospace;">
+                            Crustal Ore Reserve: <b>100%</b> | Asteroid Imports: <b>0 t/yr</b>
+                        </div>
+                    </section>
+
+                    <section class="hud-section">
+                        <h3>Civilization Milestones</h3>
+                        <div style="font-size:11px;display:flex;flex-direction:column;gap:5px;">
+                            <div id="ms-satellites"><span class="ms-icon">○</span> Orbital Satellite Constellation</div>
+                            <div id="ms-space_elevator"><span class="ms-icon">○</span> Equatorial Space Elevator</div>
+                            <div id="ms-kardashev_1"><span class="ms-icon">○</span> Kardashev Type I Civilization</div>
+                            <div id="ms-ecumenopolis"><span class="ms-icon">○</span> Planetary Ecumenopolis</div>
+                            <div id="ms-dyson_swarm"><span class="ms-icon">○</span> Stellar Dyson Swarm Node</div>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Tab: Economy & Consumer Price Index (CPI) -->
+                <div id="tab-economy" class="tab-pane">
+                    <section class="hud-section">
+                        <h3>13-Category CPI (100-Yr Rebase) &amp; MPL Wage</h3>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
+                            <div style="background:#090e17;border:1px solid #1e293b;border-radius:6px;padding:7px 9px;">
+                                <div style="font-size:9px;color:#8fa2bd;">Headline CPI (<span id="econ-cpi-base-lbl">Base Y0</span>)</div>
+                                <div id="econ-planet-cpi" style="font-size:16px;font-weight:700;color:#38bdf8;">100.0</div>
+                                <div id="econ-inflation" style="font-size:9px;color:#34d399;">0.00% / yr</div>
+                            </div>
+                            <div style="background:#090e17;border:1px solid #1e293b;border-radius:6px;padding:7px 9px;">
+                                <div style="font-size:9px;color:#8fa2bd;">MPL Real Wage / Power</div>
+                                <div id="econ-purchasing-power" style="font-size:16px;font-weight:700;color:#34d399;">1.000x</div>
+                                <div id="econ-driver" style="font-size:9px;color:#fbbf24;">Driver: housing utilities</div>
+                            </div>
+                        </div>
+                        <div id="econ-macro-vitals" style="font-size:9px;color:#cbd5e1;font-family:Consolas,monospace;background:#090e17;border:1px solid #1e293b;border-radius:5px;padding:5px 7px;margin-bottom:6px;">
+                            A_endog: 1.00 | r_disc: 5.0% | r-g: +0.0% | Debt/Y: 0.0%
+                        </div>
+                        <div id="econ-basket-bars" style="display:flex;flex-direction:column;gap:4px;max-height:210px;overflow-y:auto;"></div>
+                    </section>
+
+                    <section class="hud-section">
+                        <h3>Disaggregated GDP: Y = C + I + G + NX &amp; 16 Sectors</h3>
+                        <div id="econ-expenditure-box" style="display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin-bottom:6px;font-size:9px;font-family:Consolas,monospace;text-align:center;">
+                            <div style="background:#090e17;border:1px solid #1e293b;border-radius:4px;padding:4px;"><div style="color:#8fa2bd;">C</div><b id="exp-c" style="color:#38bdf8;">0</b></div>
+                            <div style="background:#090e17;border:1px solid #1e293b;border-radius:4px;padding:4px;"><div style="color:#8fa2bd;">I</div><b id="exp-i" style="color:#34d399;">0</b></div>
+                            <div style="background:#090e17;border:1px solid #1e293b;border-radius:4px;padding:4px;"><div style="color:#8fa2bd;">G</div><b id="exp-g" style="color:#fbbf24;">0</b></div>
+                            <div style="background:#090e17;border:1px solid #1e293b;border-radius:4px;padding:4px;"><div style="color:#8fa2bd;">X−M</div><b id="exp-nx" style="color:#c084fc;">0</b></div>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;font-size:9px;color:#8fa2bd;margin-bottom:4px;">
+                            <span>Unlocked Sectors: <b id="econ-sector-count" style="color:#34d399;">4 / 16</b></span>
+                            <span>GDP/cap: <b id="econ-gdp-pc" style="color:#fbbf24;">1.00 kCr</b></span>
+                        </div>
+                        <div id="econ-sectors-16-list" style="max-height:155px;overflow-y:auto;display:flex;flex-direction:column;gap:3px;"></div>
+                    </section>
+
+                    <section class="hud-section">
+                        <h3>Solar-System Space Economy (Launch, K-Factor &amp; Compute)</h3>
+                        <div
+                            style="display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#8fa2bd;margin-bottom:6px;">
+                            <span>Stack: <b id="se-launch-mode" style="color:#38bdf8;">pre-orbital</b></span>
+                            <span id="se-k-badge" class="badge-pill badge-blue">K = 2.40</span>
+                        </div>
+                        <div
+                            style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;font-size:10px;">
+                            <div style="background:#090e17;border:1px solid #1e293b;border-radius:5px;padding:6px 8px;">
+                                <div style="font-size:8.5px;color:#8fa2bd;">Qamar Launch / Lunar Lift</div>
+                                <div id="se-launch-costs"
+                                    style="font-weight:700;color:#e6edf8;font-family:Consolas,monospace;">$6.50M /
+                                    $1.20M</div>
+                            </div>
+                            <div style="background:#090e17;border:1px solid #1e293b;border-radius:5px;padding:6px 8px;">
+                                <div style="font-size:8.5px;color:#8fa2bd;">Orbital Steel / PGM Pod</div>
+                                <div id="se-metals-prices"
+                                    style="font-weight:700;color:#fbbf24;font-family:Consolas,monospace;">$450k / $124M
+                                </div>
+                            </div>
+                            <div style="background:#090e17;border:1px solid #1e293b;border-radius:5px;padding:6px 8px;">
+                                <div style="font-size:8.5px;color:#8fa2bd;">Orbital AI Cloud / Radiator</div>
+                                <div id="se-compute-heat"
+                                    style="font-weight:700;color:#34d399;font-family:Consolas,monospace;">0.00 GW (0%)
+                                </div>
+                            </div>
+                            <div style="background:#090e17;border:1px solid #1e293b;border-radius:5px;padding:6px 8px;">
+                                <div style="font-size:8.5px;color:#8fa2bd;">NH₃+O₂ → Buffer N₂ / H₂O</div>
+                                <div id="se-volatile-symbiosis"
+                                    style="font-weight:700;color:#c084fc;font-family:Consolas,monospace;">0 / 0 t/yr
+                                </div>
+                            </div>
+                        </div>
+                        <div id="se-logistics-line"
+                            style="font-size:9px;color:#cbd5e1;font-family:Consolas,monospace;margin-bottom:4px;">
+                            Trade: 0 t/yr | Fast 100% · Cycler 0% · Ballistic 0%
+                        </div>
+                        <div id="se-fiscal-line"
+                            style="font-size:9px;color:#8fa2bd;font-family:Consolas,monospace;margin-bottom:4px;">
+                            OpenFisca/CSP: Tariff 5% · Royalty 6% · Dividend 6% · AutoLevy 5%
+                        </div>
+                        <div
+                            style="display:flex;justify-content:space-between;align-items:center;font-size:9px;color:#cbd5e1;">
+                            <span>Chokepoint: <b id="se-chokepoint-val" style="color:#34d399;">0.08</b> (<span
+                                    id="se-sat-status" style="color:#38bdf8;">z3 OK</span>)</span>
+                            <span>Post-Scarcity: <b id="se-post-scarcity-val" style="color:#f0abfc;">0.00</b></span>
+                        </div>
+                        <div id="se-black-market-line" style="font-size:8.5px;color:#94a3b8;margin-top:3px;">
+                            Shadow Sector: minimal
+                        </div>
+                    </section>
+
+                    <section class="hud-section">
+                        <h3>Planet &amp; Colony GDP Growth (M Cr)</h3>
+                        <div
+                            style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;">
+                            <span style="font-size:9px;color:#8fa2bd;">Visible Planets:</span>
+                            <div style="display:flex;gap:4px;">
+                                <button id="btn-econ-planet-scale" class="tool-btn" style="padding:2px 6px;font-size:9px;" data-scale="linear">Scale: Linear</button>
+                                <select id="econ-planet-limit" class="tool-btn" style="padding:2px 6px;font-size:9px;">
+                                    <option value="3">Top 3 Planets</option>
+                                    <option value="5" selected>Top 5 Planets</option>
+                                    <option value="99">All Planets</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="econ-planet-toggles" style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;">
+                        </div>
+                        <canvas id="econ-planet-gdp-canvas" width="390" height="140"
+                            style="width:100%;background:#090e17;border-radius:6px;border:1px solid #1e293b;"></canvas>
+                    </section>
+
+                    <section class="hud-section">
+                        <h3>Settlement-Level GDP Growth (M Cr)</h3>
+                        <div
+                            style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;">
+                            <span style="font-size:9px;color:#8fa2bd;">Visible Settlements:</span>
+                            <div style="display:flex;gap:4px;">
+                                <button id="btn-econ-settlement-scale" class="tool-btn" style="padding:2px 6px;font-size:9px;" data-scale="linear">Scale: Linear</button>
+                                <select id="econ-settlement-limit" class="tool-btn" style="padding:2px 6px;font-size:9px;">
+                                    <option value="3">Top 3 Settlements</option>
+                                    <option value="6" selected>Top 6 Settlements</option>
+                                    <option value="10">Top 10 Settlements</option>
+                                    <option value="99">All Settlements</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div id="econ-settlement-toggles"
+                            style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;"></div>
+                        <canvas id="econ-settlement-gdp-canvas" width="390" height="150"
+                            style="width:100%;background:#090e17;border-radius:6px;border:1px solid #1e293b;"></canvas>
+                    </section>
+
+                    <section class="hud-section">
+                        <h3>Inflation &amp; Policy Interest Rates (% / yr)</h3>
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;">
+                            <span style="font-size:9px;color:#8fa2bd;">Scope:</span>
+                            <select id="econ-rates-scope" class="tool-btn" style="padding:2px 6px;font-size:9px;">
+                                <option value="__PLANET__" selected>Planet-Wide Average</option>
+                            </select>
+                        </div>
+                        <canvas id="econ-rates-canvas" width="390" height="135"
+                            style="width:100%;background:#090e17;border-radius:6px;border:1px solid #1e293b;"></canvas>
+                    </section>
+
+                    <section class="hud-section">
+                        <h3>Colony &amp; Settlement CPI / GDP Stats</h3>
+                        <div style="display:flex;gap:4px;margin-bottom:6px;">
+                            <select id="econ-scope-filter" class="tool-btn" style="flex:1;padding:3px 6px;">
+                                <option value="all">Scope: All Settlements &amp; Colonies</option>
+                                <option value="colonies">Off-World Colonies Only (Thurayya &amp; Beyond)</option>
+                                <option value="hamdi">Qamar Settlements Only</option>
+                            </select>
+                        </div>
+                        <div id="econ-settlements-list"
+                            style="max-height:360px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;">
+                            <span style="color:#576982;font-size:10px;">Awaiting economic ticks...</span>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Tab 2: Cliodynamics (Peter Turchin SDT) -->
+                <div id="tab-clio" class="tab-pane">
+                    <section class="hud-section">
+                        <h3>Turchin SDT Phase-Space Orbit</h3>
+                        <div style="font-size:10px;color:#8fa2bd;margin-bottom:6px;">
+                            Tracks Wage (W) vs Population (N) attractor loops and secular cycles.
+                        </div>
+                        <canvas id="phase-canvas" width="390" height="180"
+                            style="width:100%;background:#090e17;border-radius:6px;"></canvas>
+                    </section>
+
+                    <section class="hud-section">
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <h3>Multi-Variable Time Series</h3>
+                            <button id="btn-clio-ts-scale" class="tool-btn" style="padding:2px 6px;font-size:9px;" data-scale="linear">Pop: Linear</button>
+                        </div>
+                        <div style="font-size:10px;color:#8fa2bd;margin-bottom:6px;">
+                            Habitability (green), Population (blue), Instability PSI (red).
+                        </div>
+                        <canvas id="timeseries-canvas" width="390" height="180"
+                            style="width:100%;background:#090e17;border-radius:6px;"></canvas>
+                    </section>
+
+                    <section class="hud-section">
+                        <h3>Per-Planet Population, Capacity (K) &amp; PSI</h3>
+                        <div style="display:flex;gap:5px;margin-bottom:5px;">
+                            <select id="clio-planet-metric" class="tool-btn"
+                                style="flex:1;padding:2px 6px;font-size:9px;">
+                                <option value="pop" selected>Metric: Population</option>
+                                <option value="k">Metric: Carrying Capacity (K)</option>
+                                <option value="psi">Metric: Instability (PSI)</option>
+                            </select>
+                            <button id="btn-clio-planet-scale" class="tool-btn" style="padding:2px 6px;font-size:9px;" data-scale="linear">Linear</button>
+                            <select id="clio-planet-limit" class="tool-btn" style="padding:2px 6px;font-size:9px;">
+                                <option value="3">Top 3 Planets</option>
+                                <option value="5" selected>Top 5 Planets</option>
+                                <option value="99">All Planets</option>
+                            </select>
+                        </div>
+                        <div id="clio-planet-toggles" style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;">
+                        </div>
+                        <canvas id="clio-planet-canvas" width="390" height="140"
+                            style="width:100%;background:#090e17;border-radius:6px;border:1px solid #1e293b;"></canvas>
+                    </section>
+
+                    <section class="hud-section">
+                        <h3>Per-Settlement Population, Capacity (K) &amp; PSI</h3>
+                        <div style="display:flex;gap:5px;margin-bottom:5px;">
+                            <select id="clio-settlement-metric" class="tool-btn"
+                                style="flex:1;padding:2px 6px;font-size:9px;">
+                                <option value="pop" selected>Metric: Population</option>
+                                <option value="k">Metric: Carrying Capacity (K)</option>
+                                <option value="psi">Metric: Instability (PSI)</option>
+                            </select>
+                            <button id="btn-clio-settlement-scale" class="tool-btn" style="padding:2px 6px;font-size:9px;" data-scale="linear">Linear</button>
+                            <select id="clio-settlement-limit" class="tool-btn" style="padding:2px 6px;font-size:9px;">
+                                <option value="3">Top 3 Settlements</option>
+                                <option value="6" selected>Top 6 Settlements</option>
+                                <option value="10">Top 10 Settlements</option>
+                                <option value="99">All Settlements</option>
+                            </select>
+                        </div>
+                        <div id="clio-settlement-toggles"
+                            style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:6px;"></div>
+                        <canvas id="clio-settlement-canvas" width="390" height="145"
+                            style="width:100%;background:#090e17;border-radius:6px;border:1px solid #1e293b;"></canvas>
+                    </section>
+                </div>
+
+                <!-- Tab 3: Technology Tree -->
+                <div id="tab-tech" class="tab-pane">
+                    <section class="hud-section">
+                        <h3>Research Progression (26 Tiers)</h3>
+                        <div id="tech-tree-container">
+                            <!-- Energy -->
+                            <div class="tech-branch-container">
+                                <div class="tech-branch-title" style="color:#f59e0b">Energy Branch</div>
+                                <div class="tech-node-row">
+                                    <span class="tech-chip unlocked">Fire</span>
+                                    <span class="tech-chip">Combustion</span>
+                                    <span class="tech-chip">Electricity</span>
+                                    <span class="tech-chip">Nuclear</span>
+                                    <span class="tech-chip">Fusion</span>
+                                </div>
+                            </div>
+                            <!-- Biology -->
+                            <div class="tech-branch-container">
+                                <div class="tech-branch-title" style="color:#10b981">Bio Branch</div>
+                                <div class="tech-node-row">
+                                    <span class="tech-chip">Agriculture</span>
+                                    <span class="tech-chip">Medicine</span>
+                                    <span class="tech-chip">Genetics</span>
+                                    <span class="tech-chip">Biotech</span>
+                                    <span class="tech-chip">Eco-Eng</span>
+                                </div>
+                            </div>
+                            <!-- Computing -->
+                            <div class="tech-branch-container">
+                                <div class="tech-branch-title" style="color:#06b6d4">Computing Branch</div>
+                                <div class="tech-node-row">
+                                    <span class="tech-chip">Writing</span>
+                                    <span class="tech-chip">Math</span>
+                                    <span class="tech-chip">Printing</span>
+                                    <span class="tech-chip">Computers</span>
+                                    <span class="tech-chip">AI</span>
+                                </div>
+                            </div>
+                            <!-- Materials -->
+                            <div class="tech-branch-container">
+                                <div class="tech-branch-title" style="color:#ec4899">Materials Branch</div>
+                                <div class="tech-node-row">
+                                    <span class="tech-chip">Metallurgy</span>
+                                    <span class="tech-chip">Bronze</span>
+                                    <span class="tech-chip">Steel</span>
+                                    <span class="tech-chip">Nanotech</span>
+                                    <span class="tech-chip">Smart Matter</span>
+                                </div>
+                            </div>
+                            <!-- Space -->
+                            <div class="tech-branch-container">
+                                <div class="tech-branch-title" style="color:#8b5cf6">Space Branch</div>
+                                <div class="tech-node-row">
+                                    <span class="tech-chip">Astronomy</span>
+                                    <span class="tech-chip">Navigation</span>
+                                    <span class="tech-chip">Telescopes</span>
+                                    <span class="tech-chip">Rocketry</span>
+                                    <span class="tech-chip">Space Elevator</span>
+                                    <span class="tech-chip">Dyson Swarm</span>
+                                </div>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="hud-section">
+                        <h3>Combinatorial DAG, Principles & IP Regime</h3>
+                        <div style="font-size:10px;color:#8fa2bd;margin-bottom:6px;">
+                            IP / Commons Regime: <b id="tech-ip-regime" style="color:#38bdf8">—</b>
+                            &nbsp;|&nbsp; Unlocked: <b id="tech-dag-count" style="color:#34d399">0 / 42</b>
+                        </div>
+                        <div id="tech-bottlenecks-bar"
+                            style="font-size:9px;color:#fbbf24;font-family:Consolas,monospace;margin-bottom:6px;"></div>
+                        <div style="font-size:10px;color:#c084fc;font-weight:700;margin-bottom:4px;">Scientific
+                            Principles</div>
+                        <div id="tech-principles-row" class="tech-node-row" style="margin-bottom:8px;"></div>
+                        <div style="font-size:10px;color:#38bdf8;font-weight:700;margin-bottom:4px;">Off-World & CELSS
+                            Artifacts</div>
+                        <div id="tech-space-artifacts-row" class="tech-node-row"></div>
+                    </section>
+                </div>
+
+                <!-- Tab 4: Calculator & Recommendations -->
+                <div id="tab-calc" class="tab-pane">
+                    <section class="hud-section">
+                        <h3>Closed-Form Equilibrium Solver</h3>
+                        <div style="display:flex;gap:6px;margin-bottom:8px;">
+                            <div>
+                                <label style="font-size:10px;color:#8fa2bd">Target T (K)</label>
+                                <input type="number" id="calc-target-t" value="288.15"
+                                    style="width:75px;background:#1a2538;border:1px solid #212f47;color:#fff;padding:2px 4px;border-radius:4px;">
+                            </div>
+                            <div>
+                                <label style="font-size:10px;color:#8fa2bd">Target P (atm)</label>
+                                <input type="number" id="calc-target-p" value="1.00"
+                                    style="width:75px;background:#1a2538;border:1px solid #212f47;color:#fff;padding:2px 4px;border-radius:4px;">
+                            </div>
+                            <div>
+                                <label style="font-size:10px;color:#8fa2bd">Biomass</label>
+                                <input type="number" id="calc-target-bio" value="0.70"
+                                    style="width:60px;background:#1a2538;border:1px solid #212f47;color:#fff;padding:2px 4px;border-radius:4px;">
+                            </div>
+                        </div>
+                        <button id="btn-solve-eq" class="btn-ctrl" style="width:100%;justify-content:center;">Solve
+                            Analytical Equilibrium</button>
+                        <div id="calc-eq-out"
+                            style="font-size:11px;color:#e6edf8;margin-top:8px;font-family:Consolas,monospace;background:#090e17;padding:8px;border-radius:5px;">
+                            Click solve to invert energy balance equations.
+                        </div>
+                    </section>
+
+                    <section class="hud-section">
+                        <h3>Autopilot Recommendations (Deltas)</h3>
+                        <table class="rec-table">
+                            <thead>
+                                <tr>
+                                    <th>LEVER</th>
+                                    <th>NOW</th>
+                                    <th>GOAL</th>
+                                    <th>DELTA</th>
+                                </tr>
+                            </thead>
+                            <tbody id="rec-table-body">
+                                <tr>
+                                    <td colspan="4" style="color:#576982;text-align:center;">Solve above to generate
+                                        delta plan</td>
+                                </tr>
+                            </tbody>
+                        </table>
+                        <div id="rec-rationale" style="font-size:10px;color:#8fa2bd;margin-top:8px;line-height:1.4;">
+                        </div>
+                        <button id="btn-apply-recs" class="btn-ctrl"
+                            style="width:100%;justify-content:center;margin-top:10px;background:#0f392b;border-color:#10b981;color:#6ee7b7;">
+                            ✓ Apply Recommendations to Sim
+                        </button>
+                    </section>
+                </div>
+
+                <!-- Tab 5: Society, Factions & Agents -->
+                <div id="tab-factions" class="tab-pane">
+                    <section class="hud-section">
+                        <h3>Sovereign Factions</h3>
+                        <div id="factions-list"></div>
+                    </section>
+
+                    <section class="hud-section" id="city-morph-card" style="display:none;">
+                        <h3>City Morphology (momepy + urbansim)</h3>
+                        <div id="city-morph-title"
+                            style="font-weight:700;color:#fbbf24;font-size:12px;margin-bottom:4px;">City</div>
+                        <div id="city-morph-metrics"
+                            style="font-size:10px;color:#cbd5e1;font-family:Consolas,monospace;background:#090e17;padding:6px;border-radius:4px;">
+                        </div>
+                        <div class="morph-legend">
+                            <span><span class="seat-dot" style="background:#38bdf8"></span>Residential</span>
+                            <span><span class="seat-dot" style="background:#f97316"></span>Industrial</span>
+                            <span><span class="seat-dot" style="background:#c084fc"></span>High-Tech</span>
+                            <span><span class="seat-dot" style="background:#22c55e"></span>Agriculture</span>
+                            <span><span class="seat-dot" style="background:#ef4444"></span>Flooded</span>
+                        </div>
+                    </section>
+
+                    <section class="hud-section" id="agent-inspector-card" style="display:none;">
+                        <h3>Agent Inspector</h3>
+                        <div id="agent-insp-name" style="font-weight:700;color:#f0abfc;font-size:12px;">Agent Name</div>
+                        <div id="agent-insp-action" style="font-size:10px;color:#38bdf8;margin-bottom:6px;">Action</div>
+
+                        <div style="margin-bottom:4px;font-size:10px;color:#8fa2bd">
+                            Energy: <div style="height:4px;background:#1e293b;border-radius:2px;">
+                                <div id="agent-insp-energy"
+                                    style="height:100%;width:80%;background:#eab308;border-radius:2px;"></div>
+                            </div>
+                        </div>
+                        <div style="margin-bottom:4px;font-size:10px;color:#8fa2bd">
+                            Health: <div style="height:4px;background:#1e293b;border-radius:2px;">
+                                <div id="agent-insp-health"
+                                    style="height:100%;width:90%;background:#22c55e;border-radius:2px;"></div>
+                            </div>
+                        </div>
+                        <div style="margin-bottom:8px;font-size:10px;color:#8fa2bd">
+                            Happiness: <div style="height:4px;background:#1e293b;border-radius:2px;">
+                                <div id="agent-insp-happy"
+                                    style="height:100%;width:70%;background:#ec4899;border-radius:2px;"></div>
+                            </div>
+                        </div>
+
+                        <div id="agent-insp-thought"
+                            style="font-size:11px;font-style:italic;color:#cbd5e1;background:#090e17;padding:6px;border-radius:4px;">
+                            "Surveying local settlement conditions."
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Tab: Central Banks & Monetary Union (3-Eq NK + ZLB) -->
+                <div id="tab-cb" class="tab-pane">
+                    <section class="hud-section" id="cb-union-banner" style="display:none;border-color:#34d399;">
+                        <h3>Unified Planetary Monetary Union Central Bank</h3>
+                        <div id="cb-union-details" style="font-size:10px;color:#e6edf8;font-family:Consolas,monospace;line-height:1.5;"></div>
+                    </section>
+                    <section class="hud-section">
+                        <h3>Settlement Central Bank Inspector (NK + ZLB i ≥ 0)</h3>
+                        <select id="cb-settlement-select" class="state-select"></select>
+                        <div id="cb-detail-card" style="font-size:10px;color:#cbd5e1;background:#090e17;border:1px solid #1e293b;border-radius:6px;padding:8px;line-height:1.55;margin-bottom:8px;">
+                            Select a settlement to inspect its Central Bank &amp; sovereign debt regime.
+                        </div>
+                        <canvas id="cb-rates-canvas" width="390" height="145"
+                            style="width:100%;background:#090e17;border-radius:6px;border:1px solid #1e293b;"></canvas>
+                    </section>
+                    <section class="hud-section">
+                        <h3>All Settlement Monetary &amp; Sovereign Debt Status</h3>
+                        <div id="cb-all-list" style="max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:5px;"></div>
+                    </section>
+                </div>
+
+                <!-- Tab: Floating Exchange Rates & Comparative-Advantage Arbitrage -->
+                <div id="tab-fx" class="tab-pane">
+                    <section class="hud-section">
+                        <h3>Settlement Exchange Rates (FX vs. Reference)</h3>
+                        <div id="fx-regime-banner" style="font-size:10px;color:#38bdf8;margin-bottom:6px;">
+                            Regime: Independent Floating Settlement Currencies
+                        </div>
+                        <div id="fx-rates-list" style="max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;"></div>
+                    </section>
+                    <section class="hud-section">
+                        <h3>Settlement-to-Settlement Arbitrage (Sparse LP)</h3>
+                        <div style="font-size:10px;color:#8fa2bd;margin-bottom:6px;">
+                            Total LP Trade Volume: <b id="fx-trade-vol" style="color:#fbbf24;">0.00 M Cr</b>
+                        </div>
+                        <div id="fx-arbitrage-list" style="max-height:240px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;"></div>
+                    </section>
+                </div>
+
+                <!-- Tab: Equations & Live Variables Inspector (Tools & Sandbox) -->
+                <div id="tab-equations" class="tab-pane">
+                    <section class="hud-section">
+                        <h3>Active World Equations &amp; Live Variables</h3>
+                        <div style="font-size:9.5px;color:#8fa2bd;margin-bottom:8px;">
+                            Live telemetry of every active mathematical equation operating in the universe and its current variable values.
+                        </div>
+                        <div id="equations-live-list" style="max-height:560px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;"></div>
+                    </section>
+                </div>
+
+                <!-- Tab 7: Parliament & Rules as Code -->
+                <div id="tab-laws" class="tab-pane">
+                    <section class="hud-section" id="one-world-parliament-section" style="display:none;border-color:#c084fc;">
+                        <h3>One-World Government Parliament</h3>
+                        <div style="font-size:10px;color:#e9d5ff;margin-bottom:6px;">
+                            <b id="ow-gov-name">Qamar Planetary Federation</b> · <span id="ow-chokepoint-badge" class="badge-pill badge-green">Chokepoints Regulated</span>
+                        </div>
+                        <div id="ow-seat-bar-wrap" class="seat-bar-wrap"></div>
+                        <div id="ow-seat-legend" class="seat-legend"></div>
+                        <div style="font-size:10px;color:#8fa2bd;margin-top:6px;">
+                            Federal Coalition: <b id="ow-coalition-list" style="color:#34d399">—</b>
+                        </div>
+                    </section>
+                    <section class="hud-section">
+                        <h3 id="inst-polity-selector-title">Polity Selector</h3>
+                        <select id="inst-state-select" class="state-select"></select>
+                        <div style="display:flex;justify-content:space-between;align-items:center;font-size:11px;">
+                            <span>Regime: <span id="inst-regime-badge"
+                                    class="badge-pill badge-purple">PARLIAMENTARY</span></span>
+                            <span>Rule of Law: <b id="inst-rol-val"
+                                    style="color:#34d399;font-family:Consolas,monospace;">0.50</b></span>
+                        </div>
+                    </section>
+
+                    <section class="hud-section">
+                        <h3>Parliament Seats & Coalition (CSP)</h3>
+                        <div id="seat-bar-wrap" class="seat-bar-wrap"></div>
+                        <div id="seat-legend" class="seat-legend"></div>
+                        <div style="font-size:10px;color:#8fa2bd;margin-top:8px;">
+                            Governing Coalition: <b id="inst-coalition-list" style="color:#34d399">—</b>
+                        </div>
+                        <div id="inst-rollcall-box"
+                            style="font-size:10px;color:#cbd5e1;background:#090e17;padding:6px;border-radius:4px;margin-top:6px;">
+                            Awaiting first legislative session...
+                        </div>
+                    </section>
+
+                    <section class="hud-section">
+                        <h3>Enacted Statutes (OpenFisca + SMT)</h3>
+                        <div id="inst-rules-list" style="max-height:260px;overflow-y:auto;"></div>
+                    </section>
+                </div>
+
+                <!-- Tab 8: Supreme Court & RDFLib Knowledge Graph -->
+                <div id="tab-courts" class="tab-pane">
+                    <section class="hud-section">
+                        <h3>Supreme Court & Citation DAG</h3>
+                        <div style="font-size:10px;color:#8fa2bd;margin-bottom:6px;">
+                            Bench Majority Stance: <b id="court-stance-val" style="color:#38bdf8">+0.00</b>
+                        </div>
+                        <canvas id="citation-dag-canvas" width="390" height="110"
+                            style="width:100%;background:#07090e;border-radius:5px;border:1px solid #212f47;margin-bottom:8px;"></canvas>
+                        <div id="court-precedents-list" style="max-height:150px;overflow-y:auto;"></div>
+                    </section>
+
+                    <section class="hud-section">
+                        <h3>Planetary Knowledge Graph (RDFLib)</h3>
+                        <div
+                            style="display:flex;justify-content:space-between;font-size:10px;color:#8fa2bd;margin-bottom:6px;">
+                            <span>RDF Triples: <b id="kg-triple-count" style="color:#38bdf8">0</b></span>
+                            <span>Causal Events: <b id="kg-event-count" style="color:#34d399">0</b></span>
+                        </div>
+                        <div id="kg-lineage-tree" class="lineage-box" style="margin-bottom:8px;">
+                            <span style="color:#576982">Click any event in the Chronological Event Feed to trace its RDF
+                                causal lineage.</span>
+                        </div>
+                        <button id="btn-refresh-turtle" class="btn-ctrl"
+                            style="width:100%;justify-content:center;margin-bottom:6px;font-size:10px;">
+                            Inspect RDF Turtle (.ttl) Triples
+                        </button>
+                        <pre id="kg-turtle-pre"
+                            class="turtle-pre"># Click "Inspect RDF Turtle" to view live semantic triples...</pre>
+                    </section>
+                </div>
+
+                <!-- Tab 9: Spatial Econometrics & Trade/Alliance Networks -->
+                <div id="tab-networks" class="tab-pane">
+                    <section class="hud-section">
+                        <h3>Spatial Autocorrelation (libpysal)</h3>
+                        <div
+                            style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;text-align:center;font-size:10px;">
+                            <div style="background:#090e17;padding:6px;border-radius:5px;border:1px solid #212f47;">
+                                <div style="color:#8fa2bd">Moran's I (PSI)</div>
+                                <b id="moran-instab" style="color:#f43f5e;font-size:13px;">0.00</b>
+                            </div>
+                            <div style="background:#090e17;padding:6px;border-radius:5px;border:1px solid #212f47;">
+                                <div style="color:#8fa2bd">Moran's I (Dev)</div>
+                                <b id="moran-dev" style="color:#38bdf8;font-size:13px;">0.00</b>
+                            </div>
+                            <div style="background:#090e17;padding:6px;border-radius:5px;border:1px solid #212f47;">
+                                <div style="color:#8fa2bd">Moran's I (Eco)</div>
+                                <b id="moran-aware" style="color:#34d399;font-size:13px;">0.00</b>
+                            </div>
+                        </div>
+                    </section>
+
+                    <section class="hud-section">
+                        <h3>Trade & Alliance Graph (NetworkX)</h3>
+                        <div style="font-size:10px;color:#8fa2bd;margin-bottom:6px;">
+                            Total Trade Volume: <b id="net-trade-vol" style="color:#fbbf24">0</b>
+                            &nbsp;|&nbsp; <span style="color:#fbbf24">— Trade</span> &nbsp; <span
+                                style="color:#34d399">— Alliance</span>
+                        </div>
+                        <canvas id="network-graph-canvas" width="390" height="190"
+                            style="width:100%;background:#07090e;border-radius:5px;border:1px solid #212f47;"></canvas>
+                    </section>
+
+                    <section class="hud-section">
+                        <h3>Centrality & Border Spillover</h3>
+                        <table class="rec-table">
+                            <thead>
+                                <tr>
+                                    <th>STATE</th>
+                                    <th>CENTR</th>
+                                    <th>LAG PSI</th>
+                                    <th>ADJ</th>
+                                </tr>
+                            </thead>
+                            <tbody id="spatial-table-body"></tbody>
+                        </table>
+                    </section>
+                </div>
+
+                <!-- Tab 10: Semantic Ideology, Drift, Coalitions & Schisms -->
+                <div id="tab-ideology" class="tab-pane">
+                    <section class="hud-section">
+                        <h3>Prior Embeddings Substrate (Dual-Bundle)</h3>
+                        <div style="font-size:10px;color:#8fa2bd;margin-bottom:3px;">
+                            Doctrinal Channel: <b id="prior-run-label" style="color:#38bdf8">—</b>
+                            (<span id="prior-concepts-count">0</span> chunks, <span id="prior-dims">128</span>d)
+                        </div>
+                        <div style="font-size:10px;color:#8fa2bd;margin-bottom:6px;">
+                            Space Econ Channel: <b id="prior-space-run-label" style="color:#fbbf24">—</b>
+                            (<span id="prior-space-concepts-count">0</span> chunks) · <span id="prior-mode-badge"
+                                style="color:#34d399;">dual</span>
+                        </div>
+                        <div style="display:flex;gap:6px;margin-bottom:4px;">
+                            <select id="prior-run-select" class="state-select" style="margin-bottom:0;"
+                                title="Doctrinal Embedding Bundle"></select>
+                            <button id="btn-switch-prior-run" class="btn-ctrl"
+                                style="white-space:nowrap;font-size:10px;">Load</button>
+                        </div>
+                        <div style="display:flex;gap:6px;margin-bottom:6px;">
+                            <select id="prior-space-run-select" class="state-select" style="margin-bottom:0;"
+                                title="Space Economy Embedding Bundle"></select>
+                            <button id="btn-query-space-corpus" class="btn-ctrl"
+                                style="white-space:nowrap;font-size:10px;border-color:#fbbf24;color:#fde68a;">Query
+                                Space</button>
+                        </div>
+                        <div style="display:flex;justify-content:space-between;font-size:10px;color:#cbd5e1;">
+                            <span>Schisms: <b id="ideo-schisms" style="color:#f59e0b">0</b></span>
+                            <span>Syncretisms: <b id="ideo-syncretisms" style="color:#34d399">0</b></span>
+                            <span>Const. Locks: <b id="ideo-ruptures" style="color:#c084fc">0</b></span>
+                        </div>
+                    </section>
+
+                    <section class="hud-section">
+                        <h3>Polity Drift & Coalition (CSP + SAT)</h3>
+                        <select id="ideo-state-select" class="state-select"></select>
+                        <div style="font-size:10px;color:#8fa2bd;margin-bottom:4px;">
+                            Ruling Bloc: <b id="ideo-coalition-names" style="color:#34d399">—</b>
+                            <span id="ideo-bedfellows-badge" class="badge-pill badge-amber"
+                                style="display:none;margin-left:4px;">Strange Bedfellows</span>
+                        </div>
+                        <div
+                            style="display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#8fa2bd;margin-bottom:6px;">
+                            <span>Basic-Structure Invariants: <span id="ideo-invariants"
+                                    style="color:#c084fc;font-family:Consolas,monospace;">None entrenched</span></span>
+                            <button id="btn-narrate-polity" class="tool-btn"
+                                style="font-size:9px;padding:2px 6px;border-color:#c084fc;color:#e9d5ff;">Narrate
+                                Polity</button>
+                        </div>
+                        <div id="ideo-factions-list" style="max-height:240px;overflow-y:auto;"></div>
+                    </section>
+
+                    <section class="hud-section">
+                        <h3>Analogical Corpus Retrieval</h3>
+                        <div id="ideo-corpus-results"
+                            style="font-size:10px;color:#cbd5e1;max-height:160px;overflow-y:auto;">
+                            <span style="color:#576982">Click any faction card above to retrieve top analogical passages
+                                from your 21,000-concept library.</span>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Tab 11: Multi-Scale Organizations, Geniuses & Systems Theory -->
+                <div id="tab-emergence" class="tab-pane">
+                    <section class="hud-section">
+                        <h3>Scaling Laws, Criticality & Tail Shocks</h3>
+                        <div
+                            style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:10px;margin-bottom:6px;">
+                            <div style="background:#090e17;padding:6px;border-radius:5px;border:1px solid #212f47;">
+                                <div style="color:#8fa2bd">Infra Efficiency (N^0.80)</div>
+                                <b id="em-infra-eff" style="color:#34d399;font-size:12px;">0%</b>
+                            </div>
+                            <div style="background:#090e17;padding:6px;border-radius:5px;border:1px solid #212f47;">
+                                <div style="color:#8fa2bd">Gov Friction (N^1.15)</div>
+                                <b id="em-gov-fric" style="color:#f43f5e;font-size:12px;">0.00</b>
+                            </div>
+                            <div style="background:#090e17;padding:6px;border-radius:5px;border:1px solid #212f47;">
+                                <div style="color:#8fa2bd">Coupling / Criticality</div>
+                                <b id="em-coupling-crit" style="color:#fbbf24;font-size:12px;">0.25 / 0.12</b>
+                            </div>
+                            <div style="background:#090e17;padding:6px;border-radius:5px;border:1px solid #212f47;">
+                                <div style="color:#8fa2bd">Cascades / Black Swans</div>
+                                <b id="em-shock-counts" style="color:#c084fc;font-size:12px;">0 / 0</b>
+                            </div>
+                        </div>
+                        <div id="em-fog-summary" style="font-size:10px;color:#8fa2bd;font-family:Consolas,monospace;">
+                        </div>
+                    </section>
+
+                    <section class="hud-section">
+                        <h3>Multi-Scale Organizations</h3>
+                        <div id="orgs-scale-summary" style="font-size:10px;color:#38bdf8;margin-bottom:6px;"></div>
+                        <div id="orgs-list-box" style="max-height:190px;overflow-y:auto;"></div>
+                    </section>
+
+                    <section class="hud-section">
+                        <h3>Paradigm-Shifting Geniuses & Schools</h3>
+                        <div id="geniuses-list-box" style="max-height:190px;overflow-y:auto;"></div>
+                    </section>
+                </div>
+
+                <!-- Tab 12: Multi-Body Solar System Orrery, CELSS, Spacers & Interplanetary Law -->
+                <div id="tab-solar" class="tab-pane">
+                    <section class="hud-section">
+                        <h3>Keplerian System Orrery & Transfers</h3>
+                        <div
+                            style="display:flex;justify-content:space-between;font-size:10px;color:#8fa2bd;margin-bottom:4px;">
+                            <span>Star: <b id="solar-star-label" style="color:#fbbf24">—</b></span>
+                            <span>Drive: <b id="solar-drive-label" style="color:#38bdf8">—</b></span>
+                        </div>
+                        <div
+                            style="display:flex;justify-content:space-between;font-size:10px;color:#8fa2bd;margin-bottom:6px;">
+                            <span>Colonies: <b id="solar-col-count" style="color:#34d399">0</b></span>
+                            <span>Off-World Pop: <b id="solar-off-pop" style="color:#e6edf8">0</b></span>
+                            <span>Max 2-Way τ: <b id="solar-max-tau" style="color:#f43f5e">0.0m</b></span>
+                        </div>
+                        <canvas id="solar-orrery-canvas" width="390" height="210"
+                            style="width:100%;background:#050811;border-radius:6px;border:1px solid #212f47;"></canvas>
+                    </section>
+
+                    <section class="hud-section">
+                        <h3>CELSS Mass-Energy & ISRU Depots</h3>
+                        <div id="solar-celss-summary"
+                            style="font-size:10px;color:#8fa2bd;margin-bottom:6px;font-family:Consolas,monospace;">
+                        </div>
+                        <div id="solar-colonies-box" style="max-height:185px;overflow-y:auto;"></div>
+                    </section>
+
+                    <section class="hud-section">
+                        <h3>Spacer Low-G Divergence & Drone Labor</h3>
+                        <div id="solar-spacers-box" style="max-height:150px;overflow-y:auto;"></div>
+                    </section>
+
+                    <section class="hud-section">
+                        <h3>Interplanetary Law, Pluralism & Kessler</h3>
+                        <div id="solar-law-summary" style="font-size:10px;color:#cbd5e1;margin-bottom:6px;"></div>
+                        <div id="solar-law-box" style="max-height:175px;overflow-y:auto;"></div>
+                    </section>
+                </div>
+
+                <!-- Tab 13: World Manager (.simworld Persistence) & Grounded DeepSeek Narrator -->
+                <div id="tab-world" class="tab-pane">
+                    <section class="hud-section">
+                        <h3>.simworld Archive & Counterfactual Branching</h3>
+                        <div style="display:flex;gap:6px;margin-bottom:6px;">
+                            <input type="text" id="world-save-label" placeholder="Branch label (e.g. Pre-Schism)"
+                                style="flex:1;background:#1a2538;border:1px solid #212f47;color:#fff;padding:4px 6px;border-radius:4px;font-size:11px;">
+                            <button id="btn-world-save" class="btn-ctrl" style="font-size:10px;">Save .simworld</button>
+                        </div>
+                        <div style="display:flex;gap:6px;margin-bottom:6px;">
+                            <a id="btn-world-export" href="/api/world/export" class="btn-ctrl"
+                                style="flex:1;justify-content:center;text-decoration:none;font-size:10px;">⬇ Download
+                                .simworld</a>
+                            <label class="btn-ctrl"
+                                style="flex:1;justify-content:center;font-size:10px;cursor:pointer;">
+                                ⬆ Upload .simworld
+                                <input type="file" id="world-upload-input" accept=".simworld,.zip"
+                                    style="display:none;">
+                            </label>
+                        </div>
+                        <label
+                            style="display:flex;align-items:center;gap:6px;font-size:10px;color:#8fa2bd;margin-bottom:6px;cursor:pointer;">
+                            <input type="checkbox" id="toggle-save-console-logs">
+                            <span>Console Logs on Save (Browser + Server)</span>
+                        </label>
+                        <div id="world-status-msg" style="font-size:10px;color:#34d399;margin-bottom:6px;"></div>
+                        <div style="font-size:10px;color:#8fa2bd;font-weight:700;margin-bottom:4px;">Saved Worlds &
+                            Milestone Checkpoints</div>
+                        <div id="world-archives-list" style="max-height:175px;overflow-y:auto;"></div>
+                    </section>
+
+                    <section class="hud-section">
+                        <h3>Optional DeepSeek Narrator (Default: Off)</h3>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
+                            <div>
+                                <label style="font-size:9px;color:#8fa2bd;">Mode</label>
+                                <select id="narrator-mode-select" class="state-select" style="margin-bottom:0;">
+                                    <option value="Off">Off (Deterministic)</option>
+                                    <option value="On-Demand">On-Demand</option>
+                                    <option value="Milestones">Milestones Only</option>
+                                    <option value="Periodic Digest">Periodic Digest</option>
+                                </select>
+                            </div>
+                            <div>
+                                <label style="font-size:9px;color:#8fa2bd;">Format</label>
+                                <select id="narrator-kind-select" class="state-select" style="margin-bottom:0;">
+                                    <option value="doctrinal_treatise">Doctrinal Treatise</option>
+                                    <option value="parliamentary_debate">Parliamentary Debate</option>
+                                    <option value="syncretic_manifesto">Syncretic Manifesto</option>
+                                </select>
+                            </div>
+                        </div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;margin-bottom:6px;">
+                            <div>
+                                <label style="font-size:9px;color:#8fa2bd;">Max Calls / Run</label>
+                                <input type="number" id="narrator-max-calls" value="20" min="1" max="200"
+                                    style="width:100%;background:#1a2538;border:1px solid #212f47;color:#fff;padding:3px 6px;border-radius:4px;font-size:11px;">
+                            </div>
+                            <div>
+                                <label style="font-size:9px;color:#8fa2bd;">Max Tokens / Run</label>
+                                <input type="number" id="narrator-max-tokens" value="30000" min="500" max="500000"
+                                    style="width:100%;background:#1a2538;border:1px solid #212f47;color:#fff;padding:3px 6px;border-radius:4px;font-size:11px;">
+                            </div>
+                        </div>
+                        <div style="display:flex;gap:6px;margin-bottom:6px;">
+                            <input type="password" id="narrator-api-key"
+                                placeholder="Optional DeepSeek API Key (session only)"
+                                style="flex:1;background:#1a2538;border:1px solid #212f47;color:#fff;padding:4px 6px;border-radius:4px;font-size:10px;">
+                            <button id="btn-narrator-apply" class="btn-ctrl" style="font-size:10px;">Apply</button>
+                        </div>
+                        <div
+                            style="display:flex;justify-content:space-between;align-items:center;font-size:10px;color:#8fa2bd;margin-bottom:6px;">
+                            <span id="narrator-budget-lbl">Calls: 0/20 | Tokens: 0/30000 | Hits: 0</span>
+                            <button id="btn-narrator-generate" class="btn-ctrl"
+                                style="font-size:10px;border-color:#c084fc;color:#e9d5ff;">Generate Now</button>
+                        </div>
+                        <div id="narrator-reader-box"
+                            style="max-height:220px;overflow-y:auto;font-size:10px;color:#cbd5e1;">
+                            <span style="color:#576982">Narrator is Off by default. Switch mode or click "Generate Now"
+                                for a grounded synthesis.</span>
+                        </div>
+                    </section>
+                </div>
+
+                <!-- Tab 14: 20 Founding Lineages & Emergent Legends -->
+                <div id="tab-lineages" class="tab-pane">
+                    <section class="hud-section">
+                        <h3>Founding Lineages (20 Founders: 10M / 10F)</h3>
+                        <div id="lineages-summary-bar"
+                            style="font-size:10px;color:#8fa2bd;margin-bottom:6px;font-family:Consolas,monospace;">
+                            Founders: 20 (10M / 10F) | Legends: 0
+                        </div>
+                        <div id="lineages-list-box" style="max-height:460px;overflow-y:auto;"></div>
+                    </section>
+                </div>
+
+                <!-- Tab 6: God Mode & News -->
+                <div id="tab-god" class="tab-pane">
+                    <section class="hud-section">
+                        <h3>Sandbox Interventions</h3>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                            <button class="btn-ctrl btn-god" data-event="meteor"
+                                style="background:#451a1a;border-color:#f43f5e;color:#fca5a5;">☄ Meteor Impact</button>
+                            <button class="btn-ctrl btn-god" data-event="volcano"
+                                style="background:#3b2010;border-color:#f97316;color:#fdba74;">🌋 Supervolcano</button>
+                            <button class="btn-ctrl btn-god" data-event="solar_flare">⚡ Solar Flare</button>
+                            <button class="btn-ctrl btn-god" data-event="redistribution"
+                                style="background:#0f392b;border-color:#10b981;color:#6ee7b7;">⚖ Wealth Reform</button>
+                            <button class="btn-ctrl btn-god" data-event="black_swan"
+                                style="background:#2e1045;border-color:#c084fc;color:#e9d5ff;">🦢 Black Swan</button>
+                            <button class="btn-ctrl btn-god" data-event="spawn_genius"
+                                style="background:#0c2d48;border-color:#38bdf8;color:#bae6fd;">🧠 Kuhnian
+                                Genius</button>
+                        </div>
+                        <button class="btn-ctrl btn-god" data-event="launch_colony"
+                            style="width:100%;margin-top:6px;justify-content:center;background:#102a45;border-color:#38bdf8;color:#7dd3fc;">
+                            🚀 Commission Off-World Colony
+                        </button>
+                        <button class="btn-ctrl btn-god" data-event="bootstrap_orbital_cloud"
+                            style="width:100%;margin-top:6px;justify-content:center;background:#132a24;border-color:#34d399;color:#6ee7b7;">
+                            🛰 Bootstrap Cis-Lunar Depot &amp; Orbital Cloud
+                        </button>
+                        <button class="btn-ctrl btn-god" data-event="tech_leap"
+                            style="width:100%;margin-top:6px;justify-content:center;">💡 Scientific Renaissance
+                            (+15k)</button>
+                        <div style="font-size:9.5px;color:#8fa2bd;margin:8px 0 4px 0;font-weight:700;">Utility-as-Behavior &amp; Monetary Interventions</div>
+                        <div style="display:grid;grid-template-columns:1fr 1fr;gap:6px;">
+                            <button class="btn-ctrl btn-god" data-event="utility_shift_commons"
+                                style="background:#0f2e24;border-color:#34d399;color:#a7f3d0;font-size:10px;">🌿 Utility: Commons</button>
+                            <button class="btn-ctrl btn-god" data-event="utility_shift_syndicate"
+                                style="background:#2d210b;border-color:#fbbf24;color:#fde68a;font-size:10px;">💼 Utility: Syndicate</button>
+                            <button class="btn-ctrl btn-god" data-event="banking_panic"
+                                style="background:#3f121d;border-color:#f43f5e;color:#fda4af;font-size:10px;">🏦 Banking Panic</button>
+                            <button class="btn-ctrl btn-god" data-event="form_monetary_union"
+                                style="background:#102a45;border-color:#38bdf8;color:#bae6fd;font-size:10px;">💱 Monetary Union</button>
+                        </div>
+                        <button class="btn-ctrl btn-god" data-event="proclaim_one_world_gov"
+                            style="width:100%;margin-top:6px;justify-content:center;background:#261242;border-color:#c084fc;color:#e9d5ff;">
+                            🌐 Proclaim One-World Government Federation
+                        </button>
+                    </section>
+
+                    <section class="hud-section">
+                        <h3>Chronological Event Feed</h3>
+                        <label
+                            style="display:flex;align-items:center;gap:6px;font-size:10px;color:#8fa2bd;margin-bottom:6px;cursor:pointer;">
+                            <input type="checkbox" id="toggle-news-year-filter">
+                            <span>Filter by Simulation Year Range</span>
+                        </label>
+                        <div id="news-year-filter-row"
+                            style="display:none;gap:5px;align-items:center;flex-wrap:wrap;margin-bottom:6px;">
+                            <input type="number" id="news-year-min" placeholder="From Yr" value="0" step="1"
+                                style="width:62px;background:#1a2538;border:1px solid #212f47;color:#fff;padding:3px 5px;border-radius:4px;font-size:10px;">
+                            <span style="font-size:10px;color:#576982;">to</span>
+                            <input type="number" id="news-year-max" placeholder="To Yr" value="100" step="1"
+                                style="width:62px;background:#1a2538;border:1px solid #212f47;color:#fff;padding:3px 5px;border-radius:4px;font-size:10px;">
+                            <button id="btn-news-year-apply" class="btn-ctrl"
+                                style="font-size:10px;padding:3px 8px;">Get Logs</button>
+                            <a id="btn-news-year-download" href="/api/news?min_year=0&max_year=100&format=txt"
+                                class="btn-ctrl" style="font-size:10px;padding:3px 8px;text-decoration:none;">⬇ .txt</a>
+                        </div>
+                        <div id="news-filter-status"
+                            style="display:none;font-size:9px;color:#38bdf8;margin-bottom:4px;"></div>
+                        <div id="news-feed-box" class="news-feed-box"></div>
+                    </section>
+                </div>
+
+            </div>
+        </aside>
+    </div>
+
+    <!-- Scripts (100% Offline / Local) -->
+    <script src="/static/js/three_offline.js"></script>
+    <script src="/static/js/terrain_math.js"></script>
+    <script src="/static/js/planet_lod.js"></script>
+    <script src="/static/js/surface_props.js"></script>
+    <script src="/static/js/renderer_3d.js"></script>
+    <script src="/static/js/renderer_map.js"></script>
+    <script src="/static/js/charts.js"></script>
+    <script src="/static/js/networks_ui.js"></script>
+    <script src="/static/js/batch3_ui.js"></script>
+    <script src="/static/js/macro_ui.js"></script>
+    <script src="/static/js/branched_menu.js"></script>
+    <script src="/static/js/controls.js"></script>
+    <script type="module" src="/static/js/webgpu_planet_renderer.js"></script>
+</body>
+
+</html>

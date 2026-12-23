@@ -1,0 +1,664 @@
+Roads to Orbit: Launch Megastructures
+
+Chapter 1: Intro
+0:000 secondsImagine you are heading into orbit tomorrow. Not launching. Heading there.
+0:077 secondsYou have a departure time.
+0:088 secondsThere is luggage to check, freight being loaded somewhere else, and probably somebody running late because apparently no amount of technological progress can eliminate that particular feature of transportation.
+0:2020 secondsThere is no enormous rocket sitting on a pad waiting to burn through thousands of tonnes of propellant in a few minutes.
+0:2727 secondsNo countdown that makes international news. No mission patch to sew on jacket. Nobody is calling your trip a mission at all.
+0:3535 secondsYou are just going somewhere. That is a very different world from ours.
+0:4040 secondsToday, even with reusable rockets and launch rates far beyond we had a generation ago, going into space is still an event.
+0:4747 secondsEvery spacecraft climbing out of Earth’s gravity well carries much the equipment needed to make that journey with it:
+0:5353 secondsengines, tanks, propellant, pumps, structure, thermal protection, guidance systems, and usually an extraordinary amount of fuel whose main job is to lift still more fuel.
+1:041 minute, 4 secondsThat works. Indeed, rockets work astonishingly well. So do helicopters.
+1:091 minute, 9 secondsBut it is not how we usually move large amounts of people and cargo when a route becomes busy. We do not ask every automobile to carry a portable highway.
+1:181 minute, 18 secondsA freight train does not carry a steel mill aboard so it can make rails in front of itself.
+1:231 minute, 23 secondsAn airliner needs engines and fuel, certainly, but airports, navigation systems, fuel depots, maintenance facilities, and air-traffic control stay behind and get reused by the next aircraft.
+1:351 minute, 35 secondsAs transportation scales up, more of the machinery tends to move out of the vehicle and into the surrounding infrastructure.
+1:421 minute, 42 secondsAnd if humanity ever moves millions, billions, or trillions of tonnes between Earth and space, we may do the same thing here. Which brings us to roads to orbit.
+1:521 minute, 52 secondsAnd we have quite a few strange roads to choose from.
+1:551 minute, 55 secondsSome of these roads begin on the ground: mass drivers, enormous electromagnetic launch tracks or evacuated tubes that accelerate spacecraft before they ever light an engine.
+2:052 minutes, 5 secondsOthers wait overhead, like skyhooks and rotovators, spinning tethers that reach down and lend passing spacecraft some of their own orbital momentum.
+2:132 minutes, 13 secondsThen there are launch loops, thousands of kilometers of elevated track held aloft by streams of metal racing through them at tremendous speed.
+2:222 minutes, 22 secondsLower down, balloons and other buoyant structures can hold up part of the route, while space fountains and active towers use controlled streams of mass to support structures far above ordinary skyscrapers.
+2:342 minutes, 34 secondsFarther along, tethered rings can circle Earth at high altitude, Jacob’s Ladders can hang down from orbital infrastructure, and the familiar space elevator appears in some less familiar forms.
+2:452 minutes, 45 secondsBeamed-energy launch can even leave much the power source behind on the ground, and eventually orbital rings can turn the whole planet into part of the transportation system.
+2:542 minutes, 54 secondsWe are going to look at all those today. But we are not holding a contest to see which one gets crowned the King of the Megastructures.
+3:013 minutes, 1 secondBecause the interesting possibility is that several of them get built together. A mass driver might throw cargo toward a skyhook.
+3:093 minutes, 9 secondsA launch loop might carry a mass driver above most of the atmosphere. A ladder might hang from an orbital ring.
+3:153 minutes, 15 secondsA structure built for launching a spacecraft may also carry electrical power, freight, passengers, data, or entire cities.
+3:233 minutes, 23 secondsAt first these look like separate machines. Follow them far enough, though, and they begin fitting together into a transportation network.
+3:303 minutes, 30 secondsWhether anybody would actually build that network comes down, rather prosaically, to traffic.
+3:363 minutes, 36 secondsAnd before we start down that road, if you enjoy these long-form looks at the science engineering of the future, please subscribe if you haven't already.
+3:443 minutes, 44 secondsIt helps the channel and helps make episodes like this, when 100 new compendium possible.
+Chapter 2: The Machine That Carries Everything
+3:503 minutes, 50 secondsThe Machine That Carries Everything Suppose you own a cabin at the end of a dirt road and visit twice a year.
+3:573 minutes, 57 secondsYou probably do not demand that the county build an eight-lane freeway to your porch.
+4:024 minutes, 2 secondsThe freeway may be cheaper per vehicle when millions of vehicles use it, but that does not help if almost nobody drives there. Space launch has the same basic economic problem.
+4:114 minutes, 11 secondsA rocket can be expensive per kilogram and still be the sensible choice when traffic is low, because the permanent infrastructure is comparatively modest.
+4:194 minutes, 19 secondsThat is saying a lot, since rockets still need enormous launch facilities, fuel production, maintenance, and tracking systems.
+4:264 minutes, 26 secondsBut they do not require a thousand-kilometer evacuated tunnel across a continent or a machine wrapped around the entire planet.
+4:344 minutes, 34 secondsThe rocket brings most of its transportation system with it, and it needs comparatively little infrastructure at the far end, whether it is landing on the Moon or docking with a station and returning home.
+4:444 minutes, 44 secondsThat flexibility is enormously valuable. It is also why rockets are unlikely to vanish even a future filled with launch megastructures.
+4:514 minutes, 51 secondsShips did not to disappear when railroads are arrived, trucks did not disappear when interstate highways were built, and helicopters still exist despite roads.
+5:005 minutesIndeed, helicopters are probably underrepresented in science fiction, because once you have a few bases on a planet with an atmosphere but almost no transportation infrastructure, that handy atmosphere you inherited makes them a pretty obvious vehicle for getting around.
+5:135 minutes, 13 secondsBut even just on Earth, different transportation systems occupy different niches, from the bike or tennis shoe up to the container ship or freight train, and the ecosystem of transport is better and stronger because of it.
+5:255 minutes, 25 secondsRockets are particularly good at going somewhere before enough traffic exists to justify building a road there.
+5:315 minutes, 31 secondsThat may describe spaceflight for quite a while, but traffic can grow. Imagine an orbital economy importing water by the megatonne. Radiation shielding. Propellant.
+5:415 minutes, 41 secondsStructural steel. Machinery. Food. Habitats. Tourists. Workers. Entire spacecraft assembled from parts manufactured on Earth.
+5:515 minutes, 51 secondsNow the economics begin shifting. A machine costing tens or even hundreds of billions of dollars can become perfectly rational if it runs constantly for decades and carries enough freight.
+6:036 minutes, 3 secondsRailroads work that way. Ports work that way. Power grids work that way. The capital cost is enormous because the system is not being built for one trip.
+6:136 minutes, 13 secondsThe first recurring theme of this episode is therefore going to sound almost disappointingly ordinary: How much traffic do you have?
+6:196 minutes, 19 secondsA technology can be physically possible and economically absurd at ten launches a year. It might be economically excellent at ten thousand launches a year.
+6:296 minutes, 29 secondsAnd there is another recurring theme hiding inside the rocket itself.
+6:336 minutes, 33 secondsEvery part of the journey that we can move off the spacecraft and into reusable infrastructure is something the spacecraft no longer needs to carry.
+6:406 minutes, 40 secondsThat’s why a catch tower for reusable rockets is so handy. It can eliminate sturdy, massive landing legs from a giant booster.
+6:486 minutes, 48 secondsAnd with that in mind, let's start with those engines and ask: instead of putting the engine on the spacecraft, what if we put it on a road?
+Chapter 3: Mass Drivers and Launch Tubes
+6:576 minutes, 57 secondsMass Drivers and Launch Tubes The basic idea behind a mass driver is simple enough that we already use close relatives of it every day.
+7:057 minutes, 5 secondsAn electric motor converts electromagnetic forces into motion, the reverse of a generator that turns motion into electricity.
+7:127 minutes, 12 secondsA maglev train can use those forces to accelerate a vehicle without wheels touching the track. Which is handy because even the slipperiest material tends to create a lot of friction at very high speeds.
+7:237 minutes, 23 secondsNow, if we stretch that motor out into a very long line, we get a linear motor. Stretch it out much farther, put the vehicle inside a low-pressure or evacuated tube, and we get a vacuum
+7:337 minutes, 33 secondstrain or a hyperloop, but if you accelerate hard enough, then eventually the train stops being a train and becomes a spacecraft.
+7:407 minutes, 40 secondsThere are many proposed ways to do this. Linear synchronous motors and coilgun-style launchers. Railgun-derived systems. Ram
+7:487 minutes, 48 secondsaccelerators. Slingatrons. Variable-pitch screw launchers. The various StarTram proposals. Plenty of hybrids.
+7:567 minutes, 56 secondsThat family has some mechanical cousins worth naming too.
+8:008 minutesHARP-style ballistic space guns use gas pressure rather than magnetic track, more like a gun or howitzer, while centrifugal launchers such as SpinLaunch wind the acceleration
+8:108 minutes, 10 secondspath into a giant evacuated chamber, spin a payload up to hypersonic speed, and release it through a launch tube.
+8:178 minutes, 17 secondsBoth are much happier throwing rugged cargo than passengers, and neither makes the atmosphere or final orbital insertion disappear, but they make the same strategic trade: keep the accelerator on the ground and reuse it.
+8:308 minutes, 30 secondsWe have four or five episodes that go deeper into this family for anyone interested, with Mass Drivers on the Moon being the most recent.
+8:378 minutes, 37 secondsEach variant is different and the details matter, especially if you intend to build one, but at the strategic idea is the same. The expensive machinery stays put.
+8:468 minutes, 46 secondsYou reuse it for next launch and maybe even for other purposes: your reactors can power industry when not launching in spaceships, or in some cases you can use it for ultra-high-speed transit around Earth, not just off Earth.
+8:588 minutes, 58 secondsSo instead of carrying the engines and most of their energy supply aboard the vehicle, the electrical infrastructure along the route accelerates the payload.
+9:069 minutes, 6 secondsElectricity is cheap compared with the cost of hauling propellant, tanks, and engines uphill through the tyranny of the rocket equation. Putting one kilogram into low Earth orbit
+9:169 minutes, 16 secondsrequires, at minimum, tens of megajoules of energy, and real systems need more once drag, steering, thermal losses, and inefficiency join the bill.
+9:279 minutes, 27 secondsBut at ordinary industrial electricity prices, the theoretical energy cost itself can still be measured in dollars per kilogram rather than thousands.
+9:359 minutes, 35 secondsThat does not mean launch suddenly costs a few dollars a kilogram.
+9:399 minutes, 39 secondsFor a rare change, energy is the easy part; the difficult part is delivering enormous power at exactly the right moment through machinery that survives doing it repeatedly.
+9:499 minutes, 49 secondsSudden, dense releases of energy tend to be very rough on equipment, much like explosives.
+9:549 minutes, 54 secondsA launcher can accumulate energy gradually in batteries, flywheels, capacitors, or the grid, then dump much of it over seconds or minutes.
+10:0310 minutes, 3 secondsSolar or wind can help charge that store between launches too.
+10:0710 minutes, 7 secondsSo The electricity can come from any source and may be cheap; the machinery that handles the pulse may not be.
+10:1310 minutes, 13 secondsThere is also troublesome scaling issue near the fast end of the track.
+10:1710 minutes, 17 secondsSuppose we have a 10-tonne spacecraft, about 11 US tons, accelerating at a steady 3 g, or about 29. 4 meters per second squared, 96 feet per second squared.
+10:2810 minutes, 28 secondsIgnore the atmosphere and gravity losses for the moment and aim for roughly 7. 8 kilometers per second, or 4. 8 miles per second, about low-Earth-orbit speed. Force
+10:3810 minutes, 38 secondsis mass times acceleration, so the track has to push on our vehicle with about 294 kilonewtons, or roughly 66, 000 pounds-force. For constant acceleration, speed squared is twice the acceleration times the distance.
+10:5210 minutes, 52 secondsRun those numbers and we need a track about 1, 034 kilometers, or 642 miles, long. Now compare the two ends.
+11:0111 minutes, 1 secondFrom a standing start, the vehicle takes about 8. 25 seconds to cross the first kilometer, 0. 62 miles,
+11:0811 minutes, 8 secondsand exits it moving around 243 meters per second, or 540 miles per hour. That’s an impressive boost and would save a lot of fuel all by itself.
+11:1711 minutes, 17 secondsThese things work great in tandem with an onboard engine, but it's nothing like true orbital speed. Thus that final kilometer must needs be very different.
+11:2611 minutes, 26 secondsBy then the spacecraft is moving at almost 7. 8 kilometers per second, and it crosses that last kilometer about 0. 128 seconds, a literal blink of an eye.
+11:3611 minutes, 36 secondsBecause the force is constant in this simplified example, each kilometer adds the same amount of energy: about 294 megajoules, or 82 kilowatt-hours.
+11:4411 minutes, 44 secondsThat's less energy than a typical gas tank holds. Not a lot of energy, but a fairly intense burst of power.
+11:5111 minutes, 51 secondsThe first kilometer spreads that energy over a little more than eight seconds, averaging about 36 megawatts. The last kilometer has to deliver essentially the same energy
+12:0012 minutesabout an eighth of a second, averaging roughly 2. 3 gigawatts, which is on par with a large power plant.
+12:0712 minutes, 7 secondskey thing is that last kilometer is not adding more energy than the first.
+12:1112 minutes, 11 secondsIt is being asked to deliver the same energy about sixty-four times faster, so 64 times more power. And the timing gets just as fierce.
+12:1912 minutes, 19 secondsNear the end, the spacecraft covers one meter track in only about 128 microseconds, roughly one eight-thousandth of a
+12:2812 minutes, 28 secondssecond. Managing to make sure a complex electromechanical process occurs in that narrow window and a fairly precise way is not easy.
+12:3512 minutes, 35 secondsThat is the scaling problem.
+12:3712 minutes, 37 secondsThe magnets, switches, sensors, and power electronics get less and less time to do the same amount of work as the vehicle accelerates.
+12:4512 minutes, 45 secondsThere are several ways to cope with that fast end. The newer Variable-Pitch Screw Launcher design, for example, changes the geometry accelerator
+12:5312 minutes, 53 secondsas the vehicle speeds up rather asking every meter of the track to perform the same high-speed switching job.
+12:5812 minutes, 58 secondsWhether that specific architecture scales, and to what degree, is uncertain. I’d love to see that prototyped, especially since the gentleman who designed it is a friend. But either
+13:0713 minutes, 7 secondsway, it shows why there is no single canonical mass driver, only a family of machines trying to leave as much propulsion hardware on the ground as possible.
+13:1613 minutes, 16 secondsMass drivers may be even more attractive on other worlds.
+13:1913 minutes, 19 secondsThe design became well known in space circles in the mid' 70s as Gerard K. O’Neill discussed using them on the Moon to move construction material from lunar bases to orbital habitats under construction.
+13:3113 minutes, 31 secondsI think a lot of us on the sci-fi side of things first ran the idea in Babylon 5, though when the Centauri use mass drivers on their battlecruisers to lob asteroids down on the Narn Homeworld and bomb it back into the Stone Age.
+13:4413 minutes, 44 secondsAsteroids or metal slugs can use much shorter tracks because they tolerate far higher acceleration than a squishy person or a sensitive telescope.
+13:5213 minutes, 52 secondsThe Moon is especially friendly place for the idea: too there is no atmosphere waiting at the end of the track, and its weaker gravity means much less speed is needed to reach space.
+14:0214 minutes, 2 secondsIf we want something approaching an airline experience rather than artillery, acceleration needs to stay reasonably modest. One Earth gravity is about 9. 8 meters per second squared,
+14:1014 minutes, 10 secondsor 32 feet per second squared, even then it takes around thirteen minutes to approach orbital velocity while covering thousands of kilometers.
+14:1914 minutes, 19 secondsTwo or three gravities shorten the track substantially, but passenger comfort and medical limits get more demanding.
+14:2514 minutes, 25 secondsAnd we should not assume every traveler is a healthy military pilot.
+14:3014 minutes, 30 secondsIf this becomes transportation, children, older passengers, medical emergencies, and ordinary
+14:3514 minutes, 35 secondscomfort and matter. Early mass drivers may therefore carry freight long before they carry people.
+14:4114 minutes, 41 secondsOn the other hand, rockets can start gently, but you generally do not want to keep them at low acceleration for the whole climb.
+14:4814 minutes, 48 secondsEvery extra second spent fighting gravity burns propellant without adding as much useful speed, so practical orbital launches usually spend part of the ascent at several gees.
+14:5714 minutes, 57 secondsAlternatively, a mass driver built long enough can spread the acceleration over much more distance and make the ride no rougher than regular mass transit, which, depending on where you live, might not be much of an endorsement.
+15:0915 minutes, 9 secondsSo an early system may use mass drivers for durable cargo and rockets for people;
+15:1415 minutes, 14 secondslater, much longer human-rated tracks might take passengers too and offer a gentler ride. But whether
+15:2115 minutes, 21 secondsthe passenger is a person or a tank of water, we eventually encounter the same obstacle: air.
+15:2715 minutes, 27 secondsImagine firing a spacecraft out of an evacuated tube at several kilometers per second directly into sea-level atmosphere.
+15:3415 minutes, 34 secondsThis is not merely inconvenient; at sufficient speed, the atmosphere behaves like a wall. Drag rises enormously.
+15:4115 minutes, 41 secondsShock heating becomes severe. The vehicle creates a spectacular plasma trail and a spectacular engineering problem.
+15:4915 minutes, 49 secondsAt orbital velocity, entering atmosphere is something spacecraft normally do while trying very hard to slow down.
+15:5615 minutes, 56 secondsA mass driver asks us to do the opposite. Thus the exit matters almost as much as the accelerator.
+16:0216 minutes, 2 secondsWe also have the problem of air wanting to spill into our evacuated tube with the moment we open the exit.
+16:0716 minutes, 7 secondsAnd if the door fails to open, we have effectively fired a vicious shotgun blast made of that door, the last section of tube, and our payload or passengers.
+16:1716 minutes, 17 secondsShield-like options such as a plasma window can help with the vacuum boundary, but eventually the spacecraft still has to hit the air.
+16:2516 minutes, 25 secondsOne answer is to put the accelerator on a mountain. Another is to curve or elevate the final portion upward.
+16:3016 minutes, 30 secondsAnother is to use an enormous evacuated tube whose endpoint sits high in the atmosphere. One of the best-known versions of that last answer is StarTram.
+16:3916 minutes, 39 secondsStarTram is probably one of the most famous modern mass-driver concepts because it takes the evacuated-maglev idea seriously all the way to orbital-scale velocity.
+16:4816 minutes, 48 secondsSome versions concentrate on cargo. More ambitious passenger versions extend for very long distances and carry the terminal portion of the tube upward so the vehicle emerges into much thinner air.
+17:0017 minutesIt is an evacuated railroad whose hardest station happens to be the one where the train leaves the track at several kilometers per second.
+17:0717 minutes, 7 secondsAnd even that does not automatically put you into a stable orbit.
+17:1117 minutes, 11 secondsOne point will matter repeatedly today: Altitude is not orbit. Orbit is mostly sideways speed.
+17:1817 minutes, 18 secondsA mass-driver-launched vehicle will usually still need some way to finish or adjust its trajectory, whether that means modest onboard propulsion, an orbital tug, or infrastructure that meets it along the way.
+17:2917 minutes, 29 secondsThat is not a failure of the concept. A railway does not become useless because you need a taxi at the other end.
+17:3617 minutes, 36 secondsIf we expect some onboard propulsion or an orbital tug anyway, hybrid systems start looking attractive: again
+17:4217 minutes, 42 secondsa mass-driver-launched spaceplane with modest engines of its own, or a skyhook reaching down to catch the vehicle and finish the job. We’ll return to those later.
+17:5117 minutes, 51 secondsAnd this brings us back to length, because it is not just difficult to get the mouth of a mass-driver track high above the dense air.
+17:5817 minutes, 58 secondsBuilding something that long also creates problems that are less about physics than civil planning and right-of-way.
+18:0418 minutes, 4 secondsThe track is unlikely to be cheap, and substantial part of the cost may simply be securing a long, straight route for it.
+18:1118 minutes, 11 secondsThis is all the more reason to contemplate a shorter launcher. At the same acceleration, a track designed for half the final speed only needs to be a quarter as long.
+18:2018 minutes, 20 secondsOf course, if it stops short of orbital speed, the vehicle falls back down.
+18:2518 minutes, 25 secondsBut that is hardly useless: a hypersonic vehicle launched this way could cross continents in remarkably short order,
+18:3318 minutes, 33 secondsand that terrestrial traffic might even prove more economically important than spaceflight for quite a while.
+18:3918 minutes, 39 secondsWe are just passing by that possibility today because our goal is to catch a ride to space, not merely another continent.
+18:4618 minutes, 46 secondsAnd it may be that catching a ride is exactly what we want to do: let the mass driver handle the part it does well, then have something already in orbit reach down take over.
+Chapter 4: Skyhooks and Rotovators
+18:5818 minutes, 58 secondsSkyhooks and Rotovators The obvious way to build a road to orbit is upward from the ground.
+19:0519 minutes, 5 secondsSkyhooks approach the problem from the other direction. Put a long tether in orbit and let part of it reach downward toward the spacecraft.
+19:1219 minutes, 12 secondsThe spacecraft still has to climb high and fast enough to meet the tether, but it no longer has to supply every last meter per second needed for orbit.
+19:2019 minutes, 20 secondsThe tether supplies some of that velocity instead.
+19:2319 minutes, 23 secondsThat makes a skyhook the first piece of infrastructure in this episode that truly lives in space. A rocket comes home. mass driver stays on the ground.
+19:3119 minutes, 31 secondsA skyhook stays in orbit and becomes part of the transportation network. Its main currency is momentum, along with how quickly can we replenish what spends.
+19:4219 minutes, 42 secondsA spacecraft that grabs the tether and leaves moving faster has gained momentum from somewhere. The tether has lost the same amount.
+19:5019 minutes, 50 secondsAt the moment of capture, tension in the tether is what does the work.
+19:5419 minutes, 54 secondsThink of grabbing a rope tied to a moving train: the rope yanks you forward, while your pull gives the train a tiny tug backward.
+20:0320 minutes, 3 secondsHere the moving train is the orbiting tether. The spacecraft speeds up, while the tether's orbit or spin shifts slightly the other way.
+20:1120 minutes, 11 secondsThe extra speed came out of motion already stored in the tether, or something it is attached to.
+20:1620 minutes, 16 secondsNothing here cheats conservation laws, despite the suspiciously convenient appearance of a giant rope dangling from orbit.
+20:2420 minutes, 24 secondsYou can think of the whole system as an orbital flywheel. It gives a spacecraft momentum quickly, then restores that momentum slowly between launches.
+20:3320 minutes, 33 secondsThat timing advantage matters. A chemical rocket has to provide its acceleration during the launch itself.
+20:3920 minutes, 39 secondsA spacecraft using a skyhook can borrow a lot of momentum in seconds, while the skyhook can spend hours or days building that momentum back up.
+20:4820 minutes, 48 secondsThat is exactly the sort of job low-thrust propulsion is good at.
+20:5120 minutes, 51 secondsIon drives are extraordinarily efficient with propellant, but far too weak to lift themselves out of an atmosphere.
+20:5820 minutes, 58 secondsOnce the machinery is already in orbit, though, that weakness matters much less. It does not need to restore the tether in a few minutes.
+21:0621 minutes, 6 secondsIt can push gently for hours or days.
+21:0921 minutes, 9 secondsA rocket might therefore carry a curie comparatively modest load of argon or another easy-to-store propellant up to the skyhook along with its payload.
+21:1721 minutes, 17 secondsThe spacecraft takes a much larger velocity boost from the tether, then transfers that propellant over.
+21:2321 minutes, 23 secondsElectric thrusters, probably solar-powered, can use it afterward to gradually put the lost momentum back into the system.
+21:2921 minutes, 29 secondsWe are effectively letting the launch vehicle borrow a large impulse from infrastructure that can repay the debt slowly.
+21:3621 minutes, 36 secondsAround worlds with strong magnetic fields, including Earth and Jupiter, there is an even more elegant option.
+21:4221 minutes, 42 secondsAn electrodynamic tether can push against the planet's magnetic field using electrical current.
+21:4821 minutes, 48 secondsSupply that electricity from solar panels or another power source and the skyhook may be able to rebuild momentum without consuming reaction mass at all.
+21:5621 minutes, 56 secondsThe spacecraft gets the big push when it needs it; and the tether pays the bill later.
+22:0122 minutes, 1 secondThere are several versions of this idea: systems around airless worlds, tethers associated with moons like Phobos, and orbital stages
+22:0822 minutes, 8 secondsthat move payloads from low orbit to high orbit or fling them onward toward interplanetary space.
+22:1422 minutes, 14 secondsThe terminology tends to overlap. And as with almost everything we're covering today, we have older episodes that go much deeper into skyhooks and rotovators.
+22:2322 minutes, 23 secondsSome are old enough that my speech impediment was much heavier at the time; the original skyhook treatment goes back to the very early years of the channel, during the
+22:3222 minutes, 32 secondsfirst ten episodes, while this is episode 922.
+22:3722 minutes, 37 secondsA simple skyhook can be a long tether orbiting Earth without spinning end over end. Because the entire tether circles Earth with the same angular rate, its lower end is moving too slowly
+22:4722 minutes, 47 secondsto maintain a free circular orbit at that lower altitude, while its upper end is moving faster than a free object would at its altitude.
+22:5522 minutes, 55 secondsTension ties the whole structure together. That already gives us something useful. A vehicle meeting the lower end does not need the full local orbital speed.
+23:0423 minutes, 4 secondsIt only needs to match the slower-moving tether, saving us a bunch of fuel. But capture is only the handoff.
+23:1023 minutes, 10 secondsSomething still has to move the spacecraft along the tether to whatever release point we want.
+23:1523 minutes, 15 secondsThe tether can winch the vehicle inward, a carriage or tram can run along the tether, or the spacecraft can bring its own climber.
+23:2323 minutes, 23 secondsFarther out, it can leave faster than local circular-orbit speed. hence These can be remarkable on-ramps between the top of our atmosphere and deep space.
+23:3123 minutes, 31 secondsA rotovator carries this idea a bit further by spinning the tether end over end. Picture a giant baton cartwheeling around Earth.
+23:3923 minutes, 39 secondsWhen the lower tip swings backward relative to the tether's orbital motion, the rotational speed subtracts from the tip's forward orbital speed.
+23:4723 minutes, 47 secondsFor a brief moment, the tip can be moving much more slowly relative to the surface below. A spacecraft races upward to meet it.
+23:5523 minutes, 55 secondsThe tether keeps rotating.
+23:5723 minutes, 57 secondsNow the spacecraft is carried upward, and the rotation that slowed the lower tip adds velocity on the other side of the swing.
+24:0424 minutes, 4 secondsThe same machine can catch a slower vehicle and release it faster and higher, as with the nonrotating skyhook, but now the tether's spin gives another velocity lever.
+24:1424 minutes, 14 secondsAdd the orbital motion and rotational tip speed together and the lower tip can meet the vehicle at an even lower speed, while the upper part of the swing can release it at even higher one.
+24:2524 minutes, 25 secondsThat is an extremely attractive trick. It is also a magnificent rendezvous problem. Normal spacecraft docking can be patient.
+24:3324 minutes, 33 secondsTwo vehicles approach one another slowly. They can pause, adjust, back away, and try again.
+24:3924 minutes, 39 secondsA rotovator tip does not stop and politely wait for you.
+24:4324 minutes, 43 secondsYou are trying to intercept the end of a flexible structure hundreds of kilometers long while it is moving through a precisely timed arc.
+24:5124 minutes, 51 secondsThe spacecraft, tether tip, and capture mechanism all have to arrive at the same place with a tolerable relative velocity, and the timing window may be measured in seconds.
+25:0025 minutesA practical catcher would probably be deliberately forgiving rather than one perfect hook: magnetic capture, a guided basket, or a payload extending its own capture structure, with
+25:1125 minutes, 11 secondsa winch or compliant mechanism taking up the last bit of mismatch and then latching the payload securely.
+25:1725 minutes, 17 secondsIf the system then winches the captured spacecraft inward along the tether toward a central station or ballast, moving that mass inward also changes the tether's spin, much like a skater drawing in their arms.
+25:3025 minutes, 30 secondsThat helps with another terrestrial nuisance: too The atmosphere.
+25:3425 minutes, 34 secondsThere is no hard edge to the air, only a long fade into a thinner and thinner gas, so we want the tether to reach as low as possible without spending much time dragging its tip through dense air.
+25:4525 minutes, 45 secondsA rotovator helps because the low tip only dives deepest near the bottom of each rotation; most of the tether spends most of its time higher up, where a drag is far smaller.
+25:5625 minutes, 56 secondsA few stranger branches are worth naming. An eccentric orbit can arrange for the tether's deepest reach toward Earth to occur only during part of each trip,
+26:0426 minutes, 4 secondskeeping most of it higher and reducing atmospheric exposure.
+26:0826 minutes, 8 secondsA cardio-rotovator synchronizes an elliptical orbit with two rotations per orbit, giving the tip its roughly heart-shaped path,
+26:1726 minutes, 17 secondswhile tandem or staged rotovators can hand payloads from one tether to another. The physics is still the same basic trick; orbital
+26:2526 minutes, 25 secondsgeometry simply gives another knob to turn alongside the tether length and spin.
+26:3026 minutes, 30 secondsBuilding one reliable enough that people would trust it to repeatedly catch valuable spacecraft is another matter. NASA and other organizations have spent serious time studying pieces of it.
+26:4026 minutes, 40 secondsHASTOL, the Hypersonic Airplane Space Tether Orbital Launch concept, is the best-known terrestrial rotovator study built around materials that actually existed.
+26:4926 minutes, 49 secondsIts Phase I baseline used a tether roughly 600 kilometers, or 370 miles, long, with the lower tip to be around 100 kilometers, or 62 miles, of altitude.
+27:0027 minutesThe tether and orbital control station each ran into the thousand-tonne class. That sounds huge, but infrastructure is allowed to be huge if it gets reused.
+27:0927 minutes, 9 secondsMore importantly, the study was trying to close with materials available around the turn of the century, not hypothetical graphene or other space-elevator-class materials.
+27:1727 minutes, 17 secondsThe lower-stage vehicle still had to reach roughly Mach 12 before capture, so nobody was getting a leisurely commuter ride. Other studies shifted the intercept higher or faster, trading performance between vehicle and tether.
+27:3127 minutes, 31 secondsYou choose where to divide the journey. This is where I think the shorter mass driver we just discussed becomes useful.
+27:3727 minutes, 37 secondsAt constant acceleration, halving the launcher's terminal speed quarters its required track length.
+27:4227 minutes, 42 secondsTo put that in numbers, take 9 kilometers per second, about 5. 6 miles per second, as a rough full-launch target.
+27:4927 minutes, 49 secondsAt 1 g, getting there from rest takes about 4, 130 kilometers, or 2, 570 miles, of track.
+27:5527 minutes, 55 secondsIf the skyhook lets the ground launcher would stop at 4. 5 kilometers per second that falls to about 1, 030 kilometers, or 640 miles. Same acceleration, half the speed, one-quarter the length.
+28:0828 minutes, 8 secondsLet the ground system provide the first part of velocity and the skyhook provide the rest, and both machines become less extreme: the track gets shorter while the tether can stay higher and farther from the dense atmosphere.
+28:2028 minutes, 20 secondsRockets benefit just as much from sharing the job: shaving even a few kilometers per second from the required delta-v can slash
+28:2628 minutes, 26 secondspropellant needs to a fraction of what they were, because the rocket equation punishes every bit of velocity the vehicle has to supply itself.
+28:3428 minutes, 34 secondsWe are not starting entirely from zero. either Tether experiments the 1990s deployed structures around 20 kilometers, or 12 miles, long, and ESA's
+28:4328 minutes, 43 secondsYoung Engineers' Satellite 2 reached roughly 32 kilometers, or 20 miles, in 2007 while using momentum exchange to alter a reentry capsule's trajectory.
+28:5328 minutes, 53 secondsOne NASA and Italian Space Agency tether failed after electrical arcing burned through the line, a useful reminder that plasma interaction and insulation matter as much as raw tensile strength.
+29:0529 minutes, 5 secondsNone of these was a launch-capable skyhook, but long tether deployment, electrodynamic effects, and momentum exchange have all left the blackboard and flown in space.
+29:1429 minutes, 14 secondsKeeping the whole system alive for years is harder. A tether in low Earth orbit has to endure ultraviolet light, radiation, atomic oxygen, thermal cycling, vibration, and debris impacts.
+29:2629 minutes, 26 secondsA rotating tether adds large centrifugal loads and a repeated dynamic stresses.
+29:3129 minutes, 31 secondsA passenger-rated system would need a redundancy, inspection, repair, and some very convincing answers about what happens when the spacecraft misses its appointment.
+29:4029 minutes, 40 secondsEvery successful pickup still changes the tether's orbit, which is why regeneration and traffic scheduling matter so much.
+29:4729 minutes, 47 secondsReturn traffic can help too: a payload descending from a higher orbit can put momentum back into the tether rather than merely arriving as dead weight.
+29:5529 minutes, 55 secondsWith enough traffic, outgoing and incoming loads might balance almost like withdrawals and deposits.
+30:0130 minutes, 1 secondRetracting much of the tether itself between pickups is useful for different reason: safety and traffic management.
+30:0830 minutes, 8 secondsThere is no reason leave hundreds of kilometers of tether hanging through a busy corridor when we are not using it.
+30:1430 minutes, 14 secondsPulling the long low section back toward the central station reduces the volume of space the tether sweeps through, keeps the tip farther out of the atmosphere, and makes it less of a hazard to other orbital traffic while it waits for the next pickup.
+30:2630 minutes, 26 secondsIt also lets us alter the spin geometry while rephasing the system.
+30:3130 minutes, 31 secondsThe momentum taken by the payload still has to be restored separately by ion propulsion, electrodynamic tethering, return traffic, or some other source.
+30:3930 minutes, 39 secondsRetracting and redeploying a rotating tether would itself require careful control of spin, stresses, and changing mass distribution.
+30:4830 minutes, 48 secondsThe machine can be very large, and recovering from major transfer may take hours, days, or even weeks, so cargo may come long before passengers.
+30:5730 minutes, 57 secondsMass helps here: the larger the tether and central station are compared with any one payload, the less each pickup disturbs the system.
+31:0431 minutes, 4 secondsThat station can hold the winches, power, maintenance gear, and useful ballast we need anyway.
+31:1031 minutes, 10 secondsIf some of that ballast is argon or another easy-to-store propellant for pellet and for electric thrusters, it earns its keep twice: as stabilizing mass between launches and propellant when the tether needs to rebuild momentum.
+31:2131 minutes, 21 secondsBut the skyhook changes the launch problem in a fundamental way: instead of asking no one vehicle to do everything,
+31:2831 minutes, 28 secondsseveral stages optimized for different jobs can hand the payload from one to the next, whether that first stage is a classic rocket, a mass driver, or a spaceplane.
+31:3831 minutes, 38 secondsThat partnership solves the velocity problem without solving the atmosphere. though Tracks can be longer, higher, or evacuated and pickups can happen overhead,
+31:4731 minutes, 47 secondsbut dense lower air remains exactly where high-speed acceleration is most awkward. So perhaps the next road should live above most of it.
+Chapter 5: Launch Loops
+31:5831 minutes, 58 secondsLaunch Loops A launch loop begins with a very strange proposition.
+32:0332 minutes, 3 secondsBuild a runway roughly 2, 000 kilometers, or 1, 240 miles, long and hold much of it around 80
+32:1032 minutes, 10 secondskilometers, or 50 miles, above Earth. Needless to say, no mountain is remotely tall enough. No conventional tower can support it.
+32:1932 minutes, 19 secondsSo the runway does not stand because steel columns are neither strong enough.
+32:2332 minutes, 23 secondsIt stays up because a stream of iron inside it is about 14 kilometers per second, or 31, 000 miles per hour. That moving iron is the structure.
+32:3432 minutes, 34 secondsThe best-known version comes from Keith Lofstrom. Inside a long evacuated sheath runs a relatively narrow iron rotor, essentially a fast-moving ribbon.
+32:4532 minutes, 45 secondsLeft to itself, that rotor would follow a ballistic path. Magnets force it to bend along the shape of the loop instead.
+32:5232 minutes, 52 secondsChanging the direction of all that moving mass requires force. The rotor pushes back.
+32:5732 minutes, 57 secondsArrange the geometry properly, and that reaction force supports the stationary sheath around it, the launch track attached to that sheath, its stabilization cables,
+33:0733 minutes, 7 secondsand the vehicles riding along the top, which can also draw energy and momentum from the rotor to hurl themselves toward orbit.
+33:1433 minutes, 14 secondsThe reference designs put something on the order of fifteen thousand tonnes of iron into motion at fourteen
+33:2033 minutes, 20 secondskilometers per second. That sounds extravagant, but the moving rotor is replacing something even more extravagant: a conventional bridge more than a thousand miles long hanging near the edge of space.
+33:3333 minutes, 33 secondsThe rotor does not need windows, floors, pressure vessels, passenger cabins, or much
+33:3933 minutes, 39 secondselegance at all. It needs momentum. That lets cheap, dense material perform a structural job we never ask a static tower to perform. Here the structural trick becomes clear.
+33:5033 minutes, 50 secondsA normal bridge stays up because its material resists tension and compression. A launch loop stays up because machinery keeps moving.
+33:5733 minutes, 57 secondsIts effective structural strength comes partly from motors, magnets, sensors, control systems, and stored kinetic energy. It is an actively supported structure,
+34:0734 minutes, 7 secondsand we will be looking at other types of active support today. They offer an alternative to the compressive strength used by a mountain or tall building, or tensile strength
+34:1634 minutes, 16 secondsrelied on by a skyhook or space elevator. The launch track itself can then carry a vehicle
+34:2134 minutes, 21 secondsthat behaves as a magnetically accelerated train for most of the ascent. A human-rated design might
+34:2734 minutes, 27 secondsaccelerate around three gravities for several minutes. That is not exactly a relaxing ride,
+34:3334 minutes, 33 secondsbut it is far gentler than the hundreds or thousands of gravities that short cargo launchers might tolerate and no worse than a rocket. The vehicle couples electromagnetically to the moving
+34:4334 minutes, 43 secondsrotor and takes energy and momentum from it as accelerates. The Ground machinery restores that energy afterward. The spacecraft can still carry modest engines for circularization,
+34:5334 minutes, 53 secondsof the orbit corrections, rendezvous, or emergencies. The loop's job is not to abolish rockets;
+34:5934 minutes, 59 secondsit is to stop making every trip carry a giant first stage. But The classic 2, 000-kilometer
+35:0535 minutes, 5 secondslength also needs a little explanation. If we merely wanted to reach roughly 7. 8 kilometers per second,
+35:1135 minutes, 11 secondsor 17, 500 miles per hour, associated with low Earth orbit, a three-gravity accelerator could
+35:1735 minutes, 17 secondsbe shorter. Lofstrom's reference design aimed higher, toward velocities around
+35:2235 minutes, 22 seconds10. 5 to 11 kilometers per second, roughly 23, 500 to 24, 600 miles per hour, suitable for much higher-energy
+35:3035 minutes, 30 secondstrajectories. That is why its runway stretches so absurdly far. A launch loop built mainly to rendezvous with a skyhook, or merely to provide launch assist, could be considerably shorter.
+35:4235 minutes, 42 secondsNor does every loop need the full Lofstrom reference geometry. In principle, the actively supported rotor can be shaped into a shorter, more elliptical or arch-like route that rises
+35:5235 minutes, 52 secondsfrom the ground, spends only the useful part of its length high above the atmosphere, and returns.
+35:5835 minutes, 58 secondsThat begins to look more like a very tall arch than a suspended sky bridge, and is where this family starts shading into the space fountains and active sport towers we will get to shortly. The loop also
+36:0936 minutes, 9 secondsfixes much of the atmospheric problem that plagued our ground mass driver. Most of the acceleration happens high above the dense lower atmosphere. vehicle leaving the track around 80 kilometers altitude
+36:1936 minutes, 19 secondsstill encounters air, but very little of it compared with sea level. But The last few percent of the problem remain annoying. though Orbital insertion may still require a small burn.
+36:2836 minutes, 28 secondsTrajectory errors still need correction. The vehicle still needs thermal protection and guidance. But that is a radically different problem from firing a Mach-25 projectile
+36:3836 minutes, 38 secondsout of a tube at ground level. Perhaps the coolest part of the proposal is how you build it.
+36:4336 minutes, 43 secondsYou do not need to assemble two thousand kilometers of runway while dangling fifty miles above the ocean. The
+36:4936 minutes, 49 secondsstructure can begin near the surface. Spin the rotor faster. As its dynamic support increases,
+36:5636 minutes, 56 secondsthe sections of the loop can rise. Extend the inclines and stabilization system as the structure
+37:0237 minutes, 2 secondsclimbs. The completed machine raises itself into operating position. The outer sheath remains comparatively stationary while the rotor inside races along faster than orbital speed. We
+37:1237 minutes, 12 secondswill meet that same basic arrangement again with orbital rings. Because the launch loop is held aloft by active support, reducing the rotor speed lets the structure settle downward in a controlled
+37:2237 minutes, 22 secondsway. For an ocean-based loop, deliberately lowering it might make sense before severe weather
+37:2737 minutes, 27 secondsor during a long pause in launches. Now That assumes the system simply loses power. Physical
+37:3437 minutes, 34 secondsdamage to the loop is a different and potentially more dangerous problem. The loop stores around 1. 5 petajoules in the rotor, comparable in total energy to hundreds of kilotons of TNT,
+37:4537 minutes, 45 secondsbut distributed over thousands of kilometers rather than released at one point. is not a nuclear bomb; it is still a machine carrying an extraordinary amount of
+37:5537 minutes, 55 secondskinetic energy. The real engineering question is how a fault stays local. A magnetic failure,
+38:0138 minutes, 1 secondvacuum breach, rotor contact, end-station failure, or a bad command each need different
+38:0638 minutes, 6 secondsresponses: segmentation, redundant controls, isolation, safe energy-dumping paths, and a way to lower or stabilize damaged sections. Direct contact between a fourteen-kilometer-per-second rotor and its sheath is far more dangerous.
+38:2138 minutes, 21 secondsThus The magnetic suspension, sensors, and software are vital structural components. Active support trades impossible passive strength for machinery that has to work extremely well.
+38:3238 minutes, 32 secondsAnd the bottleneck may not even be mechanical strength. It may be heat.
+38:3738 minutes, 37 secondsEvery launch transfers energy through the electromagnetic interaction with the rotor and warms it. In Lofstrom's calculations, one five-tonne launch could heat the rotor by roughly 80 kelvin.
+38:4838 minutes, 48 secondsPush it toward iron's Curie temperature, around 770 degrees Celsius or 1, 420 degrees Fahrenheit, and the magnetic
+38:5438 minutes, 54 secondsproperties needed for the system begin disappearing. A thicker loop would heat less, as would a few running in parallel, so it can scale up, but launch too frequently and the iron cannot
+39:0539 minutes, 5 secondsradiate the heat away fast enough. More precisely, that is the local temperature rise in rotor material passing beneath the vehicle, not a simultaneous heating of the entire loop.
+39:1539 minutes, 15 secondsSo the maximum traffic through one of the most extraordinary transportation machines ever proposed might ultimately be limited by something surprisingly mundane: How quickly can we cool the railway?
+39:2639 minutes, 26 secondsEconomically, the loop is absurd for a handful of payloads, like a freeway meant for use once a day, but potentially compelling under sustained heavy traffic. And keep in mind, when
+39:3639 minutes, 36 secondswe talk about a future in which most people can go to space, that could easily mean sending millions of people space every year. We would not be talking about a few hundred launches a year,
+39:4639 minutes, 46 secondsbut potentially hundreds of people launching every hour. At that scale, systems like this make a lot more
+39:5239 minutes, 52 secondssense than rockets. And launch loops introduce something even bigger than cheap launch: they show that moving matter can support static infrastructure instead of asking material strength to do
+40:0240 minutes, 2 secondsall the work. Once we accept that for a two-thousand-kilometer launch track, the same principle can
+40:0740 minutes, 7 secondshold up platforms, pillars, towers, and structures stretching around much of a planet. In extreme cases
+40:1340 minutes, 13 secondsit can even help support megastructures used to build artificial worlds, that is beyond our scope today. Nor is active support the only way to hold things aloft.
+Chapter 6: Unsealed
+40:2440 minutes, 24 secondsA lot of the machines we have discussed today begin as wonderfully clean ideas. Build a long enough launch track. Hang down a tether.
+40:3140 minutes, 31 secondsPut a ring around the planet. Then reality gets involved. Materials have limits. Budgets have limits. Safety departments have opinions.
+40:3940 minutes, 39 secondsMilitaries and governments change requirements.
+40:4040 minutes, 40 secondsAnd the machine that finally gets built can end up looking rather different from the beautiful diagram somebody started with.
+40:4840 minutes, 48 secondsThat is the territory Mustard explores in Unsealed on Nebula, looking at ambitious machines and the larger, sometimes stranger ideas that drove their design.
+40:5740 minutes, 57 secondsThe newest episode examines an extraordinary U.S. Navy proposal from the 1980s to operate airliners
+41:0241 minutes, 2 secondsfrom aircraft carriers, an idea that sounds like alternate-history fiction until you discover people were seriously trying to make it work.
+41:1141 minutes, 11 secondsYou can watch Unsealed on Nebula, along with every SFIA episode early and ad-free, my monthly exclusives, extended editions, and years of bonus content.
+41:1941 minutes, 19 secondsUse my link or the QR code on screen to get 50% off an annual plan, just $30 for the whole year.
+Chapter 7: Buoyant Launch Infrastructure
+41:2741 minutes, 27 secondsBuoyant Launch Infrastructure. There is another way to hold part of the road above the atmosphere,
+41:3341 minutes, 33 secondsand does not require a fourteen-kilometer-per-second iron ribbon and lots of power. How
+41:3841 minutes, 38 secondsabout we let the atmosphere hold it up instead. Balloons are usually discussed as launch vehicles themselves: carry a rocket to high altitude, light the engines there, and save the rocket the trouble of
+41:4841 minutes, 48 secondsclimbing through the thickest air. That helps, but not nearly as much as people sometimes imagine.
+41:5441 minutes, 54 secondsA balloon can remove some drag and the rocket start above much of the weather, but it does not give the vehicle anything close to orbital speed. And you need a very large balloon to support that much of rocket. The more interesting use is to let buoyancy support the infrastructure.
+42:0942 minutes, 9 secondsHold up the end of a launch tube. Suspend part of a track. Carry a platform or staging station the stratosphere. A mass driver emerging at thirty or forty kilometers altitude has a much
+42:1942 minutes, 19 secondseasier atmospheric problem than one emerging near sea level. The atmosphere becomes both obstacle and building material. There is a limit, of course. A balloon floats because it displaces
+42:3042 minutes, 30 secondsair. Higher altitude means thinner air, which means less mass available to displace. The balloon has to grow larger and larger for the same lift, while the useful payload tends to shrink.
+42:4142 minutes, 41 secondsJAXA demonstrated just how high balloons can reach in 2002, sending one to about 53 kilometers, or 33 miles,
+42:4742 minutes, 47 secondsaltitude. But the entire flight system weighed only around 40 kilograms, or 88 pounds, and that is only about halfway to the Kármán line, the semi-arbitrary altitude where we say the sky ends and space begins.
+43:0043 minutesHydrogen and helium remain the obvious lifting gases, and future materials could make holding onto them much easier. Graphene is interesting here for a different reason than space
+43:0943 minutes, 9 secondselevators or skyhooks: an intact sheet is extraordinarily difficult for gas atoms to penetrate. Laboratory tests found no detectable helium leakage through defect-free graphene even when the apparatus could have detected only a few atoms per hour.
+43:2543 minutes, 25 secondsReal balloon skins would not be one perfect atom-thick crystal, of course; seams,
+43:3143 minutes, 31 secondswrinkles, pinholes, and manufacturing defects would dominate long before the carbon lattice did. Even so,
+43:3743 minutes, 37 secondslayered graphene coatings already show measurable gains. Five graphene layers on polyurethane
+43:4343 minutes, 43 secondscut helium permeation by about a quarter in one experiment, while CVD graphene on copper
+43:4843 minutes, 48 secondsreduced deuterium permeation by roughly a factor of 28 under test conditions, effectively reducing
+43:5543 minutes, 55 secondsleakage to a few percent of its former value. Helium is easier to contain, but hydrogen is
+44:0144 minutes, 1 secondmuch easier and cheaper to produce and provides slightly more lift, so reducing hydrogen leakage
+44:0644 minutes, 6 secondswould be particularly valuable. Graphene helps a great deal, even perfect graphene is a universal hydrogen
+44:1244 minutes, 12 secondsseal. Molecular hydrogen can dissociate at certain catalytic ripples, allowing individual hydrogen atoms to work their way through. A practical hydrogen balloon would therefore probably
+44:2244 minutes, 22 secondsuse multilayer graphene or a graphene-composite liner rather than one pristine sheet. Still,
+44:2944 minutes, 29 secondsif a nearly weightless coating can slow leakage by an order of magnitude or more, we far less
+44:3544 minutes, 35 secondsmakeup gas over the life of a giant aerostat. That order-of-magnitude reduction remains a prospective engineering goal, not something established for a complete hydrogen balloon.
+44:4544 minutes, 45 secondsThere is also a more exotic possibility that turns up regularly in futuristic engineering discussions: the vacuum balloon. A vacuum weighs even less than hydrogen because it weighs nothing at all.
+44:5744 minutes, 57 secondsThat makes it the perfect lifting gas. Unfortunately, the atmosphere would very much like to crush the container. A conventional balloon only needs to contain a modest pressure difference. A vacuum
+45:0745 minutes, 7 secondsballoon needs an extremely light shell that can resist nearly the full pressure of the surrounding atmosphere without buckling inward. Make the shell too thin and it collapses. Make it thick enough to
+45:1645 minutes, 16 secondsresist collapse and it may weigh too much to float. And a thickness that works at one altitude and pressure might not survive lower down, where the pressure is higher, which is
+45:2645 minutes, 26 secondsespecially troublesome if that's where we intend to launch it from. Modern sandwich materials and engineered lattice structures make the problem more interesting than the old assumption that vacuum
+45:3645 minutes, 36 secondsballoons are simply impossible, but nobody has built a practical full-scale vacuum airship.
+45:4245 minutes, 42 secondsFor our road to orbit, buoyancy is useful precisely because we do not need it to solve everything.
+45:4745 minutes, 47 secondsIt can carry the lower portions of an elevated route while the atmosphere is dense enough to help. Then something else takes over, because sooner or later the air becomes too thin to hold the
+45:5645 minutes, 56 secondsroad up. Now There is another atmospheric trick worth putting beside buoyancy: use pressure to
+46:0346 minutes, 3 secondsstiffen a tower rather than to float it. Pneumatic-tower concepts use enormous lightweight
+46:0846 minutes, 8 secondspressurized shells or stacked cells, letting internal pressure and membrane tension stabilize structures far taller than an ordinary building. We have looked at this family
+46:1946 minutes, 19 secondsin our Space Towers episodes as well. It is another way of making the atmosphere and gas inside the structure do some of the structural work. But pressure does not make self-weight disappear.
+46:3046 minutes, 30 secondsEvery passive tower still has to support everything above it, including the material added merely to support still more material above that. It is a little bit like the rocket equation
+46:3846 minutes, 38 secondsthat respect. Mountains run into a version of the same problem. Pile rock high enough and the pressure and temperature below eventually exceed the material’s ability to remain rigid,
+46:4846 minutes, 48 secondsmaking the lower layers deform and flow. We cannot solve the launch problem forever by finding a taller mountain, except perhaps a lower-gravity world, and clever geometry or better materials
+46:5946 minutes, 59 secondsonly move the ceiling upward rather than all the way to space. That is where active support earns its keep. If static compressive strength is the wall, we can stop asking static material to do all the
+Chapter 8: Space Fountains and Active Towers
+47:0947 minutes, 9 secondssupporting. Space Fountains and Active Towers That" something else" can be active support. The
+47:1947 minutes, 19 secondslaunch loop gave us the important trick already: moving matter can support a structure. There is no
+47:2547 minutes, 25 secondsparticular reason the matter has to move sideways. Imagine firing a stream of metal pellets upward through an evacuated tube. Gravity slows them but they still reach the top with a fair
+47:3447 minutes, 34 secondsamount of upward momentum. So at the top, magnets turn those pellets around and send them back down.
+47:4147 minutes, 41 secondsA pellet arriving upward with momentum and leaving downward with momentum has undergone a large change in velocity. The platform that redirected it receives an equal and opposite push upward.
+47:5247 minutes, 52 secondsSend enough mass through quickly enough and that can support the platform against gravity.
+47:5647 minutes, 56 secondsThe image is almost exactly what the name suggests. A space fountain holds a platform in the way water fountain can hold up a ball. The water has simply been replaced by a controlled stream
+48:0648 minutes, 6 secondsof high-speed metallic mass. It's essentially being supported from below by a machine gun.
+48:1148 minutes, 11 secondsBefore carbon nanotubes made the hanging-tether version of a space elevator so familiar, dynamically supported towers and fountains were among the serious ways people imagined reaching
+48:2148 minutes, 21 secondscomparable heights. Needless to say, nobody has built a giant space fountain; it would obviously
+48:2748 minutes, 27 secondsbe an enormous investment. But the physics is uncomplicated. The engineering challenge is turning a simple momentum-transfer demonstration into a structure reliable enough to hold thousands
+48:3848 minutes, 38 secondsor millions of tonnes above people's heads. A single exposed stream pellets would be a terrible
+48:4348 minutes, 43 secondsdesign for a static station hanging in the air. An exposed stream might still have specialized uses, such as helping decelerate large freighters designed to interact with it, but for a
+48:5348 minutes, 53 secondsstructural support the problems are obvious. Wind would deflect it. Drag would rob energy.
+48:5948 minutes, 59 secondsA guidance failure would turn your support system into a very energetic hailstorm. So a serious design puts the moving mass inside evacuated tubes with magnetic guidance.
+49:0949 minutes, 9 secondsInside evacuated guideway, the stream can instead give up small amounts of momentum all along the tube rather than only at the top. The tube itself can be supported by the moving mass
+49:1849 minutes, 18 secondsinside it. And now we've created a dynamic compression member. A normal column holds a
+49:2449 minutes, 24 secondsload because its material resists being crushed. That is compressive strength. But A dynamic column holds up the load because machinery continuously transfers momentum into the structure.
+49:3549 minutes, 35 secondsThis is the family of ideas I usually call Atlas pillars, after the Titan Atlas holding up the heavens. In the most extreme versions, they really can play that role, supporting the ceilings and floors of concentric layered artificial worlds.
+49:4949 minutes, 49 secondsPicture a tower with many independent channels inside it, each circulating high-speed mass. Every section the tower takes the momentum it needs from those streams to carry its local load.
+49:5949 minutes, 59 secondsThe tower's compressive strength now lives partly in steel and composites, certainly, but also in motors, magnets, power systems, sensors, and software.
+50:0850 minutes, 8 secondsSuperconductors make that magnetic machinery much more attractive. They do not make magnetic force free, but they can remove most ordinary resistive heating from coils carrying huge steady currents.
+50:1950 minutes, 19 secondsITER is a useful reality check: its superconducting magnets store about 51 gigajoules
+50:2550 minutes, 25 secondswhile operating around 4 kelvin, or minus 269 degrees Celsius, with roughly 35 megawatts of magnet-system power consumption going mainly toward keeping them
+50:3450 minutes, 34 secondscold. Persistent currents can therefore carry much the steady magnetic load with very little
+50:3950 minutes, 39 secondsresistive loss, while refrigeration, quench protection, controls, mechanical losses, and payload
+50:4550 minutes, 45 secondshandling is still consume power. Strong fields create their own problem because we do not want them wandering through passenger cabins, electronics, or neighboring machinery. Although this is less
+50:5550 minutes, 55 secondsof a problem with large, isolated support columns like the Atlas pillars. An ordinary Faraday cage does
+51:0151 minutes, 1 secondlittle against static magnetic fields, so today we use high-permeability alloys, ferrites,
+51:0651 minutes, 6 secondsactive cancellation, or superconducting shields. Metamaterials may eventually help route those fields more
+51:1251 minutes, 12 secondsdeliberately. A 2015 mu-near-zero sheet outperformed a same-size commercial ferrite sheet
+51:1951 minutes, 19 secondsat design frequencies, while other magnetic-cloak experiments have kept external-field disturbance
+51:2551 minutes, 25 secondsbelow about half a percent over parts of the kilohertz range. Those are all laboratory results, not a magic magnetic wall, but they point toward lighter and more selective field control.
+51:3651 minutes, 36 secondsGravity by the way has not gone away. The tower simply keeps pushing back. That sounds uncomfortably dependent on continuous power, and it is. But again, an outage does not mean instant collapse:
+51:4751 minutes, 47 secondsthe moving mass already contains kinetic energy, independent channels can share loads, and batteries, flywheels, generators, and neighboring supports can buy time for the structure to
+51:5851 minutes, 58 secondsstabilize or lower itself. Power will fail. The design problem is making failure local and recoverable, while building in more strength and redundancy than normal operation requires.
+52:0952 minutes, 9 secondsThat pushes us toward many independent channels, isolated vacuum sections, redundant controllers, and constant monitoring, much like a power grid or aircraft control system.
+52:1952 minutes, 19 secondsThe Science fiction loves giant space structures crashing catastrophically onto cities, but the danger is often exaggerated. Air drag and terminal velocity still exist, and a
+52:3052 minutes, 30 secondsstructure designed from the start for controlled failure can include sacrificial separation charges,
+52:3552 minutes, 35 secondsdeployable drag devices, and parachutes on individual sections. Those parachutes could
+52:4052 minutes, 40 secondsthemselves be enormous and extraordinarily strong if future materials such as graphene composites outperform ordinary fabrics, opening the door to gentler drag-chute options
+52:5152 minutes, 51 secondsthan the aerobraking systems we use today. That may make a total falling-tower scenario less frightening, but active support creates hazards passive buildings do not have.
+53:0053 minutesA high-speed support stream stores enormous kinetic energy, and a guidance error or ruptured tube can release it locally. Cybersecurity becomes structural
+53:1153 minutes, 11 secondsengineering when software commands are literally helping hold the building up, so critical controls would need hard isolation, redundant interlocks, air-gapped backup paths,
+53:2053 minutes, 20 secondsand the ability to fall back to local or manual control. Waste heat is another problem, especially without superconductors. Even tiny losses become significant when the circulating
+53:3053 minutes, 30 secondsenergy reservoir is enormous. Active support trades part of the material-strength problem for power, control, and heat, but that can still be a very good trade. That is the passive self-weight
+53:4053 minutes, 40 secondslimit we just ran into with mountains and pneumatic towers. Dynamic support is not trapped by the same simple scaling rule. A published family of dynamically supported launcher
+53:4953 minutes, 49 secondsconcepts has looked at structures tens of kilometers high, including examples around 50 kilometers, or
+53:5553 minutes, 55 seconds31 miles. Obviously, we've considered even taller ones on this show before. But even twenty or thirty
+54:0054 minuteskilometers of altitude is valuable. You are above most weather. The air is vastly thinner. A launch tube
+54:0754 minutes, 7 secondscan end there. A rocket can begin there. A skyhook can dip less deeply into the atmosphere. A
+54:1354 minutes, 13 secondsconventional space elevator could place its lower attachment above lightning, storms, aircraft, and much of the corrosive lower atmosphere. And a tall active tower can support horizontal
+54:2354 minutes, 23 secondsinfrastructure too. Build two towers and carry an elevated launch route between them. Build many
+54:2954 minutes, 29 secondstowers and the route can extend across a continent or ocean. The launch loop uses one enormous
+54:3454 minutes, 34 secondsmoving rotor to support a long runway. A network of active atlas pillars could divide that
+54:4054 minutes, 40 secondsfunction among many supports. The construction process could be unusual as well. A skyscraper normally grows upward, forcing crews and heavy equipment to work progressively farther from
+54:5054 minutes, 50 secondsthe ground. But An active tower could in principle be raised while new sections are inserted at the bottom.
+54:5654 minutes, 56 secondsBuild a module near ground level, activate its support, lift the existing tower slightly, and add the
+55:0255 minutes, 2 secondsnext module underneath. Factories, cranes, workers, and supply lines remain near the surface while the finished structure climbs higher. For megastructure construction, that is
+55:1255 minutes, 12 secondsenormously appealing. And the top of the tower need not be merely a launch pad. Put observatories, communications equipment, solar collectors, factories, luxury hotels and condos,
+55:2355 minutes, 23 secondstransportation terminals, power lines, and residences up there. Unlike a rocket launch pad or even
+55:2855 minutes, 28 secondsan airport, an active tower could require comparatively little ground area and produce much less launch noise, allowing the spaceport to sit inside a major city rather than on the lonely outskirts.
+55:3955 minutes, 39 secondsNor should we assume that damaging one automatically drops the whole structure onto the city below.
+55:4455 minutes, 44 secondsIt is not invulnerable, but a serious design would be built around compartmentalization and controlled failure rather than behaving like one giant rigid skyscraper waiting to topple.
+55:5555 minutes, 55 secondsAs a side note before moving on, we’re about halfway through, and since this is a longer episode I want to pause for a moment to thank everyone who supports SFIA on Patreon.
+56:0656 minutes, 6 secondsEpisodes like this take a lot of research and writing before we ever get to recording them.
+56:1056 minutes, 10 secondsIf you'd like to help us keep doing these longer, research-heavy episodes, you can support the channel on Patreon through the link in the description. And while I do try to answer as much
+56:1956 minutes, 19 secondscorrespondence as possible, Patreon messages are always my highest priority for replies.
+56:2556 minutes, 25 secondsBecause We also have social media forums where lots of like-minded people hang out, talk about these topics, and can often answer questions too. And while we’re talking about ways of supporting the show, there are also plenty ways to support a megastructure hanging in the air.
+56:3856 minutes, 38 secondsPerhaps the strangest is neither active support pushing upward nor a super-strong tether hanging down from orbit, but a structure that, counterintuitively, stays in the sky by hanging from the ground below.
+Chapter 9: Tethered Rings
+56:5256 minutes, 52 secondsTethered Rings If active support can hold up one tower, there is no reason the structure has
+56:5856 minutes, 58 secondsto stop horizon. A tethered ring extends that logic around much of the planet. The basic
+57:0357 minutes, 3 secondsidea is unusual enough that the name can be misleading. This is not an orbital ring yet, and the
+57:0957 minutes, 9 secondsring itself is not held up by orbit. It uses active support but only to keep itself rigidly circular, greatly reducing the energy involved. It is held above Earth by tethers attached to Earth.
+57:2157 minutes, 21 secondsThe ring hangs from the planet. Let me repeat that, because it sounds backwards:
+57:2657 minutes, 26 secondsit hangs up in the sky, and the hangs from is the ground below. On a flat world that would be
+57:3357 minutes, 33 secondsimpossible. A tether can pull, but it cannot push, so every anchor were simply underneath the ring, every cable would only help gravity pull the structure downward. You cannot hang a bridge from the
+57:4357 minutes, 43 secondspavement underneath it. But Earth is curved. Picture a side-view slice through the planet and the ring.
+57:4957 minutes, 49 secondsThe ring itself lies in a flat geometric plane around one band of latitude. Follow the surface
+57:5657 minutes, 56 secondsfar enough toward the pole and the curved ground rises above that plane. Put the anchors out there, and the long tethers now run upward from the ring to points that are still perfectly ordinary ground.
+58:0758 minutes, 7 secondsNow tension can do something useful. Each tether pulls toward its anchor. Part of that pull is upward,
+58:1458 minutes, 14 secondssupporting the ring against gravity, while another part pulls inward and tries to squeeze the ring smaller. The fast-moving inner ring supplies the opposing outward inertial force.
+58:2458 minutes, 24 secondsBalance those forces correctly and the structure can sit tens of kilometers overhead while, quite literally, hanging from the ground. If Earth were flat, that trick would not
+58:3458 minutes, 34 secondswork. It works because the Earth is round. A typical reference architecture places the main
+58:3958 minutes, 39 secondsstructure roughly 30 kilometers, about 20 miles, above the surface. Thirty kilometers is nowhere near
+58:4558 minutes, 45 secondsorbit. That does not matter. It is above nearly all the atmosphere. Which exactly what we wanted from the beginning. mass driver wants a long acceleration path and hates dense air.
+58:5758 minutes, 57 secondsPut the track on a tethered ring and it can run for thousands of kilometers in extremely thin atmosphere while remaining connected to terrestrial infrastructure.
+59:0559 minutes, 5 secondsThe Atlantis reference architecture makes that scale concrete: ring around 32 kilometers, or 20 miles, high paired with an evacuated electromagnetic launcher
+59:1359 minutes, 13 secondsroughly 1, 000 kilometers, or 620 miles, long. The route does not have to be dedicated to
+59:1959 minutes, 19 secondslaunch. Terrestrial trains, utilities, and other infrastructure can share it too,
+59:2559 minutes, 25 secondswhich will matter when we get to the economics. The proposed support mechanism now looks familiar. to us
+59:3059 minutes, 30 secondsA fast-moving ring runs inside a stationary or slowly moving structure on magnetic bearings, using the motion the internal mass to provide lift while tethers transfer load back to anchors on the ground.
+59:4159 minutes, 41 secondsis active support stretched across a continent. The challenge is scale and alignment. A tiny discontinuity repeated at tremendous speed
+59:5159 minutes, 51 secondsbecomes heat or vibration, thermal expansion becomes a geometry problem measured across hundreds or thousands of kilometers, and the control system has to keep moving and
+59:5959 minutes, 59 secondsstationary parts centered while winds, temperature, traffic, maintenance, and tether loads continuously disturb the structure. No new law of physics is required;
+1:00:091 hour, 9 secondswe are asking magnetic bearing the size of a continent to behave politely for decades. Its proposed construction sequence is one of the most visually striking parts of the concept. though
+1:00:181 hour, 18 secondsLike the last term loop we Do not build it thirty kilometers above Earth. We Build it at sea level.
+1:00:231 hour, 23 secondsOne version proposes assembling the ring just under the ocean surface, with an Antarctica providing a route that avoids much of the land, property, and population problem.
+1:00:331 hour, 33 secondsThe ocean also makes a useful test site. Spin the internal ring up slowly, test the bearings and vacuum system, and push it toward operating speed while the whole machine is
+1:00:431 hour, 43 secondsstill somewhere ships and repair crews can reach. A severe failure underwater is still a
+1:00:481 hour, 48 secondssevere failure, but the ocean is a much friendlier containment system than a populated landscape or a structure hanging miles overhead. If the machine works, begin raising it.
+1:01:001 hour, 1 minuteShips or floating anchors pay out the stays while the ring's support force increases.
+1:01:051 hour, 1 minute, 5 secondsThe whole structure climbs. It is a planet-scale kite. That immediately raises the question what happens when one of the strings breaks. The answer cannot be a single tether and anchor.
+1:01:151 hour, 1 minute, 15 secondsThe stays can fork into many attachment points and spread their loads among many ground or sea anchors, so losing one anchor or bundle creates a serious transient without automatically bringing down a continent-scale structure.
+1:01:281 hour, 1 minute, 28 secondsThe Neighboring stays can take up load while the damaged section is isolated, repaired, or deliberately lowered. Local failure has to stay local.
+1:01:371 hour, 1 minute, 37 secondsthis machine has a useful escape direction: down. Raising the ring is reversible.
+1:01:431 hour, 1 minute, 43 secondsAtlantis explicitly describes lowering it back to its ocean construction site while slowing the moving ring and recovering much of that energy regeneratively. If a hurricane or other major
+1:01:531 hour, 1 minute, 53 secondsstorm is coming and operations can pause, a marine system can be brought down and submerged beneath
+1:01:591 hour, 1 minute, 59 secondsthe worst surface weather rather than simply riding it out aloft. A genuine emergency need not
+1:02:041 hour, 2 minutes, 4 secondsdrop the intact ring either. Stationary habitats or damaged sections can be segmented and
+1:02:101 hour, 2 minutes, 10 secondsseparated; our earlier treatment discussed parachutes for large stationary pieces, while a newer Atlantis failure work also considers aerodynamic surfaces and thrusters to steer
+1:02:201 hour, 2 minutes, 20 secondsdescending components toward predetermined landing or ocean zones. technology is somewhat akin to what we see in reusable rockets when they land. The goal is not a machine that never fails,
+1:02:311 hour, 2 minutes, 31 secondsbut one with many ways to fail or small, shed load, and come down safely. That construction path matters because it avoids one of the great bootstrap problems of orbital infrastructure.
+1:02:421 hour, 2 minutes, 42 secondsThe first tethered ring does not require an already-established space economy to build it. It is meant to be manufactured by a terrestrial industry, tested on Earth, and raised from Earth.
+1:02:511 hour, 2 minutes, 51 secondsI should also note that it is an example of a launch technology that works quite well on planets with higher gravity than Earth, ones where realistically rockets might never actually work.
+1:03:001 hour, 3 minutesBut back here on earth That multipurpose use is also the economic argument. A ring this large would be absurd if its only purpose were launching a few satellites, but terrestrial trains,
+1:03:101 hour, 3 minutes, 10 secondspower and data lines, factories, hotels, utilities, and launch systems can all share the same capital investment. Someone taking a high-speed trip between cities may help pay for the same
+1:03:201 hour, 3 minutes, 20 secondsstructure that sends cargo toward orbit. The space program becomes one tenant among many, and that sharing of cost may matter more than any claimed dollar-per-kilogram launch figure.
+1:03:321 hour, 3 minutes, 32 secondsalso it changes what a spaceport looks like. Our first launch site was a pad. Then we
+1:03:381 hour, 3 minutes, 38 secondsimagined a long electromagnetic road. Then a tower. Now the spaceport can be a band of infrastructure stretching thousands of kilometers across the sky. And if that band exists, we can hang things from it.
+Chapter 10: Jacob's Ladders
+1:03:521 hour, 3 minutes, 52 secondsJacob's Ladders Suppose we already have major infrastructure in low Earth orbit.
+1:03:581 hour, 3 minutes, 58 secondsGetting to it with a rocket is still useful. Getting to it in an elevator would be nicer.
+1:04:041 hour, 4 minutes, 4 secondsThe famous Earth space elevator hangs a cable from geostationary altitude, roughly 35, 800 kilometers, or 22, 200 miles, above the equator and extends it beyond that point
+1:04:151 hour, 4 minutes, 15 secondsto a counterweight. That is an enormous cable. Jacob's Ladder asks why the cable needs to provide
+1:04:211 hour, 4 minutes, 21 secondsits own orbital support. In Birch's original architecture, a stationary skyhook rides on an orbital ring a few hundred kilometers above Earth, and the Jacob's Ladder hangs from
+1:04:311 hour, 4 minutes, 31 secondsthat skyhook down to a ground station. The orbital ring becomes the roof beam; the Jacob's Ladder is the elevator hanging from it. Now the ladder may need to span only a few hundred kilometers.
+1:04:431 hour, 4 minutes, 43 secondsA 300 to 600 kilometer cable, about 190 to 370 miles, is still an extraordinary engineering object, but it is very different materials problem from a cable tens of thousands of kilometers long.
+1:04:551 hour, 4 minutes, 55 secondsWe need not turn to carbon nanotubes or graphene to solve it, though they would certainly make it easier. Other high-altitude structures, including a tethered ring,
+1:05:021 hour, 5 minutes, 2 secondscan certainly hang shorter elevators of their own. Those are close relatives of the idea, but they are not Birch's Jacob's Ladder proper. A climber can travel up from a ground
+1:05:121 hour, 5 minutes, 12 secondsterminal through the atmosphere and reach the ring without carrying rocket propellant for the climb. The ground station can actively adjust tension as the climber moves. Multiple strands can
+1:05:221 hour, 5 minutes, 22 secondsshare loads and provide rescue routes. Freight climbers can operate independently of passenger
+1:05:271 hour, 5 minutes, 27 secondscars. The lowest sections can be replaced more often because weather, lightning, icing,
+1:05:341 hour, 5 minutes, 34 secondspollution, and aircraft make them harder to maintain than the upper portions. As we've already seen,
+1:05:391 hour, 5 minutes, 39 secondsaltitude is not orbit. A passenger reaching a stationary ring 300 kilometers overhead
+1:05:451 hour, 5 minutes, 45 secondsstill lacks roughly 7. 7 kilometers per second, or 17, 000 miles per hour, sideways velocity. The ring can supply that gradually through electromagnetic acceleration along its length.
+1:05:561 hour, 5 minutes, 56 secondsNor do these need to go straight up. Angled ladders can serve far more communities directly, each with its own line slanting away toward the platform overhead. They can also act like
+1:06:061 hour, 6 minutes, 6 secondsguy wires on the stationary ring infrastructure, adding terrestrial restoring forces and damping.
+1:06:111 hour, 6 minutes, 11 secondsThat does not replace the orbital ring's own steering and precession control, but it gives the system in another way to keep useful structure where we want it. And they are not
+1:06:201 hour, 6 minutes, 20 secondssimply departure gates, but arrival points too. A passenger could reach the ring at one station, transfer to a horizontal vehicle, accelerate around the planet, and then board a spacecraft
+1:06:301 hour, 6 minutes, 30 secondsalready moving at orbital speed. Or, without a spacecraft involved, they could come from one place on the planet, head up, go around, head back down to some other part of the planet.
+1:06:401 hour, 6 minutes, 40 secondsThe transportation map begins looking wonderfully ordinary: at this point a vertical line to the ring, a horizontal line around the world, another vertical line down somewhere else,
+1:06:491 hour, 6 minutes, 49 secondsperhaps another ring farther out. Orbital altitude starts looking like another set of floors on a transit map. That ordinariness is the appeal. No countdown. No launch window.
+1:06:591 hour, 6 minutes, 59 secondsGo to the terminal. Ride up. Transfer. Now The safety problems are still real, but they are more
+1:07:051 hour, 7 minutes, 5 secondslocal than with a full Earth elevator. A severed cable a few hundred kilometers long can still drop debris across a large region or create dangerous trajectories, so the ring
+1:07:151 hour, 7 minutes, 15 secondsconnection needs redundant load paths and climbers need ways to stop, descend, park, or be rescued.
+1:07:211 hour, 7 minutes, 21 secondsThe lower sections have to assume lightning and weather; the upper sections have to assume orbital debris. And if several ladders share one ring, damage to one must never be allowed to cascade through
+1:07:311 hour, 7 minutes, 31 secondsthe whole network. But the basic trade is attractive. Shorten the cable dramatically.
+1:07:361 hour, 7 minutes, 36 secondsAccept much more machinery overhead. That is almost the mirror image of the space elevator.
+Chapter 11: Space Elevators
+1:07:431 hour, 7 minutes, 43 secondsSpace Elevators We have covered space elevators many times before, including dedicated looks
+1:07:501 hour, 7 minutes, 50 secondsthe classic architecture, its materials, economics, construction, and safety, so I will spare everyone another full march from Tsiolkovsky through geostationary orbit and carbon nanotubes.
+1:08:011 hour, 8 minutes, 1 secondThe familiar architecture is simple in concept. Anchor a cable near Earth's equator.
+1:08:061 hour, 8 minutes, 6 secondsRun it outward through geostationary altitude. Extend it farther to a counterweight so Earth's rotation keeps the cable under tension. In a common Earth-elevator example,
+1:08:151 hour, 8 minutes, 15 secondsonce that counterweight extension is included, the tether runs to roughly 100, 000 kilometers, or 62, 000 miles, end to end. Climb the cable electrically instead of burning propellant.
+1:08:261 hour, 8 minutes, 26 secondsKeep going up that tether and, much like with our skyhook, the climber eventually reaches sections
+1:08:321 hour, 8 minutes, 32 secondsmoving faster than the local orbital speed. A spacecraft detaching there can receive a huge
+1:08:381 hour, 8 minutes, 38 secondsfuel-free speed boost toward deep space. The attraction is obvious, especially if low Earth orbit
+1:08:441 hour, 8 minutes, 44 secondsis not your desired destination, but the difficulty is also famous. The tether has to support an enormous fraction of its own weight while remaining light enough not to become impossibly massive.
+1:08:551 hour, 8 minutes, 55 secondsThat demands extreme specific strength. Carbon nanotubes and graphene appear so often in
+1:09:001 hour, 9 minutesspace-elevator discussions because ordinary engineering materials do not give an Earth elevator enough margin in the traditional architecture. But tensile strength is only one item on a much longer list.
+1:09:121 hour, 9 minutes, 12 secondsSuppose somebody hands us a material with adequate specific strength tomorrow. We still have to manufacture tens of thousands of kilometers with tiny defect rates. Then we have to splice and
+1:09:221 hour, 9 minutes, 22 secondsdeploy it, power the climbers, remove heat, inspect and repair the tether continuously, handle weather at the bottom, manage oscillations, route aircraft and satellites around it,
+1:09:331 hour, 9 minutes, 33 secondscertify the system for passengers, and devise rescue procedures for vehicles hundreds or thousands of kilometers from either end. The space elevator has gradually evolved from one spectacular
+1:09:431 hour, 9 minutes, 43 secondsmaterials problem into that same problem surrounded by a large collection of ordinary engineering problems. For my part, I think we are winning that struggle rather than uncovering an
+1:09:521 hour, 9 minutes, 52 secondsimpassable brick wall, so I do think a space elevator may be in our future even here on Earth.
+1:09:591 hour, 9 minutes, 59 secondsNot every elevator has to look like the classic Earth version. though The Moon is vastly easier because lunar gravity is weaker and the relevant balance points are much closer,
+1:10:081 hour, 10 minutes, 8 secondswhile Mars changes the calculation again. Shorter tethers hanging from stations, rotating systems, and partial planetary elevators may become useful long before anybody
+1:10:181 hour, 10 minutes, 18 secondsbuilds the famous cable from Earth's equator. A broken Earth elevator would certainly be a major disaster, but the popular image of a hundred-thousand-kilometer rope simply wrapping
+1:10:271 hour, 10 minutes, 27 secondsitself around the planet and destroying civilization is too crude. Different sections have different orbital energies; low portions encounter atmospheric drag while upper portions can enter
+1:10:381 hour, 10 minutes, 38 secondsindependent trajectories. A real design would use multiple strands, controlled sever points, emergency separation plans, and failure corridors intended to keep debris away from populated regions.
+1:10:491 hour, 10 minutes, 49 secondsAnd we have discussed those in detail in those other episodes. None of that makes failure harmless, but it turns the problem into engineering
+1:10:581 hour, 10 minutes, 58 secondsrather than apocalypse by definition. The most useful comparison for us is the bargain the elevator makes. Use extraordinary material strength and the support system can be relatively passive.
+1:11:091 hour, 11 minutes, 9 secondsAn orbital ring will make almost the opposite trade: use materials much closer things we already know how to manufacture, then accept huge quantities of moving mass, magnetic bearings,
+1:11:181 hour, 11 minutes, 18 secondsactive control, power systems, and machinery on a planetary scale. Before we get there, though,
+1:11:241 hour, 11 minutes, 24 secondsone of the elevator's ordinary engineering problems deserves a short detour: power. A climber needs a
+1:11:291 hour, 11 minutes, 29 secondsgreat deal of energy during a very long ascent. We can carry its power source onboard, conduct electricity
+1:11:351 hour, 11 minutes, 35 secondsthrough or alongside the tether, or beam energy to the climber from somewhere else. Once we are talking about tracking a moving vehicle and pouring power into the ground, there is an obvious
+Chapter 12: Beamed-Energy Launch
+1:11:451 hour, 11 minutes, 45 secondsquestion: why wait for the vehicle to be attached to a cable? Beamed-Energy Launch Power beaming
+1:11:541 hour, 11 minutes, 54 secondsis another way of moving the burden off the spacecraft and into reusable infrastructure. We did a full episode on this back in 2019, Beam Powered Spaceships. The power plant stays on the ground,
+1:12:051 hour, 12 minutes, 5 secondsor perhaps on another platform, while the vehicle carries a receiver and whatever engine turns that incoming energy into thrust. In the atmosphere, simply pushing on the push-down vehicle with photon pressure
+1:12:151 hour, 12 minutes, 15 secondsis usually a poor bargain. laser or microwave beam can do something much more useful: instead
+1:12:201 hour, 12 minutes, 20 secondsdump energy into receiver or absorber in a ramjet or scramjet-like engine and heat the air
+1:12:261 hour, 12 minutes, 26 secondsalready flowing through it. Those engines can be conceptually simple, indeed they have basically
+1:12:321 hour, 12 minutes, 32 secondsno moving parts, but normally they eat fuel at extraordinary rates largely provide heat. Beam that
+1:12:381 hour, 12 minutes, 38 secondsenergy instead, and the air rammed through the engine can be heated, expanded, and thrown out the back as propellant. The atmosphere becomes the working fluid, while beaming the energy into the vehicle
+1:12:481 hour, 12 minutes, 48 secondsavoids carrying the chemical fuel otherwise supply most of that heat. At lower speeds it can behave more like an ordinary aircraft; at hypersonic speed the beamed-energy engine takes over.
+1:12:581 hour, 12 minutes, 58 secondsOnce the air becomes too thin to use efficiently, the vehicle can switch to onboard reaction mass, electric propulsion, or some other upper-stage system. Of course, beaming the energy does
+1:13:091 hour, 13 minutes, 9 secondsnot make the engineering difficulty disappear. The beam has to stay on a fast-moving target through the atmosphere, deliver enormous power at extreme intensity without cooking the wrong thing,
+1:13:191 hour, 13 minutes, 19 secondsmanage waste heat in the receiver, and operate inside some very serious safety and exclusion rules.
+1:13:241 hour, 13 minutes, 24 secondsBut the trade remains familiar: replace mass carried on the vehicle with expensive machinery that gets used over and over again. A launch road does not necessarily have to be made of steel,
+1:13:331 hour, 13 minutes, 33 secondscable, or moving iron. Part of it can be made of energy. One safety advantage, as we discuss in Personal Spaceships, is that the vehicle does not need to carry all the energy source accelerates it.
+1:13:441 hour, 13 minutes, 44 secondsIt can still possess enormous kinetic energy, of course, but if it departs the authorized corridor and the power beam disconnects, it immediately stops receiving that external energy
+1:13:521 hour, 13 minutes, 52 secondsand begins losing speed to drag. That does not make a hypersonic vehicle harmless, but can make misuse harder in a future where we have to remember that there is no such thing
+1:14:021 hour, 14 minutes, 2 secondsas an entirely unarmed spaceship, or hypersonic aircraft that matter. And now almost every trick we have discussed is ready to meet in one machine
+1:14:111 hour, 14 minutes, 11 secondswrapped around the planet. Orbital Rings An orbital
+Chapter 13: Orbital Rings
+1:14:181 hour, 14 minutes, 18 secondsring takes almost every idea we have discussed so far and wraps them around a planet. is not a giant rigid hoop floating peacefully above the Earth. In Paul
+1:14:271 hour, 14 minutes, 27 secondsBirch's architecture, massive rings race around the planet at orbital velocity inside magnetic machinery, and the continual deflection of that moving mass supports
+1:14:361 hour, 14 minutes, 36 secondscomparatively stationary structures against gravity. We have already built most of physics needed to understand this. today Launch loops and space fountains use fast-moving mass to hold stationary machinery up; an orbital ring carries that trick all the way around the Earth.
+1:14:491 hour, 14 minutes, 49 secondsThe fast-moving material can stay buried inside the machinery while the useful world remains comparatively stationary: stations, tracks, ladders, cargo terminals,
+1:14:581 hour, 14 minutes, 58 secondspower systems, even inhabited structures. And the internal rings can counter-rotate.
+1:15:031 hour, 15 minutes, 3 secondsThat last feature is key because a pair of massive rings moving in opposite directions can contain huge amounts of kinetic energy while canceling much of their net angular momentum.
+1:15:131 hour, 15 minutes, 13 secondsSo as their combined motion provides the support we need at that altitude, the outer structure can remain nearly stationary to an observer on the ground
+1:15:201 hour, 15 minutes, 20 secondswhile an inner ring races around faster than orbital speed. Of course," stationary" here means relative to the surface. Much like a geostationary orbit, a ring meant to stay over the same places
+1:15:301 hour, 15 minutes, 30 secondswould still rotate once every 24 hours with Earth. It does not have to do that, though. The outer structure could move slowly around Earth, or the architecture could even reverse which component
+1:15:401 hour, 15 minutes, 40 secondsstationary and which one is racing around at extreme speed. Orbital rings are simplest over the equator, but Birch's architecture is not confined there. He explicitly proposed inclined and
+1:15:501 hour, 15 minutes, 50 secondspolar rings, using counter-rotating rings and controlled forces to make the ring plane precess at the rate needed to hold a chosen orientation relative to rotating Earth.
+1:15:591 hour, 15 minutes, 59 secondsInstead trying to eliminate precession, the trick is to control it deliberately.
+1:16:021 hour, 16 minutes, 2 secondsAngled Jacob's Ladders and other ground tethers can supplement that by acting like guy wires on the stationary infrastructure, adding restoring forces and damping. They do not make active
+1:16:121 hour, 16 minutes, 12 secondsring-plane control unnecessary, but they give the system another handle on keeping stations and roadbeds where we want them. That gives orbital rings a flexibility the classic Earth space
+1:16:211 hour, 16 minutes, 21 secondselevator lacks. A conventional elevator is naturally tied to the equator because it relies on geostationary
+1:16:261 hour, 16 minutes, 26 secondsrotation, while orbital rings can serve different latitudes and altitudes. They can therefore cross, one perhaps just a bit higher than another, and form junctions. They need not be circular either.
+1:16:381 hour, 16 minutes, 38 secondsIn principle, with moving ring enclosed in an evacuated guideway, an eccentric path could dip all the way to the planet's surface. Push the idea farther and the guideway could even dive into tunnels
+1:16:481 hour, 16 minutes, 48 secondsthrough the planet, crossing the surface on the way in and out. At that point it is no longer a simple free Keplerian orbit; the guideway has to supply the forces needed to follow that path inside the
+1:16:571 hour, 16 minutes, 57 secondsworld. But there is nothing sacred about keeping the moving ring entirely in empty sky, and Birch's PORS and Bifrost give us a much more practical regional version of that general idea in a moment.
+1:17:091 hour, 17 minutes, 9 secondsAs the Jacob's Ladder section just showed, reaching a stationary station several hundred kilometers up solves altitude, not sideways speed. The orbital ring can supply that missing velocity
+1:17:191 hour, 17 minutes, 19 secondswith an electromagnetic accelerator along its stationary structure, leaving the heavy acceleration machinery in the infrastructure rather than the vehicle. It can circle Earth repeatedly while
+1:17:291 hour, 17 minutes, 29 secondsaccelerating. This is handy because a normal mass driver has to be long enough to reach its target
+1:17:341 hour, 17 minutes, 34 secondsvelocity in one pass. ring has no end. If the first circuit is not enough, go around Gravity
+1:17:411 hour, 17 minutes, 41 secondshelps here in a rather elegant way. A vehicle following a circular track around Earth needs inward acceleration to bend its path. As its speed approaches ordinary orbital velocity,
+1:17:511 hour, 17 minutes, 51 secondsEarth's gravity already supplies most of that inward acceleration. The track does not have to force the vehicle around the curve entirely by itself. At still higher speeds the guideway supplies the
+1:18:001 hour, 18 minutesadditional inward force. For passengers, that radial load eventually becomes the important comfort
+1:18:051 hour, 18 minutes, 5 secondslimit, but long acceleration times allow the forward acceleration to remain modest. Cargo can tolerate
+1:18:111 hour, 18 minutes, 11 secondsmore. The ring can therefore serve as a launch track for vehicles going into orbit, toward the Moon, or onto interplanetary trajectories. Birch's calculations for a ring
+1:18:211 hour, 18 minutes, 21 secondsroughly 300 kilometers, or 190 miles, above Earth found that passenger-compatible radial loads
+1:18:271 hour, 18 minutes, 27 secondscould still permit release above Earth escape velocity. The energy floor remains substantial: his ideal
+1:18:331 hour, 18 minutes, 33 secondsescape-energy figure was about 62 megajoules per kilogram, roughly 17 kilowatt-hours per
+1:18:381 hour, 18 minutes, 38 secondskilogram. A vehicle might spend an hour or several hours gaining speed electrically, release from the ring, and carry only the propulsion needed for correction and maneuvering. Now
+1:18:481 hour, 18 minutes, 48 secondsput another ring at the destination. The same machinery that accelerates a spacecraft at Earth can decelerate it near the Moon or another world. Arrival energy does not have to disappear into
+1:18:591 hour, 18 minutes, 59 secondsheat or a rocket exhaust. Some of it can be captured by destination infrastructure and returned to system. With infrastructure at both ends, the orbital ring stops being merely a launcher.
+1:19:091 hour, 19 minutes, 9 secondsIt starts behaving like an interplanetary railway. Departure station here, arrival station there, with acceleration infrastructure at both ends and comparatively simple
+1:19:181 hour, 19 minutes, 18 secondsvehicles making the journey between them. The Earth ring also remains useful to people who have no intention of leaving Earth. Vehicles can accelerate along it and decelerate over another continent, while power, data, freight, and orbital industry use the same network.
+1:19:321 hour, 19 minutes, 32 secondsMultiple rings at different inclinations and altitudes can exchange traffic. The launch system, railway, power grid, and orbital city begin sharing the same skeleton. Birch
+1:19:421 hour, 19 minutes, 42 secondsalso proposed intermediate systems showing how blurry these categories can become. In a Partial Orbital Ring System, or PORS, fast-moving mass travels from one ground station along a high
+1:19:531 hour, 19 minutes, 53 secondssuborbital arc to another and returns on a neighboring path, using evacuated sheaths where it
+1:19:591 hour, 19 minutes, 59 secondspasses through the atmosphere and linear motors for guidance and reacceleration. Birch gave one version the appropriately mythological name Bifrost. A vehicle can enter directly from a surface terminal
+1:20:091 hour, 20 minutes, 9 secondswith no separate ladder. Viewed one way it is a launch loop, from another mass driver,
+1:20:151 hour, 20 minutes, 15 secondsand from another an unfinished orbital ring. Stretch a launch loop farther, raise a tethered ring
+1:20:201 hour, 20 minutes, 20 secondshigher, add more moving mass and magnetic support, and join regional systems together,
+1:20:261 hour, 20 minutes, 26 secondsand one concept begins shading into the next. Just as all of our other transport systems do,
+1:20:321 hour, 20 minutes, 32 secondsyou can start small with these and bootstrap to bigger ones, and a larger orbital ring can carry many Jacob's Ladders and other tethers down to surface stations. Those tethers move people
+1:20:421 hour, 20 minutes, 42 secondsand cargo, but can also help steady the stationary infrastructure and distribute loads among anchors.
+1:20:471 hour, 20 minutes, 47 secondsA terminal might combine a railway station, suspension-bridge anchorage, a electrical substation, freight yard, and spaceport. The ring no longer sits apart from civilization; it plugs into it. Of course, integrating this much infrastructure also raises the stakes.
+1:21:011 hour, 21 minutes, 1 secondA planet-scale active structure contains an enormous amount of kinetic energy, and a failed bearing is not a pothole. The safety rule is the same one we have been using
+1:21:101 hour, 21 minutes, 10 secondsall episode: a local fault has to stay local. An orbital ring therefore needs segmentation,
+1:21:161 hour, 21 minutes, 16 secondsparallel or redundant rings, isolated magnetic channels, spare capacity, repair depots, and emergency
+1:21:231 hour, 21 minutes, 23 secondsways to unload or transfer supported stations. Birch explicitly considered multiple rings so one could be taken out of service while others remained operational. With overlapping rings at
+1:21:321 hour, 21 minutes, 32 secondsdifferent angles, possibly paired with space towers, much the system could remain supported even if one section were destroyed, buying time for repair. That resilience would depend on deliberately
+1:21:431 hour, 21 minutes, 43 secondsengineered independent load paths, adequate spare capacity, and successful fault isolation;
+1:21:491 hour, 21 minutes, 49 secondsintersecting rings alone would not guarantee it. As with launch loops and active towers, losing grid power does not erase orbital-scale momentum instantly; the moving mass buys time.
+1:22:001 hour, 22 minutesThe ring-specific challenge is using that time while bearings, cryogenics, clearances, station loads, and traffic are all being managed across an entire planet.
+1:22:101 hour, 22 minutes, 10 secondsDebris is another perpetual problem. A ring extending around Earth presents a huge cumulative target to micrometeoroids and orbital debris even if each individual section is narrow,
+1:22:211 hour, 22 minutes, 21 secondsso maintenance becomes continuous: inspect, patch, replace, bypass, and keep spares ready.
+1:22:261 hour, 22 minutes, 26 secondsLike a power grid or railway, the ring survives not because nothing breaks, but because faults are expected, isolated, and repaired. The Politics may be harder still. A ring can
+1:22:371 hour, 22 minutes, 37 secondsoverfly many countries while its ladders, terminals, launch corridors, and power systems physically touch
+1:22:421 hour, 22 minutes, 42 secondsonly some of them, or extend sideways to countries not directly overflown. This raises a host of questions:
+1:22:491 hour, 22 minutes, 49 secondsWho owns it, who controls access, pays for damage, decides what can be launched, or gets priority in an emergency? A structure capable of throwing enormous payloads toward the
+1:22:581 hour, 22 minutes, 58 secondsMoon is also strategically significant, combining some of the political complications of an international railway, the electrical grid, launch range, canal, and military installation.
+1:23:081 hour, 23 minutes, 8 secondsRegional systems such as PORS may therefore arrive earlier simply because both the engineering and the politics are smaller. None of these problems make the ring impossible.
+1:23:191 hour, 23 minutes, 19 secondsThey remind us what sort of thing we are proposing. Not a spacecraft. Not even a single
+Chapter 14: The First Ring Is the Hard One
+1:23:241 hour, 23 minutes, 24 secondsmegastructure. A new layer of planetary infrastructure. The First Ring Is the Hard One
+1:23:321 hour, 23 minutes, 32 secondsAll of this leaves us with an obvious circularity. an orbital ring makes lifting millions of tonnes into space cheap, wonderful. How do we lift the millions of tonnes needed to build the first orbital ring?
+1:23:431 hour, 23 minutes, 43 secondsThe bootstrap problem is probably the strongest practical objection to treating the full ring as an early step, and is true of many other megastructures too. Start with the reusable rockets
+1:23:521 hour, 23 minutes, 52 secondsand orbital refueling, then add mass drivers where useful, skyhooks and momentum-exchange tethers, launch loops, tethered rings, regional partial-ring systems, and perhaps
+1:24:021 hour, 24 minutes, 2 secondslunar industry. As I like to say, you don’t need a freeway to get pioneers the West Coast; you need the Oregon Trail. Later, once the traffic economically justifies it,
+1:24:111 hour, 24 minutes, 11 secondsyou build the railroads and the freeways. So at each step we use the smallest orbital system that can economically help build a larger one. That progression is much more plausible than
+1:24:211 hour, 24 minutes, 21 secondsannouncing that humanity will begin with the final planetary machine. Literally in this case, we regularly contemplate using these rings, canted at different angles, to construct hollow shellworlds
+1:24:311 hour, 24 minutes, 31 secondsbigger than Earth. That is much farther ahead, and first we need to build the simplest one we can.
+1:24:361 hour, 24 minutes, 36 secondsBut that is the nature of bootstrap problems: you rarely solve them with one miracle. You can build a sequence where each generation of infrastructure helps pay for and construct the next. tethered ring may provide another route. Build dynamic infrastructure of near the surface. Raise it.
+1:24:511 hour, 24 minutes, 51 secondsIncrease speed, altitude, and capacity over generations. Regional systems join. The distinction between tethered ring, launch loop, partial orbital ring, and full orbital ring can erode over time.
+1:25:031 hour, 25 minutes, 3 secondsAnd the hardest orbital ring to build is the first one. Every orbital ring after it gets to use an orbital ring. When the Road Becomes Part of the World We have accumulated quite a
+Chapter 15: When the Road Becomes Part of the World
+1:25:151 hour, 25 minutes, 15 secondscollection of roads to orbit: rockets, mass drivers, skyhooks, launch loops, towers, tethered rings, elevators, beamed-energy launch, and orbital rings. It would be convenient to
+1:25:251 hour, 25 minutes, 25 secondsrank them and declare a champion. Channel regulars know the orbital ring is my favorite, mostly because you can build planets out of them, but transportation has never had one winner.
+1:25:351 hour, 25 minutes, 35 secondsRockets are superb for pioneering routes before traffic justifies permanent infrastructure.
+1:25:401 hour, 25 minutes, 40 secondsMass drivers thrive on a huge predictable cargo flows. Skyhooks can take part of the velocity burden off both. Towers, loops, and tethered rings become attractive as traffic grows,
+1:25:501 hour, 25 minutes, 50 secondsand orbital rings belong at the far end of that curve, when moving millions of tonnes is simply logistics.
+1:25:561 hour, 25 minutes, 56 secondsThe combinations matter more than the competition. Put a mass driver on a tethered ring.
+1:26:011 hour, 26 minutes, 1 secondUse it to meet a skyhook. Hang ladders from an orbital ring. Let rockets keep serving places too new or too remote for fixed routes. A full transportation network can contain all of them.
+1:26:121 hour, 26 minutes, 12 secondsThat also answers the obvious objection: why spend billions or trillions on giant road when rockets already work? Because you do not build the giant road first. The first roads are built by rockets.
+1:26:241 hour, 26 minutes, 24 secondsLater roads help build themselves. Traffic creates roads, and roads create traffic.
+1:26:281 hour, 26 minutes, 28 secondsCheap transportation makes new industries economical; those industries create demand for still more transportation. Railways changed where cities and mines could exist. Ports created trade routes.
+1:26:391 hour, 26 minutes, 39 secondsPower grids made entire classes of industry practical. Permanent access to space can create the same feedback. Which brings us back to the traveler we met at the beginning. They are heading into orbit
+1:26:501 hour, 26 minutes, 50 secondstomorrow morning. Maybe the trip starts at an ordinary railway station, possibly even one downtown,
+1:26:561 hour, 26 minutes, 56 secondsclimbs to a tethered ring, They are at transfers to a high-altitude line or Jacob's Ladder, and eventually reaches an orbital ring that accelerates them sideways until Earth is no longer something
+1:27:061 hour, 27 minutes, 6 secondsthey are falling toward, but something they are falling around. Or perhaps their civilization chose a completely different combination. The passenger probably does not care. Most of us cannot
+1:27:161 hour, 27 minutes, 16 secondsexplain every motor, turbine, signal, pump, or control system that carries us across a continent. We use infrastructure without reenacting its invention every morning.
+1:27:251 hour, 27 minutes, 25 secondsThat is the deeper transformation. Rockets have made space reachable. Better rockets can make it easier. Roads change expectations. Today, every kilogram launched from Earth gets scrutinized.
+1:27:371 hour, 27 minutes, 37 secondsWith that transport in place, water becomes bulk cargo, shielding can be thick, factories can be heavy, habitats can be roomy, and spacecraft can be built for space rather than
+1:27:471 hour, 27 minutes, 47 secondsfolded into a rocket fairing. Eventually nobody celebrates the arrival of every freight container.
+1:27:521 hour, 27 minutes, 52 secondsThat mundanity is the victory. The extraordinary journey becomes a sequence of ordinary
+1:27:581 hour, 27 minutes, 58 secondstransfers. That, more than any particular launcher, is the destination of all these megastructures. Not the day when we build the perfect launcher. The day when launching stops being the important part.
+1:28:101 hour, 28 minutes, 10 secondsThe road to orbit begins as a way to leave the world. Build enough of it, and eventually it becomes part of the world.
+
+Sync to video time

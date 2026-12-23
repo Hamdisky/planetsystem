@@ -1,0 +1,979 @@
+/**
+ * planet_sim/static/js/networks_ui.js
+ * Renders the refinement UI panels:
+ *  - Parliament & Rules-as-Code Statutory Engine (institutional-representation-abm, python-constraint, openfisca-core, Z3/SMT)
+ *  - Supreme Court, Judicial Citation DAG (networkx) & RDFLib Causal Provenance Tracer
+ *  - Spatial Econometrics (libpysal Moran's I, spillover) & Complex Trade/Alliance Networks (networkx)
+ */
+
+class RefinementsUI {
+    constructor() {
+        this.selectedStateId = 0;
+        this.selectedIdeoStateId = 0;
+        this.citationCanvas = document.getElementById('citation-dag-canvas');
+        this.networkCanvas = document.getElementById('network-graph-canvas');
+        this.orreryCanvas = document.getElementById('solar-orrery-canvas');
+        this.lastTurtleRefresh = 0;
+
+        this._bindEvents();
+    }
+
+    _bindEvents() {
+        const stateSel = document.getElementById('inst-state-select');
+        if (stateSel) {
+            stateSel.addEventListener('change', (e) => {
+                this.selectedStateId = parseInt(e.target.value, 10) || 0;
+                if (window.app && window.app.currentState) {
+                    this.updateParliamentTab(window.app.currentState);
+                    this.updateCourtsTab(window.app.currentState);
+                }
+            });
+        }
+
+        const ideoSel = document.getElementById('ideo-state-select');
+        if (ideoSel) {
+            ideoSel.addEventListener('change', (e) => {
+                this.selectedIdeoStateId = parseInt(e.target.value, 10) || 0;
+                if (window.app && window.app.currentState) {
+                    this.updateIdeologyTab(window.app.currentState);
+                }
+            });
+        }
+
+        const btnSwitchRun = document.getElementById('btn-switch-prior-run');
+        if (btnSwitchRun) {
+            btnSwitchRun.addEventListener('click', () => {
+                const sel = document.getElementById('prior-run-select');
+                const spSel = document.getElementById('prior-space-run-select');
+                if (!sel) return;
+                fetch('/api/reset', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        seed: Date.now(),
+                        prior_run_tag: sel.value,
+                        space_prior_run_tag: spSel ? spSel.value : undefined,
+                    })
+                }).then(() => {
+                    if (window.app) window.app.fetchFullState();
+                });
+            });
+        }
+
+        const btnQuerySpace = document.getElementById('btn-query-space-corpus');
+        if (btnQuerySpace) {
+            btnQuerySpace.addEventListener('click', () => {
+                fetch('/api/prior/query', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({ channel: 'space_economy', tradition: 'science_cosmos_paradigms', top_k: 4 })
+                })
+                .then(r => r.json())
+                .then(data => {
+                    const box = document.getElementById('ideo-corpus-results');
+                    if (!box) return;
+                    const items = data.results || [];
+                    if (!items.length) {
+                        box.innerHTML = '<span style="color:#576982">No matching space-economy concepts found.</span>';
+                        return;
+                    }
+                    box.innerHTML = `<div style="font-size:9px;color:#fbbf24;margin-bottom:4px;">Channel: Space Economy (${data.active_run_tag || ''})</div>` +
+                        items.map(c => `
+                            <div style="background:#090e17;border:1px solid #1e293b;border-left:2px solid #fbbf24;padding:4px 6px;border-radius:4px;margin-bottom:4px;">
+                                <div style="font-size:9px;color:#fde68a;"><b>${c.source_file}</b> (sim ${c.similarity})</div>
+                                <div style="font-size:9px;color:#cbd5e1;margin-top:2px;">${c.excerpt}</div>
+                            </div>
+                        `).join('');
+                }).catch(() => {});
+            });
+        }
+
+        const btnTurtle = document.getElementById('btn-refresh-turtle');
+        if (btnTurtle) {
+            btnTurtle.addEventListener('click', () => this.refreshTurtlePreview());
+        }
+    }
+
+    updateAll(state) {
+        if (!state) return;
+        this._syncStateSelector(state.states);
+        this.updateIdeologyTab(state);
+        this.updateEmergenceTab(state);
+        this.updateParliamentTab(state);
+        this.updateCourtsTab(state);
+        this.updateNetworksTab(state);
+        this.updateSolarSystemTab(state);
+        this.updateCombinatorialTechSection(state);
+    }
+
+    _syncStateSelector(states) {
+        if (!states) return;
+        ['inst-state-select', 'ideo-state-select'].forEach((elId, idx) => {
+            const sel = document.getElementById(elId);
+            if (!sel || sel.options.length === states.length) return;
+            sel.innerHTML = '';
+            states.forEach(s => {
+                const opt = document.createElement('option');
+                opt.value = s.id;
+                opt.textContent = s.name;
+                sel.appendChild(opt);
+            });
+            sel.value = String(idx === 0 ? this.selectedStateId : this.selectedIdeoStateId);
+        });
+    }
+
+    updateParliamentTab(state) {
+        if (!state.institutions) return;
+        const inst = state.institutions[String(this.selectedStateId)] || state.institutions[this.selectedStateId];
+        if (!inst) return;
+
+        // Regime & Rule of Law
+        const regimeEl = document.getElementById('inst-regime-badge');
+        if (regimeEl) {
+            regimeEl.textContent = inst.regime_type.replace('_', ' ').toUpperCase();
+        }
+        const rolEl = document.getElementById('inst-rol-val');
+        if (rolEl) {
+            rolEl.textContent = inst.rule_of_law.toFixed(2);
+        }
+        const coalEl = document.getElementById('inst-coalition-list');
+        if (coalEl) {
+            coalEl.textContent = (inst.governing_coalition || []).join(' + ') || 'Minority';
+        }
+
+        // Stacked Seat Bar
+        const partyColors = {
+            'Eco-Progressives': '#34d399',
+            'Techno-Centrists': '#38bdf8',
+            'Industrialists': '#f97316',
+            'Populist-Reformers': '#c084fc',
+        };
+        const barEl = document.getElementById('seat-bar-wrap');
+        const legEl = document.getElementById('seat-legend');
+        if (barEl && legEl && inst.party_seats) {
+            barEl.innerHTML = '';
+            legEl.innerHTML = '';
+            const totalSeats = Object.values(inst.party_seats).reduce((a, b) => a + b, 0) || 21;
+            for (const [party, seats] of Object.entries(inst.party_seats)) {
+                const seg = document.createElement('div');
+                seg.style.width = `${(seats / totalSeats) * 100}%`;
+                seg.style.background = partyColors[party] || '#64748b';
+                seg.title = `${party}: ${seats} seats`;
+                barEl.appendChild(seg);
+
+                const item = document.createElement('div');
+                const inCoal = (inst.governing_coalition || []).includes(party);
+                item.innerHTML = `<span class="seat-dot" style="background:${partyColors[party]}"></span>${party.split('-')[0]}: <b>${seats}</b> ${inCoal ? '★' : ''}`;
+                legEl.appendChild(item);
+            }
+        }
+
+        // Last Roll Call Vote
+        const rcEl = document.getElementById('inst-rollcall-box');
+        if (rcEl) {
+            const rc = inst.last_roll_call;
+            if (rc) {
+                const statusBadge = rc.vetoed
+                    ? '<span class="badge-pill badge-rose">VETOED</span>'
+                    : (rc.passed ? '<span class="badge-pill badge-green">PASSED</span>' : '<span class="badge-pill badge-amber">DEFEATED</span>');
+                rcEl.innerHTML = `Y${rc.year} [<b>${rc.dim.toUpperCase()}</b>] &nbsp; Yes: <b>${rc.yes}</b> / No: <b>${rc.no}</b> &nbsp; ${statusBadge}`;
+            } else {
+                rcEl.textContent = 'Awaiting first legislative session...';
+            }
+        }
+
+        // Active Statutory Rules (OpenFisca-style + SMT badge)
+        const rulesEl = document.getElementById('inst-rules-list');
+        if (rulesEl && inst.active_rules) {
+            rulesEl.innerHTML = '';
+            inst.active_rules.slice().reverse().forEach(r => {
+                const card = document.createElement('div');
+                card.className = `statute-card ${r.constitutional ? 'constitutional' : ''}`;
+                const smtBadge = r.smt_verified
+                    ? '<span class="badge-pill badge-green">SMT Verified</span>'
+                    : '<span class="badge-pill badge-rose">Conflict</span>';
+                const kindBadge = r.constitutional
+                    ? '<span class="badge-pill badge-purple">CONSTITUTION</span>'
+                    : `<span class="badge-pill badge-blue">${r.kind}</span>`;
+                card.innerHTML = `
+                    <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
+                        <span style="font-weight:700;color:#fff">${r.statute_code}</span>
+                        <div>${kindBadge} ${smtBadge}</div>
+                    </div>
+                    <div style="color:#cbd5e1;font-size:10px;">${r.source_text}</div>
+                    <div class="statute-formula">${r.formula_desc} (Enacted Y${r.enacted_year})</div>
+                `;
+                rulesEl.appendChild(card);
+            });
+        }
+    }
+
+    updateCourtsTab(state) {
+        if (!state.institutions) return;
+        const inst = state.institutions[String(this.selectedStateId)] || state.institutions[this.selectedStateId];
+        if (!inst) return;
+
+        const stanceEl = document.getElementById('court-stance-val');
+        if (stanceEl) {
+            stanceEl.textContent = `${inst.court_stance >= 0 ? '+' : ''}${inst.court_stance}`;
+        }
+
+        const precList = document.getElementById('court-precedents-list');
+        if (precList && inst.precedents) {
+            precList.innerHTML = '';
+            if (inst.precedents.length === 0) {
+                precList.innerHTML = '<div style="color:#576982;font-size:11px;">No judicial precedents established yet.</div>';
+            } else {
+                inst.precedents.slice().reverse().slice(0, 8).forEach(p => {
+                    const div = document.createElement('div');
+                    div.className = 'statute-card';
+                    const outColor = p.outcome === 'ALLOWED' ? 'badge-green' : (p.outcome === 'STRUCK_DOWN' ? 'badge-rose' : 'badge-amber');
+                    div.innerHTML = `
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <span><b>Case #${p.pid}</b> (Rule #${p.rule_id} • ${p.point})</span>
+                            <span class="badge-pill ${outColor}">${p.outcome} (×${p.authority})</span>
+                        </div>
+                        <div style="font-size:10px;color:#8fa2bd;margin-top:2px;">${p.rationale} [Y${p.year}]</div>
+                    `;
+                    precList.appendChild(div);
+                });
+            }
+        }
+
+        // Draw Judicial Citation DAG
+        this._drawCitationDAG(inst.precedents || [], inst.citation_edges || []);
+
+        // Update Knowledge Graph summary counters
+        if (state.knowledge_graph) {
+            const tc = document.getElementById('kg-triple-count');
+            const ec = document.getElementById('kg-event-count');
+            if (tc) tc.textContent = state.knowledge_graph.triple_count;
+            if (ec) ec.textContent = state.knowledge_graph.event_count;
+        }
+    }
+
+    _drawCitationDAG(precedents, edges) {
+        if (!this.citationCanvas) return;
+        const ctx = this.citationCanvas.getContext('2d');
+        const w = this.citationCanvas.width;
+        const h = this.citationCanvas.height;
+
+        ctx.fillStyle = '#07090e';
+        ctx.fillRect(0, 0, w, h);
+
+        if (precedents.length === 0) {
+            ctx.fillStyle = '#576982';
+            ctx.font = '10px Consolas, monospace';
+            ctx.fillText('Judicial Citation DAG populates as cases are decided...', 12, h / 2);
+            return;
+        }
+
+        const shown = precedents.slice(-10);
+        const pos = {};
+        shown.forEach((p, idx) => {
+            const x = 28 + (idx / Math.max(1, shown.length - 1)) * (w - 56);
+            const y = (h * 0.5) + ((idx % 2 === 0 ? -1 : 1) * 22);
+            pos[p.pid] = { x, y, p };
+        });
+
+        // Citation edges
+        ctx.strokeStyle = 'rgba(56, 189, 248, 0.5)';
+        ctx.lineWidth = 1.2;
+        edges.forEach(e => {
+            const from = pos[e.from];
+            const to = pos[e.to];
+            if (from && to) {
+                ctx.beginPath();
+                ctx.moveTo(from.x, from.y);
+                ctx.lineTo(to.x, to.y);
+                ctx.stroke();
+            }
+        });
+
+        // Case nodes
+        Object.values(pos).forEach(({ x, y, p }) => {
+            ctx.beginPath();
+            ctx.arc(x, y, 6 + Math.min(4, p.authority), 0, 2 * Math.PI);
+            ctx.fillStyle = p.outcome === 'ALLOWED' ? '#34d399' : (p.outcome === 'STRUCK_DOWN' ? '#f43f5e' : '#fbbf24');
+            ctx.fill();
+            ctx.fillStyle = '#e6edf8';
+            ctx.font = '9px Consolas, monospace';
+            ctx.fillText(`#${p.pid}`, x - 8, y - 10);
+        });
+    }
+
+    traceEventLineage(eventId) {
+        if (!eventId) return;
+        fetch(`/api/knowledge/lineage/${eventId}`)
+            .then(r => r.json())
+            .then(data => {
+                // Switch to Courts & KG tab automatically so user sees provenance
+                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+                document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+                const btn = document.querySelector('.tab-btn[data-tab="tab-courts"]');
+                const pane = document.getElementById('tab-courts');
+                if (btn) btn.classList.add('active');
+                if (pane) pane.classList.add('active');
+
+                const box = document.getElementById('kg-lineage-tree');
+                if (box && data.lineage) {
+                    box.innerHTML = this._renderLineageNode(data.lineage);
+                }
+                const pre = document.getElementById('kg-turtle-pre');
+                if (pre && data.turtle_preview) {
+                    pre.textContent = data.turtle_preview;
+                }
+            })
+            .catch(() => {});
+    }
+
+    _renderLineageNode(node) {
+        let html = `<div class="lineage-node"><b>[Y${node.year}] ${node.type.toUpperCase()}</b>: ${node.msg}</div>`;
+        if (node.parents && node.parents.length > 0) {
+            html += `<div class="lineage-children">`;
+            node.parents.forEach(p => {
+                html += this._renderLineageNode(p);
+            });
+            html += `</div>`;
+        }
+        return html;
+    }
+
+    refreshTurtlePreview() {
+        fetch('/api/knowledge/turtle')
+            .then(r => r.json())
+            .then(data => {
+                const pre = document.getElementById('kg-turtle-pre');
+                if (pre && data.turtle_preview) {
+                    pre.textContent = data.turtle_preview;
+                }
+            })
+            .catch(() => {});
+    }
+
+    updateNetworksTab(state) {
+        const net = state.spatial_network;
+        if (!net) return;
+
+        // Moran's I metrics
+        if (net.moran_i) {
+            const mi = document.getElementById('moran-instab');
+            const md = document.getElementById('moran-dev');
+            const ma = document.getElementById('moran-aware');
+            if (mi) mi.textContent = net.moran_i.instability;
+            if (md) md.textContent = net.moran_i.development;
+            if (ma) ma.textContent = net.moran_i.awareness;
+        }
+        const tv = document.getElementById('net-trade-vol');
+        if (tv) tv.textContent = `${net.total_trade_volume} units`;
+
+        // Trade centrality & spillover table
+        const tbody = document.getElementById('spatial-table-body');
+        if (tbody && net.nodes) {
+            tbody.innerHTML = '';
+            const sorted = net.nodes.slice().sort((a, b) => b.centrality - a.centrality);
+            sorted.forEach(n => {
+                const tr = document.createElement('tr');
+                tr.innerHTML = `
+                    <td style="color:#fff">${n.name.split(' ')[0]}</td>
+                    <td style="color:#38bdf8">${n.centrality}</td>
+                    <td style="color:${n.spatial_lag_psi > 0.5 ? '#f43f5e' : '#34d399'}">${n.spatial_lag_psi}</td>
+                    <td style="color:#8fa2bd">${n.neighbors.length} borders</td>
+                `;
+                tbody.appendChild(tr);
+            });
+        }
+
+        // Draw Node-Link Network Graph Canvas
+        this._drawNetworkGraphCanvas(net);
+    }
+
+    _drawNetworkGraphCanvas(net) {
+        if (!this.networkCanvas || !net.nodes) return;
+        const ctx = this.networkCanvas.getContext('2d');
+        const w = this.networkCanvas.width;
+        const h = this.networkCanvas.height;
+
+        ctx.fillStyle = '#07090e';
+        ctx.fillRect(0, 0, w, h);
+
+        const nCount = net.nodes.length;
+        const cx = w / 2;
+        const cy = h / 2;
+        const radius = Math.min(w, h) * 0.34;
+        const pos = {};
+
+        net.nodes.forEach((n, idx) => {
+            const ang = (idx / Math.max(1, nCount)) * 2 * Math.PI - Math.PI / 2;
+            pos[n.id] = {
+                x: cx + radius * Math.cos(ang),
+                y: cy + radius * Math.sin(ang),
+                n
+            };
+        });
+
+        // Trade edges (amber)
+        (net.trade_edges || []).forEach(e => {
+            const p1 = pos[e.source];
+            const p2 = pos[e.target];
+            if (!p1 || !p2) return;
+            ctx.strokeStyle = 'rgba(251, 191, 36, 0.35)';
+            ctx.lineWidth = Math.max(0.8, Math.min(3.5, e.volume / 18.0));
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.stroke();
+        });
+
+        // Alliance edges (emerald)
+        (net.alliance_edges || []).forEach(a => {
+            const p1 = pos[a.source];
+            const p2 = pos[a.target];
+            if (!p1 || !p2) return;
+            ctx.strokeStyle = 'rgba(52, 211, 153, 0.85)';
+            ctx.lineWidth = 2.0;
+            ctx.beginPath();
+            ctx.moveTo(p1.x, p1.y);
+            ctx.lineTo(p2.x, p2.y);
+            ctx.stroke();
+        });
+
+        // Nodes
+        Object.values(pos).forEach(({ x, y, n }) => {
+            const r = 8 + n.centrality * 12;
+            ctx.beginPath();
+            ctx.arc(x, y, r, 0, 2 * Math.PI);
+            ctx.fillStyle = n.color;
+            ctx.fill();
+            ctx.strokeStyle = '#fff';
+            ctx.lineWidth = 1.2;
+            ctx.stroke();
+
+            ctx.fillStyle = '#e6edf8';
+            ctx.font = '10px Consolas, monospace';
+            ctx.fillText(n.name.split(' ')[0], x - 20, y + r + 11);
+        });
+    }
+
+    updateIdeologyTab(state) {
+        const sub = state.prior_substrate;
+        const ideo = state.ideology_dynamics;
+        if (!ideo) return;
+
+        if (sub) {
+            const rl = document.getElementById('prior-run-label');
+            const cc = document.getElementById('prior-concepts-count');
+            const dm = document.getElementById('prior-dims');
+            const srl = document.getElementById('prior-space-run-label');
+            const scc = document.getElementById('prior-space-concepts-count');
+            const mb = document.getElementById('prior-mode-badge');
+            if (rl) rl.textContent = sub.doctrinal_run_tag || sub.active_run_tag;
+            if (cc) cc.textContent = sub.num_concepts;
+            if (dm) dm.textContent = sub.dimensions;
+            if (srl) srl.textContent = sub.space_economy_run_tag || sub.active_run_tag;
+            if (scc) scc.textContent = sub.space_economy_num_concepts ?? sub.num_concepts;
+            if (mb) mb.textContent = sub.mode || 'dual_channel';
+
+            const runSel = document.getElementById('prior-run-select');
+            if (runSel && sub.available_runs && runSel.options.length === 0) {
+                sub.available_runs.forEach(tag => {
+                    const opt = document.createElement('option');
+                    opt.value = tag;
+                    opt.textContent = `Doctrinal: ${tag}`;
+                    if (tag === (sub.doctrinal_run_tag || sub.active_run_tag)) opt.selected = true;
+                    runSel.appendChild(opt);
+                });
+            }
+            const spSel = document.getElementById('prior-space-run-select');
+            if (spSel && sub.available_runs && spSel.options.length === 0) {
+                sub.available_runs.forEach(tag => {
+                    const opt = document.createElement('option');
+                    opt.value = tag;
+                    opt.textContent = `Space: ${tag}`;
+                    if (tag === (sub.space_economy_run_tag || sub.active_run_tag)) opt.selected = true;
+                    spSel.appendChild(opt);
+                });
+            }
+        }
+
+        const scEl = document.getElementById('ideo-schisms');
+        const syEl = document.getElementById('ideo-syncretisms');
+        const rpEl = document.getElementById('ideo-ruptures');
+        if (scEl) scEl.textContent = ideo.schism_count;
+        if (syEl) syEl.textContent = ideo.syncretism_count;
+        if (rpEl) rpEl.textContent = ideo.constitutional_rupture_count;
+
+        const pData = ideo.polities && (ideo.polities[String(this.selectedIdeoStateId)] || ideo.polities[0]);
+        if (!pData) return;
+
+        const cNames = document.getElementById('ideo-coalition-names');
+        if (cNames) cNames.textContent = (pData.coalition_names || []).join(' + ') || 'Caretaker';
+
+        const bfBadge = document.getElementById('ideo-bedfellows-badge');
+        if (bfBadge) bfBadge.style.display = pData.strange_bedfellows ? 'inline-block' : 'none';
+
+        const invEl = document.getElementById('ideo-invariants');
+        if (invEl) {
+            const entries = Object.entries(pData.basic_structure_invariants || {});
+            invEl.textContent = entries.length > 0
+                ? entries.map(([k, v]) => `${k.split('_')[0]} ${v}`).join(', ')
+                : 'None entrenched';
+        }
+
+        const fList = document.getElementById('ideo-factions-list');
+        if (fList && pData.factions) {
+            fList.innerHTML = '';
+            pData.factions.forEach(f => {
+                const card = document.createElement('div');
+                card.className = 'statute-card news-item clickable';
+                card.style.borderLeftColor = f.color || '#38bdf8';
+                const nearest = (f.nearest_centroids || []).map(c => `${c.tradition.split('_')[0]} (${c.similarity})`).join(', ');
+                const axisPairs = [
+                    ['Com/Enc', f.axes.commons_vs_enclosure],
+                    ['Aut/Cen', f.axes.autonomy_vs_centralism],
+                    ['Sol/Ind', f.axes.social_solidarity_vs_individualism],
+                    ['Ort/Syn', f.axes.orthodoxy_vs_syncretism],
+                    ['Pre/Acc', f.axes.precaution_vs_acceleration],
+                    ['Ord/Rup', f.axes.institutional_order_vs_critical_rupture],
+                ];
+                const axisBarsHtml = axisPairs.map(([lbl, val]) => {
+                    const pct = Math.min(50, Math.abs(val) * 50);
+                    const left = val >= 0 ? 50 : (50 - pct);
+                    const barCol = val >= 0 ? '#38bdf8' : '#34d399';
+                    return `<div style="display:flex;align-items:center;gap:4px;font-size:8px;color:#8fa2bd;margin-top:1px;">
+                        <span style="width:42px;">${lbl}</span>
+                        <div style="flex:1;height:4px;background:#1e293b;position:relative;border-radius:2px;">
+                            <div style="position:absolute;left:50%;top:0;bottom:0;width:1px;background:#475569;"></div>
+                            <div style="position:absolute;left:${left}%;width:${pct}%;top:0;bottom:0;background:${barCol};border-radius:2px;"></div>
+                        </div>
+                        <span style="width:28px;text-align:right;font-family:Consolas,monospace;">${val}</span>
+                    </div>`;
+                }).join('');
+                card.innerHTML = `
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <span style="font-weight:700;color:#fff">${f.name}</span>
+                        <span class="badge-pill badge-blue">${f.seats} seats</span>
+                    </div>
+                    <div style="font-size:10px;color:#8fa2bd;margin-top:2px;">
+                        Drift: <b>${f.founder_drift}</b> | Axis Drift: <b>${f.axis_drift}</b> | Rigidity: <b>${f.orthodoxy_rigidity}</b>
+                    </div>
+                    <div style="margin-top:3px;">${axisBarsHtml}</div>
+                    <div style="font-size:9px;color:#64748b;margin-top:2px;">Centroids: ${nearest}</div>
+                `;
+                card.addEventListener('click', () => this.queryFactionConcepts(f.faction_id, f.name));
+                fList.appendChild(card);
+            });
+        }
+    }
+
+    queryFactionConcepts(factionId, factionName) {
+        const out = document.getElementById('ideo-corpus-results');
+        if (out) out.innerHTML = '<span style="color:#38bdf8">Querying 21,000-concept vector space...</span>';
+        fetch('/api/prior/query', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ faction_id: factionId, top_k: 3 })
+        })
+        .then(r => r.json())
+        .then(data => {
+            if (!out || !data.results) return;
+            out.innerHTML = `<div style="font-weight:700;color:#38bdf8;margin-bottom:4px;">Matches for ${factionName}:</div>`;
+            data.results.forEach(c => {
+                const d = document.createElement('div');
+                d.className = 'statute-card';
+                d.innerHTML = `
+                    <div style="display:flex;justify-content:space-between;font-size:9px;color:#fbbf24;">
+                        <span>ID: ${c.id}</span>
+                        <span>cos=${c.similarity}</span>
+                    </div>
+                    <div style="font-size:9px;color:#8fa2bd;margin-bottom:2px;">${c.source_file}</div>
+                    <div style="font-size:10px;color:#cbd5e1;font-style:italic;">"${c.excerpt}"</div>
+                `;
+                out.appendChild(d);
+            });
+        })
+        .catch(() => {});
+    }
+
+    updateEmergenceTab(state) {
+        const em = state.emergence;
+        const og = state.orgs_and_geniuses;
+
+        if (em) {
+            const ps = em.planetary_scaling || {};
+            const ie = document.getElementById('em-infra-eff');
+            const gf = document.getElementById('em-gov-fric');
+            const cc = document.getElementById('em-coupling-crit');
+            const sc = document.getElementById('em-shock-counts');
+            if (ie) ie.textContent = `${((ps.per_capita_infra_efficiency || 0) * 100).toFixed(1)}%`;
+            if (gf) gf.textContent = (ps.complexity_surplus_friction || 0).toFixed(2);
+            if (cc) cc.textContent = `${em.coupling_tightness} / ${em.sandpile_criticality}`;
+            if (sc) sc.textContent = `${em.cascade_count} / ${em.black_swan_count}`;
+
+            const fogEl = document.getElementById('em-fog-summary');
+            const p0 = em.polities && em.polities['0'];
+            if (fogEl && p0) {
+                fogEl.textContent = `Polity 0 Hysteresis Ratchet: ${p0.emergency_ratchet} | Epistemic Fog: ${p0.epistemic_fog} (Perceived PSI: ${p0.perceived_psi})`;
+            }
+        }
+
+        if (og) {
+            const scSum = document.getElementById('orgs-scale-summary');
+            if (scSum && og.scale_counts) {
+                const c = og.scale_counts;
+                scSum.textContent = `Sub-Planetary: ${c.sub_planetary} | Planetary: ${c.planetary} | Orbital: ${c.orbital} | Interplanetary: ${c.interplanetary}`;
+            }
+
+            const orgBox = document.getElementById('orgs-list-box');
+            if (orgBox && og.organizations) {
+                orgBox.innerHTML = '';
+                og.organizations.slice(0, 10).forEach(o => {
+                    const d = document.createElement('div');
+                    d.className = 'statute-card';
+                    d.innerHTML = `
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <span style="font-weight:700;color:#fff">${o.name}</span>
+                            <span class="badge-pill badge-purple">${o.scale.replace('_', ' ')}</span>
+                        </div>
+                        <div style="font-size:10px;color:#8fa2bd;margin-top:2px;">
+                            ${o.archetype_label} | Cap: <b>${o.capital}</b> | Coh: <b>${o.cohesion}</b> | Lag: <b>${o.max_light_lag_min}m</b>
+                        </div>
+                    `;
+                    orgBox.appendChild(d);
+                });
+            }
+
+            const genBox = document.getElementById('geniuses-list-box');
+            if (genBox) {
+                genBox.innerHTML = '';
+                const items = (og.geniuses || []).slice().reverse();
+                if (items.length === 0) {
+                    genBox.innerHTML = '<span style="color:#576982;font-size:11px;">No paradigm-shifting geniuses have emerged yet (or trigger one in God Mode).</span>';
+                } else {
+                    items.slice(0, 8).forEach(g => {
+                        const d = document.createElement('div');
+                        d.className = 'statute-card constitutional';
+                        const badge = g.breakthrough_triggered
+                            ? `<span class="badge-pill badge-green">${g.unlocked_mechanism}</span>`
+                            : '<span class="badge-pill badge-amber">Formulating</span>';
+                        d.innerHTML = `
+                            <div style="display:flex;justify-content:space-between;align-items:center;">
+                                <span style="font-weight:700;color:#f0abfc">${g.name}</span>
+                                ${badge}
+                            </div>
+                            <div style="font-size:10px;color:#cbd5e1;margin-top:2px;">${g.treatise_title}</div>
+                            <div style="font-size:9px;color:#8fa2bd;margin-top:2px;">
+                                ${g.domain_title} | Disciples: ${g.disciples_orgs.length} orgs | Resisted: ${g.resisted_orgs.length}
+                            </div>
+                        `;
+                        genBox.appendChild(d);
+                    });
+                }
+            }
+        }
+    }
+
+    updateCombinatorialTechSection(state) {
+        const dag = state.tech_dag;
+        if (!dag) return;
+
+        const ipEl = document.getElementById('tech-ip-regime');
+        const cntEl = document.getElementById('tech-dag-count');
+        const botEl = document.getElementById('tech-bottlenecks-bar');
+        if (ipEl && dag.ip_regime) {
+            ipEl.textContent = (dag.ip_regime.regime || '').replace(/_/g, ' ').toUpperCase();
+        }
+        if (cntEl) {
+            cntEl.textContent = `${dag.unlocked_count} / ${dag.total_nodes}`;
+        }
+        if (botEl && dag.active_bottlenecks) {
+            const topB = Object.entries(dag.active_bottlenecks)
+                .sort((a, b) => b[1] - a[1])
+                .slice(0, 3)
+                .map(([k, v]) => `${k.replace(/_/g, ' ')}: ${v}`)
+                .join(' | ');
+            botEl.textContent = `Top Bottlenecks -> ${topB}`;
+        }
+
+        const pRow = document.getElementById('tech-principles-row');
+        const sRow = document.getElementById('tech-space-artifacts-row');
+        const spaceIds = new Set([
+            'closed_loop_celss', 'robotic_isru', 'beamed_power_array',
+            'nuclear_thermal_drive', 'low_g_bioadaptation', 'mag_shield',
+            'orbital_mass_driver', 'fusion_torch_drive'
+        ]);
+
+        if (pRow && dag.nodes) {
+            pRow.innerHTML = '';
+            dag.nodes.filter(n => n.kind === 'principle').forEach(n => {
+                const sp = document.createElement('span');
+                sp.className = 'tech-chip ' + (n.status === 'unlocked' ? 'unlocked' : (n.status === 'frontier' ? 'available' : ''));
+                sp.textContent = n.display.replace('Statistical ', '').replace('Maxwellian ', '');
+                sp.title = `${n.display} (${Math.round(n.progress * 100)}%)`;
+                pRow.appendChild(sp);
+            });
+        }
+        if (sRow && dag.nodes) {
+            sRow.innerHTML = '';
+            dag.nodes.filter(n => spaceIds.has(n.id)).forEach(n => {
+                const sp = document.createElement('span');
+                sp.className = 'tech-chip ' + (n.status === 'unlocked' ? 'unlocked' : (n.status === 'frontier' ? 'available' : ''));
+                sp.textContent = n.display.split(' ').slice(0, 2).join(' ');
+                sp.title = `${n.display} (${Math.round(n.progress * 100)}%)`;
+                sRow.appendChild(sp);
+            });
+        }
+    }
+
+    updateSolarSystemTab(state) {
+        const solar = state.solar_system;
+        const celss = state.celss;
+        const spacers = state.spacers;
+        const law = state.space_law;
+        if (!solar) return;
+
+        const stLbl = document.getElementById('solar-star-label');
+        const drLbl = document.getElementById('solar-drive-label');
+        const cCnt = document.getElementById('solar-col-count');
+        const oPop = document.getElementById('solar-off-pop');
+        const mTau = document.getElementById('solar-max-tau');
+
+        if (stLbl && solar.star) stLbl.textContent = `${solar.star.name} (${solar.star.spectral_class})`;
+        if (drLbl) drLbl.textContent = (solar.active_propulsion_mode || '').replace(/_/g, ' ');
+        if (cCnt) cCnt.textContent = `${solar.colonized_count}`;
+        if (oPop) oPop.textContent = `${(solar.total_offworld_population || 0).toLocaleString()}`;
+        if (mTau) mTau.textContent = `${solar.max_active_colony_light_lag_min} min`;
+
+        this._drawSolarOrreryCanvas(solar);
+
+        // CELSS, ISRU & Asteroid Mining Summary
+        const celssSum = document.getElementById('solar-celss-summary');
+        if (celssSum && celss) {
+            const mOps = (solar.mining_operations || []).length;
+            const mTons = Math.round(solar.annual_metals_mined_tons || 0).toLocaleString();
+            celssSum.textContent = `Avg Closure: ${(celss.avg_loop_closure_efficiency * 100).toFixed(1)}% | EROI: ${celss.avg_offworld_eroi} | Asteroid Miners: ${mOps} (${mTons} t/yr) | ISRU Prop: ${celss.total_isru_propellant_tons}t`;
+        }
+
+        const colBox = document.getElementById('solar-colonies-box');
+        if (colBox) {
+            colBox.innerHTML = '';
+            const cols = solar.colonies || [];
+            if (cols.length === 0) {
+                colBox.innerHTML = '<span style="color:#576982;font-size:11px;">No off-world colonies active yet. Unlock Rocketry or click "Commission Off-World Colony" in God Mode.</span>';
+            } else {
+                const habMap = {};
+                const depMap = {};
+                if (celss) {
+                    (celss.habitats || []).forEach(h => { habMap[h.body_id] = h; });
+                    (celss.isru_depots || []).forEach(d => { depMap[d.body_id] = d; });
+                }
+                const twMap = {};
+                (solar.transfer_windows || []).forEach(tw => { twMap[tw.dest_id] = tw; });
+
+                cols.forEach(c => {
+                    const h = habMap[c.body_id] || {};
+                    const d = depMap[c.body_id] || {};
+                    const tw = twMap[c.body_id] || {};
+                    const card = document.createElement('div');
+                    card.className = 'statute-card';
+                    card.style.borderLeftColor = (h.scarcity_index || 0) > 0.5 ? '#f43f5e' : '#34d399';
+                    card.innerHTML = `
+                        <div style="display:flex;justify-content:space-between;align-items:center;">
+                            <span style="font-weight:700;color:#fff">${c.name}</span>
+                            <span class="badge-pill badge-blue">${c.autonomy_stage.replace(/_/g, ' ')}</span>
+                        </div>
+                        <div style="font-size:10px;color:#8fa2bd;margin-top:2px;">
+                            Pop: <b>${c.population.toLocaleString()}</b> | 2-Way τ: <b>${tw.two_way_light_lag_min || 0}m</b> | Δv: <b>${tw.effective_dv_kms || 0} km/s</b> | Sov Decay: <b>${c.sovereignty_decay}</b>
+                        </div>
+                        <div style="font-size:9px;color:#38bdf8;font-family:Consolas,monospace;margin-top:2px;">
+                            CELSS: ${((h.loop_closure_efficiency || 0) * 100).toFixed(1)}% | EROI: ${h.eroi || 0} | Settlements: ${(c.settlements || []).length} | Prop: ${d.propellant_lh2_lox_tons || 0}t
+                        </div>
+                    `;
+                    colBox.appendChild(card);
+                });
+            }
+        }
+
+        // Spacer Demographics & Labor
+        const spBox = document.getElementById('solar-spacers-box');
+        if (spBox && spacers) {
+            spBox.innerHTML = '';
+            const cohorts = spacers.cohorts || [];
+            if (cohorts.length === 0) {
+                spBox.innerHTML = '<span style="color:#576982;font-size:11px;">Awaiting off-world settler cohorts...</span>';
+            } else {
+                cohorts.forEach(sc => {
+                    const card = document.createElement('div');
+                    card.className = 'statute-card';
+                    card.style.borderLeftColor = sc.labor_friction_index > 0.5 ? '#f59e0b' : '#a855f7';
+                    card.innerHTML = `
+                        <div style="display:flex;justify-content:space-between;font-size:10px;color:#fff;font-weight:700;">
+                            <span>${sc.body_id.replace(/_/g, ' ').toUpperCase()} (${sc.gravity_g}g)</span>
+                            <span style="color:#c084fc">Spacer ID: ${sc.spacer_identity_salience}</span>
+                        </div>
+                        <div style="font-size:9px;color:#cbd5e1;margin-top:2px;">
+                            Native-Born: <b>${Math.round(sc.offworld_born_share * 100)}%</b> | Low-G Adapt: <b>${sc.low_g_adaptation_index}</b> | 1g Barrier: <b>${sc.homeworld_return_barrier}</b>
+                        </div>
+                        <div style="font-size:9px;color:#fbbf24;font-family:Consolas,monospace;margin-top:2px;">
+                            Tele-Robo Share: ${Math.round(sc.telerobotic_labor_share * 100)}% | r>g Rent: ${sc.capital_share_r_gt_g} | Friction: ${sc.labor_friction_index}
+                        </div>
+                    `;
+                    spBox.appendChild(card);
+                });
+            }
+        }
+
+        // Interplanetary Law, Pluralism & Kessler
+        const lawSum = document.getElementById('solar-law-summary');
+        if (lawSum && law) {
+            lawSum.innerHTML = `Kessler Debris: <b style="color:${law.kessler_debris_index > 0.45 ? '#f43f5e' : '#34d399'}">${law.kessler_debris_index}</b> `
+                + `(${law.kessler_liability_convention ? 'Strict Liability Active' : 'Unregulated'}) | `
+                + `Forum-Shops: <b>${law.forum_shopping_count}</b> | Ultra Vires: <b style="color:#c084fc">${law.ultra_vires_ruling_count}</b> | Secessions: <b style="color:#f43f5e">${law.independence_count}</b>`;
+        }
+
+        const lawBox = document.getElementById('solar-law-box');
+        if (lawBox && law) {
+            lawBox.innerHTML = '';
+            (law.body_regimes || []).forEach(r => {
+                const js = r.jurisdiction_shares || {};
+                const card = document.createElement('div');
+                card.className = 'statute-card';
+                card.style.borderLeftColor = r.independent ? '#f43f5e' : '#38bdf8';
+                card.innerHTML = `
+                    <div style="display:flex;justify-content:space-between;align-items:center;">
+                        <span style="font-weight:700;color:#fff">${r.colony_name}</span>
+                        <span class="badge-pill ${r.independent ? 'badge-amber' : 'badge-purple'}">${r.charter_type.replace(/_/g, ' ')}</span>
+                    </div>
+                    <div style="font-size:9px;color:#8fa2bd;margin-top:2px;">
+                        Pluralism -> Terr: ${js.territorial_charter} | Corp: ${js.corporate_concession} | Pluri: ${js.plurinational_assembly} | Waqf: ${js.waqf_commons_trusteeship}
+                    </div>
+                    <div style="font-size:9px;color:#34d399;margin-top:2px;">
+                        Secession Press: <b>${r.secession_pressure}</b> | Tariff: <b>${r.metropolitan_extraction_tax}</b> | Ultra Vires Strikes: <b>${r.ultra_vires_strikes}</b>
+                    </div>
+                `;
+                lawBox.appendChild(card);
+            });
+
+            (law.recent_rulings || []).slice(-3).reverse().forEach(rul => {
+                const rc = document.createElement('div');
+                rc.className = 'statute-card constitutional';
+                rc.innerHTML = `
+                    <div style="font-size:9px;color:#f0abfc;font-weight:700;">[Y${rul.year}] ${rul.case_id} on ${rul.colony_name} (${rul.solver})</div>
+                    <div style="font-size:9px;color:#cbd5e1;">${rul.doctrine}</div>
+                `;
+                lawBox.appendChild(rc);
+            });
+        }
+    }
+
+    _drawSolarOrreryCanvas(solar) {
+        if (!this.orreryCanvas || !solar.bodies) return;
+        const ctx = this.orreryCanvas.getContext('2d');
+        const w = this.orreryCanvas.width;
+        const h = this.orreryCanvas.height;
+        const cx = w / 2;
+        const cy = h / 2;
+
+        ctx.fillStyle = '#050811';
+        ctx.fillRect(0, 0, w, h);
+
+        // Power-law radial compression r_px = scale * (r_au ^ 0.44) so 0.4 AU to 10 AU fits cleanly
+        const maxR = Math.min(w, h) * 0.45;
+        const mapRadius = (rAu) => maxR * Math.pow(Math.max(0.05, rAu) / 10.2, 0.44);
+
+        const colonizedSet = new Set((solar.colonies || []).map(c => c.body_id));
+        const bodyCoords = {};
+
+        // Draw primary heliocentric orbital rings
+        solar.bodies.forEach(b => {
+            if (b.parent_id) return;
+            const rPx = mapRadius(b.heliocentric_r_au);
+            ctx.beginPath();
+            ctx.arc(cx, cy, rPx, 0, 2 * Math.PI);
+            ctx.strokeStyle = b.body_class === 'asteroid_belt' ? 'rgba(148, 163, 184, 0.32)' : 'rgba(56, 189, 248, 0.16)';
+            ctx.setLineDash(b.body_class === 'asteroid_belt' ? [3, 3] : []);
+            ctx.lineWidth = 1.0;
+            ctx.stroke();
+            ctx.setLineDash([]);
+        });
+
+        // Draw Host Star
+        ctx.beginPath();
+        ctx.arc(cx, cy, 7, 0, 2 * Math.PI);
+        ctx.fillStyle = '#fbbf24';
+        ctx.fill();
+
+        // Compute screen positions for all bodies
+        solar.bodies.forEach(b => {
+            if (!b.parent_id) {
+                const rPx = mapRadius(b.heliocentric_r_au);
+                const ang = Math.atan2(b.y_au, b.x_au);
+                bodyCoords[b.body_id] = { x: cx + rPx * Math.cos(ang), y: cy + rPx * Math.sin(ang), b };
+            }
+        });
+        solar.bodies.forEach(b => {
+            if (b.parent_id && bodyCoords[b.parent_id]) {
+                if (b.body_class === 'lagrange_hub') {
+                    const rPx = mapRadius(b.heliocentric_r_au);
+                    const ang = Math.atan2(b.y_au, b.x_au);
+                    bodyCoords[b.body_id] = { x: cx + rPx * Math.cos(ang), y: cy + rPx * Math.sin(ang), b };
+                } else {
+                    const p = bodyCoords[b.parent_id];
+                    const moonOffset = b.body_id === 'low_orbit_ring' ? 7 : 12;
+                    bodyCoords[b.body_id] = {
+                        x: p.x + moonOffset * Math.cos(b.phase_rad),
+                        y: p.y + moonOffset * Math.sin(b.phase_rad),
+                        b
+                    };
+                }
+            }
+        });
+
+        // Draw open transfer arcs from Homeworld
+        const homePos = bodyCoords['homeworld'];
+        if (homePos) {
+            (solar.transfer_windows || []).forEach(tw => {
+                const destPos = bodyCoords[tw.dest_id];
+                if (!destPos || (!tw.is_window_open && !colonizedSet.has(tw.dest_id))) return;
+                ctx.beginPath();
+                ctx.moveTo(homePos.x, homePos.y);
+                const mx = (homePos.x + destPos.x) / 2 + (cy - (homePos.y + destPos.y) / 2) * 0.18;
+                const my = (homePos.y + destPos.y) / 2 - (cx - (homePos.x + destPos.x) / 2) * 0.18;
+                ctx.quadraticCurveTo(mx, my, destPos.x, destPos.y);
+                ctx.strokeStyle = colonizedSet.has(tw.dest_id) ? 'rgba(52, 211, 153, 0.55)' : 'rgba(56, 189, 248, 0.22)';
+                ctx.lineWidth = colonizedSet.has(tw.dest_id) ? 1.4 : 0.8;
+                ctx.stroke();
+            });
+        }
+
+        // Draw celestial bodies
+        Object.values(bodyCoords).forEach(({ x, y, b }) => {
+            const isCol = colonizedSet.has(b.body_id) || b.body_id === 'homeworld';
+            let rad = 3.2;
+            let col = '#94a3b8';
+            if (b.body_id === 'homeworld') { rad = 5.2; col = '#38bdf8'; }
+            else if (b.body_class === 'gas_giant' || b.body_class === 'ice_giant') { rad = 5.5; col = '#f59e0b'; }
+            else if (b.body_class === 'terrestrial') { rad = 4.0; col = '#f87171'; }
+            else if (b.body_class === 'lagrange_hub' || b.body_class === 'orbital_hub') { rad = 2.6; col = '#c084fc'; }
+
+            ctx.beginPath();
+            ctx.arc(x, y, rad, 0, 2 * Math.PI);
+            ctx.fillStyle = col;
+            ctx.fill();
+
+            if (isCol) {
+                ctx.beginPath();
+                ctx.arc(x, y, rad + 2.5, 0, 2 * Math.PI);
+                ctx.strokeStyle = '#34d399';
+                ctx.lineWidth = 1.2;
+                ctx.stroke();
+            }
+
+            if (!b.parent_id || isCol) {
+                ctx.fillStyle = isCol ? '#e6edf8' : '#64748b';
+                ctx.font = '8px Consolas, monospace';
+                ctx.fillText(b.name.split(' ')[0], x + 5, y + 3);
+            }
+        });
+    }
+}
