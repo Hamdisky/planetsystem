@@ -1709,6 +1709,30 @@ class MacroEconomyEngine:
                     "GCM Cyclones / Clouds": f"{wx.get('active_cyclones', 0)} cyclones / {round(float(wx.get('avg_cloud_cover', 0.0)) * 100, 0):.0f}%",
                 },
             },
+            {
+                "id": "eq_selectorate",
+                "title": "15. Selectorate Theory (sel_W, sel_S, Loyalty Norm & x vs g)",
+                "formula": "LoyaltyNorm = 1 - sel_W/sel_S ; Slack = R - M ; p*V_g = sel_W*V_x",
+                "variables": {
+                    "Lead sel_W / sel_S": f"{(getattr(lead_inst, 'selectorate', {}) or {}).get('sel_W', 0.50)} / {(getattr(lead_inst, 'selectorate', {}) or {}).get('sel_S', 0.80)}",
+                    "Loyalty Norm (1 - W/S)": (getattr(lead_inst, "selectorate", {}) or {}).get("loyalty_norm", 0.375),
+                    "Public (x) / Private (g)": f"{round(float((getattr(lead_inst, 'selectorate', {}) or {}).get('public_goods_share_x', 0.65)) * 100):.0f}% / {round(float((getattr(lead_inst, 'selectorate', {}) or {}).get('private_goods_share_g', 0.35)) * 100):.0f}%",
+                    "Discretionary Slack (R - M)": (getattr(lead_inst, "selectorate", {}) or {}).get("slack_ratio", 0.05),
+                    "Democratic Lock-In": "YES" if (getattr(lead_inst, "selectorate", {}) or {}).get("democratic_lock_in") else "NO",
+                },
+            },
+            {
+                "id": "eq_elj_balance",
+                "title": "16. Separation of Powers (E, L, J) & Materialist Ideology",
+                "formula": "E + L + J = 1.0 ; dE/dt ~ War + Rent + Crisis ; dJ/dt ~ RoL",
+                "variables": {
+                    "Lead Form / Vertical": f"{getattr(lead_inst, 'regime_type', 'kin_band')} / {getattr(lead_inst, 'vertical_structure', 'unitary')}",
+                    "E / L / J Balance": f"{(getattr(lead_inst, 'elj_balance', {}) or {}).get('E', 0.34)} / {(getattr(lead_inst, 'elj_balance', {}) or {}).get('L', 0.44)} / {(getattr(lead_inst, 'elj_balance', {}) or {}).get('J', 0.22)}",
+                    "Technocracy Index": getattr(lead_inst, "technocracy_index", 0.32),
+                    "Expansion / Imperial": f"{art13.get('expansion_frontier', 0.0)} / {art13.get('imperial_extraction', 0.0)}",
+                    "Lead Executive": (getattr(lead_inst, "executive_leader", {}) or {}).get("name", "—"),
+                },
+            },
         ]
 
     def summary_dict(self) -> dict[str, Any]:

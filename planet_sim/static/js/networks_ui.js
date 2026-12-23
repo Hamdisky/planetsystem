@@ -136,23 +136,72 @@ class RefinementsUI {
         if (rolEl) {
             rolEl.textContent = inst.rule_of_law.toFixed(2);
         }
+
+        // Batch 14: Executive Leader ("Face per Government"), Lineage, Orthogonal Axes, (E, L, J) & Selectorate
+        const ldCard = document.getElementById('inst-leader-card');
+        if (ldCard && inst.executive_leader) {
+            const ld = inst.executive_leader;
+            const sel = inst.selectorate || {};
+            const elj = inst.elj_balance || { E: 0.34, L: 0.44, J: 0.22 };
+            const portrait = (window.SimShared && window.SimShared.renderLeaderPortrait)
+                ? window.SimShared.renderLeaderPortrait(ld)
+                : '';
+            const eljBar = (window.SimShared && window.SimShared.renderELJBar)
+                ? window.SimShared.renderELJBar(elj)
+                : '';
+            const cohBadge = ld.cohabitation ? ' · <span style="color:#f43f5e;font-weight:700;">COHABITATION</span>' : '';
+            const monBadge = inst.ceremonial_monarch ? ' · Monarch' : '';
+            const lockBadge = sel.democratic_lock_in ? '<span class="badge-pill badge-green" style="font-size:8px;padding:1px 5px;">Lock-In</span>' : '';
+            ldCard.innerHTML =
+                `<div style="background:#090e17;border:1px solid #1e293b;border-radius:6px;padding:7px 8px;">` +
+                `<div style="display:flex;gap:8px;align-items:center;margin-bottom:6px;">${portrait}` +
+                `<div style="min-width:0;flex:1;font-size:9.2px;line-height:1.4;color:#cbd5e1;">` +
+                `<div style="font-size:10.5px;font-weight:700;color:#fff;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">${ld.name} <span style="color:#94a3b8;font-weight:400;">(${ld.title})</span></div>` +
+                `<div>Lineage: <b style="color:#fbbf24">${ld.lineage_name}</b> (${ld.lineage_id})</div>` +
+                `<div>Faction: <b style="color:#38bdf8">${ld.faction_name}</b>${cohBadge}</div>` +
+                `<div style="font-family:Consolas,monospace;font-size:8.6px;">Age ${ld.age} · Appr <b>${Math.round((ld.approval || 0) * 100)}%</b> · Haz <b>${Math.round((ld.survival_hazard || 0) * 100)}%</b></div>` +
+                `</div></div>` +
+                `<div style="font-size:8.5px;color:#94a3b8;margin-bottom:5px;font-family:Consolas,monospace;">` +
+                `Vertical: <b style="color:#e6edf8">${String(inst.vertical_structure || 'unitary').replace(/_/g, ' ')}</b> · ` +
+                `Parties: <b style="color:#e6edf8">${String(inst.party_system || 'multiparty').replace(/_/g, ' ')}</b> · ` +
+                `Tech: <b style="color:#c084fc">${Number(inst.technocracy_index || 0.3).toFixed(2)}</b>${monBadge}` +
+                `</div>` +
+                eljBar +
+                `<div style="display:flex;justify-content:space-between;align-items:center;font-size:8.5px;color:#94a3b8;margin-top:5px;font-family:Consolas,monospace;">` +
+                `<span>sel_W <b style="color:#34d399">${sel.sel_W ?? 0.5}</b> / sel_S <b>${sel.sel_S ?? 0.8}</b> · Slack <b>${Math.round((sel.slack_ratio || 0) * 100)}%</b></span>${lockBadge}` +
+                `</div>` +
+                `<div style="font-size:8.4px;color:#94a3b8;margin-top:2px;font-family:Consolas,monospace;">` +
+                `Public (x) <b style="color:#38bdf8">${Math.round((sel.public_goods_share_x || 0.65) * 100)}%</b> · Private (g) <b style="color:#fbbf24">${Math.round((sel.private_goods_share_g || 0.35) * 100)}%</b> · Rent <b>${Math.round((sel.unearned_rent_ratio || 0) * 100)}%</b>` +
+                `</div></div>`;
+        }
+        // Prefer live evolving Ideology doctrinal factions in the Law panel (fallback to 4-bloc party_seats)
+        const ideoPolity = state.ideology_dynamics && state.ideology_dynamics.polities
+            ? (state.ideology_dynamics.polities[String(this.selectedStateId)] || state.ideology_dynamics.polities[this.selectedStateId])
+            : null;
+        let displaySeats = (inst.ideology_faction_seats && Object.keys(inst.ideology_faction_seats).length > 0)
+            ? inst.ideology_faction_seats
+            : inst.party_seats;
+        if ((!inst.ideology_faction_seats || Object.keys(inst.ideology_faction_seats).length === 0) && ideoPolity && Array.isArray(ideoPolity.factions) && ideoPolity.factions.length > 0) {
+            displaySeats = {};
+            ideoPolity.factions.forEach(f => { displaySeats[f.name] = f.seats; });
+        }
+        const displayCoalition = (inst.ideological_coalition_names && inst.ideological_coalition_names.length > 0)
+            ? inst.ideological_coalition_names
+            : ((ideoPolity && ideoPolity.coalition_names && ideoPolity.coalition_names.length > 0)
+                ? ideoPolity.coalition_names
+                : (inst.governing_coalition || []));
+
         const coalEl = document.getElementById('inst-coalition-list');
         if (coalEl) {
-            coalEl.textContent = (inst.governing_coalition || []).join(' + ') || 'Minority';
+            coalEl.textContent = displayCoalition.join(' + ') || 'Minority';
         }
 
-        // Stacked Seat Bar
-        const partyColors = {
-            'Eco-Progressives': '#34d399',
-            'Techno-Centrists': '#38bdf8',
-            'Industrialists': '#f97316',
-            'Populist-Reformers': '#c084fc',
-        };
+        // Parliamentary Hemicycle (Semicircle) SVG Seat Composition
         const barEl = document.getElementById('seat-bar-wrap');
         const legEl = document.getElementById('seat-legend');
         const seatBadge = document.getElementById('inst-seat-count-badge');
-        if (barEl && legEl && inst.party_seats) {
-            const sumSeats = Object.values(inst.party_seats).reduce((a, b) => a + b, 0);
+        if (barEl && legEl && displaySeats) {
+            const sumSeats = Object.values(displaySeats).reduce((a, b) => a + Number(b || 0), 0);
             const totalSeats = inst.total_seats || sumSeats || 21;
             const targetSeats = inst.target_seats || totalSeats;
             const maj = Math.floor(totalSeats / 2) + 1;
@@ -161,7 +210,7 @@ class RefinementsUI {
                 seatBadge.textContent = `${totalSeats} seats (tgt ${targetSeats}) · maj ${maj} · ${constType}`;
             }
             if (window.SimShared && window.SimShared.renderSeatBar) {
-                window.SimShared.renderSeatBar(barEl, legEl, inst.party_seats, totalSeats, inst.governing_coalition);
+                window.SimShared.renderSeatBar(barEl, legEl, displaySeats, sumSeats || totalSeats, displayCoalition);
             }
         }
 
@@ -529,7 +578,8 @@ class RefinementsUI {
                 `Hegemony Mode: <b style="color:#c084fc">${modeStr}</b><br>` +
                 `Equivalential Chain: <b style="color:#38bdf8">${art.equivalential_chain_strength}</b> | ` +
                 `Empty Signifier: <b style="color:#fbbf24">${art.empty_signifier_salience}</b><br>` +
-                `Algorithmic Hypernudge Bypass: <b style="color:${(art.algorithmic_hypernudge_bypass || 0) > 0.4 ? '#f43f5e' : '#34d399'}">${art.algorithmic_hypernudge_bypass}</b>`;
+                `Algorithmic Hypernudge Bypass: <b style="color:${(art.algorithmic_hypernudge_bypass || 0) > 0.4 ? '#f43f5e' : '#34d399'}">${art.algorithmic_hypernudge_bypass}</b><br>` +
+                `Materialist Drivers → Expansion: <b style="color:#38bdf8">${art.expansion_frontier ?? 0}</b> · Imperial Extraction: <b style="color:${(art.imperial_extraction || 0) > 0.4 ? '#f43f5e' : '#fbbf24'}">${art.imperial_extraction ?? 0}</b>`;
         }
 
         const pData = ideo.polities && (ideo.polities[String(this.selectedIdeoStateId)] || ideo.polities[0]);

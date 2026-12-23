@@ -44,11 +44,52 @@ except Exception:
         _HAS_SYMPY_SAT = False
 
 
+from config import GOV_FORMS_7, VERTICAL_STRUCTURES, PARTY_SYSTEMS
+
 POLICY_DIMS = ("property", "environment", "welfare", "tech", "expansion")
 RULE_KINDS = ("right", "duty", "prohibition", "power", "immunity")
 _PERMISSIVE = {"right", "power", "immunity"}
 _RESTRICTIVE = {"prohibition", "duty"}
-REGIME_TYPES = ("parliamentary", "republican", "semi_presidential")
+# Batch 14: 7 mutually exclusive horizontal government forms (single source of truth from config.py)
+REGIME_TYPES = GOV_FORMS_7
+
+# Baseline (E, L, J) separation-of-powers targets (strictly summing to 1.0)
+ELJ_BASELINES = {
+    "parliamentary":     (0.30, 0.50, 0.20),
+    "presidential":      (0.42, 0.34, 0.24),
+    "semi_presidential": (0.45, 0.35, 0.20),
+    "directorial":       (0.25, 0.55, 0.20),
+    "absolute_monarchy": (0.76, 0.14, 0.10),
+    "dictatorship":      (0.82, 0.08, 0.10),
+    "theocratic":        (0.34, 0.26, 0.40),
+}
+
+# Baseline Selectorate Theory (sel_W, sel_S) per horizontal form
+# NOTE: Prefixed sel_W / sel_S so they never collide with SDT real wage W / fiscal health S.
+SELECTORATE_BASELINES = {
+    "parliamentary":     (0.74, 0.90),
+    "presidential":      (0.70, 0.90),
+    "semi_presidential": (0.68, 0.88),
+    "directorial":       (0.78, 0.92),
+    "absolute_monarchy": (0.14, 0.32),
+    "dictatorship":      (0.10, 0.72),
+    "theocratic":        (0.24, 0.60),
+}
+
+_LEADER_FIRST_NAMES = (
+    "Tariq", "Layla", "Amina", "Yusuf", "Nadia", "Kamil", "Samira", "Zayd",
+    "Farah", "Idris", "Hana", "Omar", "Salma", "Rami", "Mona", "Daud",
+    "Safa", "Karim", "Lina", "Malik",
+)
+_LEADER_TITLES = {
+    "parliamentary": "Prime Minister",
+    "presidential": "President",
+    "semi_presidential": "President",
+    "directorial": "Council Chair",
+    "absolute_monarchy": "Sovereign",
+    "dictatorship": "Supreme Director",
+    "theocratic": "Chief Jurist",
+}
 
 
 # =============================================================================
@@ -531,10 +572,231 @@ class StateInstitutionalSystem:
             self._init_abm_legislature(seed=rng_seed)
             self._enact_founding_charter(enacted_year=0.0)
 
+        # Batch 14: Orthogonal axes, quantitative (E, L, J), Selectorate (sel_W, sel_S), & Executive Leader
+        self.vertical_structure = VERTICAL_STRUCTURES[state_faction.id % len(VERTICAL_STRUCTURES)]
+        self.party_system = "multiparty"
+        self.technocracy_index = round(0.28 + 0.06 * (state_faction.id % 4), 3)
+        self.ceremonial_monarch = bool(self._target_regime_type == "parliamentary" and state_faction.id % 2 == 0)
+        b_e, b_l, b_j = ELJ_BASELINES.get(self._target_regime_type, (0.34, 0.44, 0.22))
+        self.elj_balance = {"E": b_e, "L": b_l, "J": b_j}
+        sw, ss = SELECTORATE_BASELINES.get(self._target_regime_type, (0.50, 0.80))
+        self.selectorate = {
+            "sel_W": sw,
+            "sel_S": ss,
+            "sel_ratio": round(sw / max(0.01, ss), 3),
+            "loyalty_norm": round(1.0 - (sw / max(0.01, ss)), 3),
+            "slack_ratio": 0.05,
+            "public_goods_share_x": 0.65,
+            "private_goods_share_g": 0.35,
+            "unearned_rent_ratio": 0.0,
+            "democratic_lock_in": bool(sw >= 0.62 and (sw / max(0.01, ss)) >= 0.68),
+            "optimal_tax_rate": 0.20,
+        }
+        self._leader_seq = 1
+        self.former_leaders = []
+        self.executive_leader = self._spawn_executive_leader(year=0.0, reason="founding")
+
         # Recent events emitted during tick
         self.just_enacted = []
         self.just_decided = []
         self.just_constitutional_moment = None
+        self.just_leader_event = None
+
+    def _ensure_batch14_defaults(self):
+        """Backwards-compatibility guard for older `.simworld` saves loaded without Batch 14 fields."""
+        if not hasattr(self, "vertical_structure"):
+            self.vertical_structure = VERTICAL_STRUCTURES[self.state.id % len(VERTICAL_STRUCTURES)]
+        if not hasattr(self, "party_system"):
+            self.party_system = "multiparty"
+        if not hasattr(self, "technocracy_index"):
+            self.technocracy_index = 0.32
+        if not hasattr(self, "ceremonial_monarch"):
+            self.ceremonial_monarch = False
+        if not hasattr(self, "elj_balance"):
+            b_e, b_l, b_j = ELJ_BASELINES.get(self.regime_type, (0.34, 0.44, 0.22))
+            self.elj_balance = {"E": b_e, "L": b_l, "J": b_j}
+        if not hasattr(self, "selectorate"):
+            sw, ss = SELECTORATE_BASELINES.get(self.regime_type, (0.50, 0.80))
+            sr = round(sw / max(0.01, ss), 3)
+            self.selectorate = {
+                "sel_W": sw, "sel_S": ss, "sel_ratio": sr, "loyalty_norm": round(1.0 - sr, 3),
+                "slack_ratio": 0.05, "public_goods_share_x": 0.65, "private_goods_share_g": 0.35,
+                "unearned_rent_ratio": 0.0, "democratic_lock_in": bool(sw >= 0.62 and sr >= 0.68),
+                "optimal_tax_rate": 0.20,
+            }
+        if not hasattr(self, "_leader_seq"):
+            self._leader_seq = 1
+        if not hasattr(self, "former_leaders"):
+            self.former_leaders = []
+        if not hasattr(self, "executive_leader") or not self.executive_leader:
+            self.executive_leader = self._spawn_executive_leader(year=0.0, reason="restored")
+        if not hasattr(self, "just_leader_event"):
+            self.just_leader_event = None
+
+    def _spawn_executive_leader(self, year=0.0, reason="election", lineages_engine=None, keep_lineage=None):
+        seq = getattr(self, "_leader_seq", 1)
+        self._leader_seq = seq + 1
+        lid = f"L-{self.state.id}-{seq}"
+        fname = _LEADER_FIRST_NAMES[(self.state.id * 7 + seq * 3) % len(_LEADER_FIRST_NAMES)]
+
+        lin_id = "LIN-0"
+        lin_name = "Founding Commons"
+        if keep_lineage is not None:
+            lin_id, lin_name = keep_lineage
+        elif lineages_engine is not None and getattr(lineages_engine, "lineages", None):
+            pool = list(lineages_engine.lineages)
+            weights = [max(0.01, float(l.share)) for l in pool]
+            chosen = self.rng.choices(pool, weights=weights, k=1)[0]
+            lin_id = chosen.id
+            lin_name = chosen.founder_name
+            surname = chosen.founder_name.split()[-1]
+            fname = f"{fname} {surname}"
+
+        coal = getattr(self, "ideological_coalition_names", None) or self.governing_coalition or ["Non-Partisan"]
+        fac_name = coal[0] if reason != "coup" else (coal[-1] if len(coal) > 1 else "Security Junta")
+        title = _LEADER_TITLES.get(self.regime_type, "Chief Executive")
+        if not self.formal_active:
+            title = "Expedition Lead"
+        elif self.regime_type == "parliamentary" and self.ceremonial_monarch:
+            title = "Prime Minister"
+
+        return {
+            "leader_id": lid,
+            "name": fname,
+            "title": title,
+            "lineage_id": lin_id,
+            "lineage_name": lin_name,
+            "faction_name": fac_name,
+            "term_start_year": round(float(year), 1),
+            "age": round(float(self.rng.uniform(34.0, 56.0)), 1),
+            "terms_served": 1,
+            "illness_risk": 0.02,
+            "approval": round(max(0.25, min(0.85, 0.62 - 0.35 * float(self.state.instability))), 3),
+            "fiscal_prudence": round(float(self.rng.uniform(0.25, 0.90)), 2),
+            "cohabitation": False,
+            "survival_hazard": 0.03,
+            "exit_reason": None,
+            "entry_reason": reason,
+        }
+
+    def _update_elj_and_selectorate(self, dt, year, debt_to_gdp=0.0, r_minus_g=0.0, unearned_rent_ratio=0.0, active_war=False, lineages_engine=None):
+        """
+        Batch 14 core update:
+          1. Evolves quantitative (E, L, J) strictly summing to 1.0
+          2. Computes Selectorate (sel_W, sel_S, sel_ratio, loyalty_norm, R - M slack, x vs g mix)
+          3. Updates Executive Leader age/illness/approval/cohabitation/survival hazard & succession
+        """
+        self._ensure_batch14_defaults()
+        self.just_leader_event = None
+        base_reg = self.regime_type if self.regime_type in ELJ_BASELINES else self._target_regime_type
+        t_e, t_l, t_j = ELJ_BASELINES.get(base_reg, (0.34, 0.44, 0.22))
+        psi = float(self.state.instability)
+        # War, high PSI, & unearned rents pull power toward Executive E and compress J
+        war_e = 0.08 if active_war else 0.0
+        rent_e = 0.10 * max(0.0, min(1.0, float(unearned_rent_ratio)))
+        crisis_e = 0.09 * max(0.0, psi - 0.45)
+        e_raw = max(0.08, t_e + war_e + rent_e + crisis_e)
+        l_raw = max(0.06, t_l - 0.55 * (war_e + crisis_e) + (0.06 if self.vertical_structure in ("federal", "municipalist_council") else 0.0))
+        j_raw = max(0.06, t_j - 0.45 * (war_e + rent_e) + 0.06 * (self.rule_of_law_index() - 0.5))
+        tot_elj = e_raw + l_raw + j_raw
+        alpha = min(1.0, 0.18 * max(0.25, dt))
+        e_new = (1.0 - alpha) * self.elj_balance["E"] + alpha * (e_raw / tot_elj)
+        l_new = (1.0 - alpha) * self.elj_balance["L"] + alpha * (l_raw / tot_elj)
+        j_new = (1.0 - alpha) * self.elj_balance["J"] + alpha * (j_raw / tot_elj)
+        norm_elj = e_new + l_new + j_new
+        self.elj_balance = {
+            "E": round(e_new / norm_elj, 3),
+            "L": round(l_new / norm_elj, 3),
+            "J": round(max(0.0, 1.0 - round(e_new / norm_elj, 3) - round(l_new / norm_elj, 3)), 3),
+        }
+
+        # Selectorate Theory (sel_W, sel_S) with orthogonal modifiers
+        sw_base, ss_base = SELECTORATE_BASELINES.get(base_reg, (0.50, 0.80))
+        if self.party_system == "one_party":
+            sw_base = max(0.08, sw_base * 0.42)
+            ss_base = max(sw_base + 0.08, ss_base * 0.85)
+        elif self.vertical_structure in ("federal", "municipalist_council"):
+            sw_base = min(0.92, sw_base + 0.08)
+        # Resource curse: unearned rents let autocratic regimes shrink effective sel_W further
+        if sw_base < 0.50:
+            sw_base = max(0.06, sw_base - 0.08 * max(0.0, min(1.0, float(unearned_rent_ratio))))
+        sel_w = float(max(0.05, min(0.95, sw_base)))
+        sel_s = float(max(sel_w + 0.02, min(1.0, ss_base)))
+        sel_ratio = sel_w / sel_s
+        loyalty_norm = 1.0 - sel_ratio
+        # Public vs private goods allocation (rising sel_W makes private transfers prohibitively expensive)
+        x_share = float(max(0.10, min(0.96, sel_w ** 0.72 * (0.85 + 0.25 * self.technocracy_index))))
+        g_share = float(max(0.04, 1.0 - x_share))
+        # Discretionary kleptocratic slack R - M (maximized in small sel_W, large sel_S + unearned rents)
+        slack = float(max(0.0, min(0.65, 0.42 * loyalty_norm * (1.0 - sel_w) + 0.28 * float(unearned_rent_ratio) * (1.0 - sel_w))))
+        # Equilibrium tax rate falls as sel_W and sel_ratio rise
+        opt_tax = float(max(0.08, min(0.55, 0.14 + 0.28 * (1.0 - sel_w) + 0.10 * loyalty_norm)))
+        lock_in = bool(sel_w >= 0.62 and sel_ratio >= 0.68)
+        self.selectorate = {
+            "sel_W": round(sel_w, 3),
+            "sel_S": round(sel_s, 3),
+            "sel_ratio": round(sel_ratio, 3),
+            "loyalty_norm": round(loyalty_norm, 3),
+            "slack_ratio": round(slack, 3),
+            "public_goods_share_x": round(x_share, 3),
+            "private_goods_share_g": round(g_share, 3),
+            "unearned_rent_ratio": round(float(max(0.0, min(1.0, unearned_rent_ratio))), 3),
+            "democratic_lock_in": lock_in,
+            "optimal_tax_rate": round(opt_tax, 3),
+        }
+        # Technocracy drifts gently with state development & capacity
+        self.technocracy_index = round(float(max(0.10, min(0.95, 0.25 + 0.55 * float(self.state.development) + 0.12 * self.elj_balance["J"]))), 3)
+
+        # Executive Leader dynamics (age, illness, cohabitation, survival hazard, succession)
+        ld = self.executive_leader
+        ld["age"] = round(float(ld["age"]) + dt, 1)
+        ld["illness_risk"] = round(float(max(0.01, min(0.98, 0.02 + max(0.0, (ld["age"] - 62.0) / 38.0) ** 1.6))), 3)
+        coal = getattr(self, "ideological_coalition_names", None) or self.governing_coalition or []
+        ld["cohabitation"] = bool(self.regime_type in ("semi_presidential", "presidential") and coal and ld["faction_name"] not in coal)
+        wage_ok = float(getattr(self.state, "real_wages", 1.0))
+        ld["approval"] = round(float(max(0.05, min(0.98, 0.58 + 0.20 * (wage_ok - 1.0) - 0.35 * psi - 0.12 * max(0.0, float(debt_to_gdp) - 0.6) - (0.08 if ld["cohabitation"] else 0.0)))), 3)
+
+        # Policy-Survival Paradox: large sel_W leaders have low slack & higher sensitivity to downturns;
+        # small sel_W leaders hoard slack unless terminal illness breaks the loyalty norm!
+        base_haz = 0.03 + 0.08 * sel_w * max(0.0, 1.0 - wage_ok) + 0.05 * psi
+        if sel_w < 0.35:
+            base_haz = max(0.01, base_haz - 0.06 * slack) + 0.14 * ld["illness_risk"]
+        elif ld["cohabitation"]:
+            base_haz += 0.04
+        ld["survival_hazard"] = round(float(max(0.005, min(0.65, base_haz))), 3)
+
+        exit_reason = None
+        if ld["age"] >= 86.0 or (ld["illness_risk"] > 0.72 and self.rng.random() < 0.22 * min(3.0, dt)):
+            exit_reason = "hereditary_succession" if self.regime_type == "absolute_monarchy" else "death_in_office"
+        elif self.formal_active and not lock_in and sel_w < 0.35 and (ld["illness_risk"] > 0.45 or psi > 0.68) and self.rng.random() < 0.06 * min(3.0, dt):
+            exit_reason = "coup"
+        elif self.formal_active and self.regime_type == "parliamentary" and ld["approval"] < 0.32 and self.rng.random() < 0.12 * min(3.0, dt):
+            exit_reason = "no_confidence"
+        elif self.formal_active and self.regime_type in ("presidential", "semi_presidential") and self.elj_balance["L"] > 0.32 and ld["approval"] < 0.22 and self.rng.random() < 0.08 * min(3.0, dt):
+            exit_reason = "impeachment"
+        elif self.formal_active and self.regime_type not in ("absolute_monarchy", "dictatorship") and (year - ld["term_start_year"]) >= (8.0 if self.regime_type == "directorial" else 10.0):
+            exit_reason = "term_expiry"
+
+        if exit_reason:
+            old_ld = dict(ld)
+            old_ld["exit_reason"] = exit_reason
+            old_ld["term_end_year"] = round(float(year), 1)
+            self.former_leaders.append(old_ld)
+            if len(self.former_leaders) > 12:
+                self.former_leaders = self.former_leaders[-12:]
+            keep_lin = (old_ld["lineage_id"], old_ld["lineage_name"]) if exit_reason == "hereditary_succession" else None
+            self.executive_leader = self._spawn_executive_leader(
+                year=year, reason=exit_reason, lineages_engine=lineages_engine, keep_lineage=keep_lin,
+            )
+            ev_type = "coup" if exit_reason == "coup" else ("no_confidence" if exit_reason == "no_confidence" else ("impeachment" if exit_reason == "impeachment" else "leader_succession"))
+            self.just_leader_event = {
+                "type": ev_type,
+                "severity": "critical" if exit_reason in ("coup", "impeachment") else "minor",
+                "state_id": self.state.id,
+                "state_name": self.state.name,
+                "causes": ["selectorate_coup" if exit_reason == "coup" else ("cohabitation_crisis" if ld["cohabitation"] else "legislative_majority")],
+                "msg": f"[{self.state.name}] Executive transition ({exit_reason.replace('_', ' ')}): {old_ld['name']} ({old_ld['lineage_name']}) → {self.executive_leader['name']} ({self.executive_leader['lineage_name']}, {self.executive_leader['title']}).",
+            }
 
     def activate_formal(self, year, seed=42):
         """Activates codified statutes, formal parliaments, and courts in Classical era."""
@@ -550,11 +812,11 @@ class StateInstitutionalSystem:
         n_legs = 21
         n_const = 7
         n_parties = 4
-        if self.regime_type == "parliamentary":
+        if self.regime_type in ("parliamentary", "directorial"):
             self.abm_model = ParliamentaryModel(
                 num_legislators=n_legs, num_constituencies=n_const, num_parties=n_parties, seed=seed
             )
-        elif self.regime_type == "republican":
+        elif self.regime_type in ("presidential", "absolute_monarchy", "dictatorship", "theocratic"):
             self.abm_model = RepublicanModel(
                 num_legislators=n_legs, num_constituencies=n_const, num_parties=n_parties, seed=seed
             )
@@ -793,10 +1055,22 @@ class StateInstitutionalSystem:
         }
         return passed, yes_votes / 21.0
 
-    def step(self, dt, year, meme_landscape, era_id="outpost_pods", debt_to_gdp=0.0, r_minus_g=0.0, pd=None, ecumenopolis_active=False):
+    def step(
+        self, dt, year, meme_landscape, era_id="outpost_pods",
+        debt_to_gdp=0.0, r_minus_g=0.0, pd=None, ecumenopolis_active=False,
+        unearned_rent_ratio=0.0, active_war=False, lineages_engine=None,
+    ):
+        self._ensure_batch14_defaults()
         self.just_enacted = []
         self.just_decided = []
         self.just_constitutional_moment = None
+        self.just_leader_event = None
+
+        self._update_elj_and_selectorate(
+            dt, year, debt_to_gdp=debt_to_gdp, r_minus_g=r_minus_g,
+            unearned_rent_ratio=unearned_rent_ratio, active_war=active_war,
+            lineages_engine=lineages_engine,
+        )
 
         if not self.formal_active:
             # Pre-state developmental stage: oral customs only, no statutory charters or supreme courts
@@ -950,6 +1224,7 @@ class StateInstitutionalSystem:
         return mods
 
     def to_dict(self):
+        self._ensure_batch14_defaults()
         mods = self.aggregate_modifiers()
         citations = [
             {"from": u, "to": v} for u, v in self.court.citation_graph.edges()
@@ -958,6 +1233,14 @@ class StateInstitutionalSystem:
             "state_id": self.state.id,
             "state_name": self.state.name,
             "regime_type": self.regime_type,
+            "vertical_structure": self.vertical_structure,
+            "party_system": self.party_system,
+            "technocracy_index": self.technocracy_index,
+            "ceremonial_monarch": self.ceremonial_monarch,
+            "elj_balance": dict(self.elj_balance),
+            "selectorate": dict(self.selectorate),
+            "executive_leader": dict(self.executive_leader),
+            "former_leaders": list(self.former_leaders[-5:]),
             "amendment_procedure": self.amendment_procedure,
             "party_seats": self.party_seats,
             "ideology_faction_seats": dict(getattr(self, "ideology_faction_seats", {}) or {}),
@@ -1048,14 +1331,16 @@ class InstitutionsManager:
         for s in states:
             sys_s = self.systems[s.id]
             w = max(1.0, s.population) / tot_pop
-            for p_name, seats in (sys_s.party_seats or {}).items():
+            src_seats = getattr(sys_s, "ideology_faction_seats", None) or sys_s.party_seats or {}
+            src_coal = getattr(sys_s, "ideological_coalition_names", None) or sys_s.governing_coalition
+            for p_name, seats in src_seats.items():
                 party_totals[p_name] += seats * w
             fed_units.append({
                 "state_id": s.id,
                 "state_name": s.name,
                 "regime_type": sys_s.regime_type,
-                "party_seats": dict(sys_s.party_seats),
-                "governing_coalition": list(sys_s.governing_coalition),
+                "party_seats": dict(src_seats),
+                "governing_coalition": list(src_coal),
                 "rule_of_law": sys_s.rule_of_law_index(),
             })
         t_sum = sum(party_totals.values()) or 1.0
@@ -1111,15 +1396,18 @@ class InstitutionsManager:
 
     def step(
         self, dt, year, states, meme_landscape,
-        era_id="stone_kin_band", formal_active=False,
+        era_id="outpost_pods", formal_active=False,
         debt_by_state=None, r_minus_g_by_state=None,
         ecumenopolis_active=False, avg_rule_of_law=0.0,
         institutional_pillars=None, psi_global=0.1,
         gini_global=0.30, omega_eco=1.0, gdp_growth_g=0.02,
+        unearned_rent_ratio=0.0, active_wars=None, lineages_engine=None,
     ):
         events = []
         debt_map = debt_by_state or {}
         rg_map = r_minus_g_by_state or {}
+        war_pairs = active_wars or set()
+        warring_states = {sid for pair in war_pairs for sid in pair}
         if formal_active:
             self.activate_formal_institutions(year)
         for s in states:
@@ -1130,7 +1418,12 @@ class InstitutionsManager:
                 r_minus_g=rg_map.get(s.id, 0.0),
                 pd=self.political_dynamics,
                 ecumenopolis_active=ecumenopolis_active,
+                unearned_rent_ratio=unearned_rent_ratio,
+                active_war=(s.id in warring_states),
+                lineages_engine=lineages_engine,
             )
+            if getattr(sys_s, "just_leader_event", None):
+                events.append(sys_s.just_leader_event)
             for rule in sys_s.just_enacted:
                 events.append({
                     "type": "law",

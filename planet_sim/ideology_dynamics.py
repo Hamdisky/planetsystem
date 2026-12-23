@@ -1188,18 +1188,21 @@ class IdeologyDynamicsEngine:
         gini_global: float,
         cloud_rent_share: float = 0.0,
         mutual_toleration: float = 0.75,
+        expansion_frontier: float = 0.0,
+        imperial_extraction: float = 0.0,
     ) -> dict[str, Any]:
         """
-        Batch 13C Gramsci / Hall / Laclau hegemonic articulation modulation:
-          - Tracks war_of_position / passive_revolution / transformism
-          - Equivalential chain & empty-signifier salience when grievances detach from pure class/r-g
-          - Algorithmic hypernudge bypass proportional to digital/cloud-rent share
+        Batch 13C/14 Gramsci / Hall / Laclau hegemonic articulation + Materialist Ideology Drivers:
+          - expansion_frontier: off-world colonies, mining footprint, & growth pull
+          - imperial_extraction: active wars, Hornborg unequal exchange, & colonial tariffs
         """
-        eq_chain = float(np.clip(0.20 + 0.55 * float(psi_global) + 0.35 * max(0.0, float(gini_global) - 0.30) + 0.25 * (1.0 - float(mutual_toleration)), 0.0, 1.0))
+        eq_chain = float(np.clip(0.20 + 0.50 * float(psi_global) + 0.30 * max(0.0, float(gini_global) - 0.30) + 0.20 * (1.0 - float(mutual_toleration)) + 0.18 * float(imperial_extraction), 0.0, 1.0))
         empty_sig = float(np.clip(eq_chain * (0.55 + 0.45 * (1.0 - float(mutual_toleration))), 0.0, 1.0))
         hypernudge = float(np.clip(float(cloud_rent_share) * 2.4, 0.0, 0.85))
         if psi_global >= 0.62 and eq_chain >= 0.65:
             mode = "populist_rupture"
+        elif imperial_extraction >= 0.45:
+            mode = "imperial_hegemony"
         elif psi_global >= 0.42:
             mode = "passive_revolution"
         elif gini_global >= 0.45 and mutual_toleration >= 0.50:
@@ -1211,6 +1214,8 @@ class IdeologyDynamicsEngine:
             "equivalential_chain_strength": round(eq_chain, 3),
             "empty_signifier_salience": round(empty_sig, 3),
             "algorithmic_hypernudge_bypass": round(hypernudge, 3),
+            "expansion_frontier": round(float(np.clip(expansion_frontier, 0.0, 1.0)), 3),
+            "imperial_extraction": round(float(np.clip(imperial_extraction, 0.0, 1.0)), 3),
         }
         return self.articulation_13c
 

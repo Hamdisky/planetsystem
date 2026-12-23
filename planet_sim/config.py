@@ -32,12 +32,30 @@ AUTOPILOT_TARGET_H2O = 0.44   # Balanced coastal-safe liquid water target used b
 TARGET_BIOMASS   = 0.70       # 70% vegetated land fraction
 E_BASELINE_RATIO = 0.0085     # Canonical elite baseline fraction of population (0.85%)
 
+# Canonical Horizontal Government Forms (7 mutually exclusive archetypes — Batch 14)
+GOV_FORMS_7 = (
+    "parliamentary",
+    "presidential",
+    "semi_presidential",
+    "directorial",
+    "absolute_monarchy",
+    "dictatorship",
+    "theocratic",
+)
+VERTICAL_STRUCTURES = ("unitary", "federal", "confederal", "municipalist_council")
+PARTY_SYSTEMS = ("multiparty", "two_party", "one_party")
+
 # Canonical Event Types for auto-checkpoints & narrator milestones
 CHECKPOINT_EVENT_MAP = {
     "constitution": "Constitutional Moment",
     "constitutional_moment": "Constitutional Moment",
     "basic_structure": "Constitutional Moment",
     "constitutional_rupture": "Constitutional Moment",
+    "regime_shift": "Constitutional Moment",
+    "coup": "Political Coup",
+    "impeachment": "Executive Impeachment",
+    "no_confidence": "No-Confidence Fall",
+    "leader_succession": "Executive Succession",
     "schism": "Great Schism",
     "org_schism": "Organizational Schism",
     "paradigm_shift": "Paradigm Shift",

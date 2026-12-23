@@ -685,6 +685,15 @@ class PlanetSimulator:
                         rg_by_state[st_obj.id] = sum(ms.r_minus_g for ms in st_setts) / len(st_setts)
             _m_diag = self.macro.summary_dict().get('diagnostics_13a', {}) if hasattr(self, 'macro') else {}
             _pil = _m_diag.get('institutional_pillars', {})
+            # Compute single canonical unearned_rent_ratio (asteroid/chokepoint windfalls) for resource-curse coupling
+            _choke = float(getattr(self.space_economy, 'chokepoint_monopoly_index', 0.0))
+            _metals_in = float(getattr(self.solar_system, 'annual_metals_mined_tons', 0.0))
+            _unearned_rent = float(min(1.0, 0.45 * _choke + 0.35 * min(1.0, _metals_in / 5.0e6)))
+            _active_wars = getattr(self.geopolitics, 'active_wars', set())
+            _b_ledger = _m_diag.get('biophysical_trade_ledger', {})
+            _ue_edges = int(_b_ledger.get('unequal_exchange_edges', 0))
+            _exp_frontier = float(min(1.0, 0.14 * len(self.solar_system.colonies) + 0.25 * min(1.0, _metals_in / 1.0e6)))
+            _imp_extract = float(min(1.0, 0.30 * len(_active_wars) + 0.08 * _ue_edges + 0.35 * _choke))
             inst_events = self.institutions.step(
                 dt_heavy, self.year, self.world.states, self.memetics.memes,
                 era_id=self.era.current_id, formal_active=self.era.institutions_active,
@@ -695,8 +704,11 @@ class PlanetSimulator:
                 gini_global=float(_m_diag.get('gini_proxy', 0.30)),
                 omega_eco=float(getattr(self.atmosphere, 'eco_overshoot_omega', 1.0)),
                 gdp_growth_g=float(getattr(self.macro, 'planet_growth_g', 0.02)),
+                unearned_rent_ratio=_unearned_rent,
+                active_wars=_active_wars,
+                lineages_engine=self.lineages,
             )
-            # Batch 13C: Update Stone Ecosystem Standing (cached SAT) & Gramsci/Laclau Hegemonic Articulation
+            # Batch 13C/14: Update Stone Ecosystem Standing (cached SAT) & Materialist Hegemonic Articulation
             _pd13 = self.institutions.political_dynamics
             self.space_law.evaluate_ecosystem_standing_sat(
                 omega_eco=float(getattr(self.atmosphere, 'eco_overshoot_omega', 1.0)),
@@ -707,6 +719,8 @@ class PlanetSimulator:
                 gini_global=float(_m_diag.get('gini_proxy', 0.30)),
                 cloud_rent_share=float(getattr(self.macro, 'planet_cloud_rent', 0.0)),
                 mutual_toleration=float(_pd13.get('mutual_toleration', 0.75)),
+                expansion_frontier=_exp_frontier,
+                imperial_extraction=_imp_extract,
             )
             for ev in inst_events:
                 meta = {}

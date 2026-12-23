@@ -74,6 +74,10 @@ class PlanetaryKnowledgeGraph:
             ("constitutional_moment", "Constitutional Moment & Charter Transformation"),
             ("resource_scarcity", "Planetary Crustal & Critical Resource Scarcity"),
             ("isru_expansion", "In-Situ Resource Utilization & Off-World Extraction Expansion"),
+            ("selectorate_coup", "Selectorate Loyalty-Norm Collapse & Palace Coup"),
+            ("resource_curse_rent", "Unearned Resource Windfall & Kleptocratic Rent Capture"),
+            ("cohabitation_crisis", "Dual-Executive Cohabitation / Divided-Government Deadlock"),
+            ("imperial_extraction", "Core-Periphery Biophysical Extraction & Colonial Expansion"),
         ]:
             uri = SIM[f"Factor_{root_key}"]
             self.graph.add((uri, RDF.type, SIM.CausalFactor))

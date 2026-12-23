@@ -501,8 +501,12 @@ canvas.sim-canvas {
 
 .seat-bar-wrap {
     display: flex;
-    height: 14px;
-    border-radius: 4px;
+    align-items: center;
+    justify-content: center;
+    width: 100%;
+    min-height: 120px;
+    padding: 6px 4px 2px;
+    border-radius: 6px;
     overflow: hidden;
     background: #0a0e17;
     border: 1px solid var(--border);
