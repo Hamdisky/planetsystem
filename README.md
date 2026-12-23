@@ -1,28 +1,48 @@
 # Hamdi's Planetary Simulator
 
-An **offline-first, deterministic, torch-free** planetary and solar-system civilization simulator combining coupled atmospheric/biospheric physics, Peter Turchin's Structural-Demographic Theory (SDT), multi-body Keplerian astrodynamics, closed-loop CELSS thermodynamics, combinatorial tech emergence, formal Z3/SAT & `python-constraint` governance, `rdflib` causal provenance, and a multi-scale WebGL 3D / 2D / Solar-System Orrery web UI.
+An **offline-first, deterministic, torch-free** planetary and solar-system civilization simulator combining coupled atmospheric/biospheric physics, Peter Turchin's Structural-Demographic Theory (SDT), multi-body Keplerian astrodynamics, closed-loop CELSS thermodynamics, microfounded multi-settlement macroeconomics, formal Z3/SAT & `python-constraint` governance, `rdflib` causal provenance, and an offline WebGPU/WebGL 3D + 2D + Solar-System Orrery web UI.
 
-## Installation & Dependencies
+---
 
-Install the required Python packages via `pip` before launching (this project is 100% **torch-free**):
+## Step-by-Step Installation Guide
 
-```powershell
-pip install numpy scipy flask networkx rdflib z3-solver sympy python-constraint libpysal momepy urbansim
-```
+1. **Clone or fork the repository:**
+   ```powershell
+   git clone https://github.com/Hamdisky/planetsystem.git
+   cd planetsystem
+   ```
+2. **Verify Python 3.10+ is installed:**
+   ```powershell
+   python --version
+   ```
+3. **Install dependencies (100% torch-free) — choose one option:**
+   - **Option A — Automatic prompt on launch (recommended):** Skip straight to the Run Guide below. `run_simulator.py` detects any missing packages and prompts `[Y/n]` in the terminal to download them into `requirements/packages/`.
+   - **Option B — One-command local folder install:**
+     ```powershell
+     python install_requirements.py
+     ```
+   - **Option C — Standard `pip` install into your active environment:**
+     ```powershell
+     pip install -r requirements.txt
+     ```
 
-*(Note: `prior_embeddings/` and `isaac_arthur_space_economies/` are included in the repository. Large local reference clones such as `Repo_Refinements_1/`, `turchin/`, `oikoumene/`, and `OmniaCore/` are excluded via `.gitignore`.)*
+*(Note: `prior_embeddings/` and `isaac_arthur_space_economies/` are included in the repository. The local `requirements/` folder is excluded via `.gitignore`.)*
 
-## Quick Start
+---
 
-```powershell
-python run_simulator.py
-```
+## Run Guide
 
-Open `http://127.0.0.1:5050` in any browser.
+1. **Start the simulator:**
+   ```powershell
+   python run_simulator.py
+   ```
+   *(If any packages are missing, confirm `Y` at the terminal prompt to install them into `requirements/packages/`.)*
+2. **Open the web views in your browser:**
+   - **Main Dashboard:** `http://127.0.0.1:5050`
+   - **Interactive 3D Phase-Space Map:** `http://127.0.0.1:5050/phase_space_map`
+3. **Stop the server:** Press `CTRL+C` in the terminal.
 
-For the interactive **3D Civilization Phase-Space Map** (rotate, zoom, pan, 3D slope arrows, scenario trajectories, and live simulation marker), open `http://127.0.0.1:5050/phase_space_map`.
-
-## Verification
+### Optional Verification Checks
 
 ```powershell
 # 1. Core 20-founder genesis & SDT regression suite
@@ -32,21 +52,25 @@ python planet_sim\tests_founders_sdt.py
 Get-ChildItem -Path "planet_sim\static\js\*.js" | ForEach-Object { node --check $_.FullName; if ($LASTEXITCODE -ne 0) { exit $LASTEXITCODE } }
 ```
 
-## Key Documentation & Directories
+---
 
-| File / Directory | Purpose |
+## Documentation Table of Contents
+
+| Markdown File | Usage & Description |
 | :--- | :--- |
-| [master_project_details/MASTER_PROJECT_DETAILS.md](master_project_details/MASTER_PROJECT_DETAILS.md) | Comprehensive project reference (climate, economics, space, politics & law, sociology, tech, persistence, & UI) |
-| [ARCHITECTURE.md](ARCHITECTURE.md) | High-level subsystem design, state/tick flows, and architectural trade-offs |
-| [AGENTS.md](AGENTS.md) | Persistent invariants, conventions, and verification rules for coding agents |
-| [LOG.md](LOG.md) | Chronological engineering log of batches, schemas, hooks, and milestones |
-| [planet_sim/space_economy_spec.md](planet_sim/space_economy_spec.md) | Equations, units, and 23-episode citations for `space_economy_spec.json` |
-| `planet_sim/` | Core simulation engine, Flask server (`server.py`), and offline static UI |
-| `planet_sim/static/assets/textures/pbr/` | Local CC0 ambientCG PBR packs (8 slots, 32 maps) for WebGPU triplanar rendering |
-| `prior_embeddings/` | Pre-computed SVD concept bundles, tradition centroids, and 6 structural axes |
-| `.agents/skills/` | Focused workspace skills (`terraform-sim-invariants`, `prior-embeddings-substrate`, `offline-multi-scale-ui`) |
+| [README.md](README.md) | Front door: installation guide, run guide, verification commands, and documentation index. |
+| [master_project_details/MASTER_PROJECT_DETAILS.md](master_project_details/MASTER_PROJECT_DETAILS.md) | Comprehensive project reference covering architecture, climate, economics, space, politics & law, sociology, tech emergence, persistence, and multi-scale UI. |
+| [ARCHITECTURE.md](ARCHITECTURE.md) | Concise high-level system design, tick orchestration order, and offline UI overview. |
+| [AGENTS.md](AGENTS.md) | Persistent invariants, allowed stack, naming rules, and verification rules for coding agents. |
+| [LOG.md](LOG.md) | Chronological engineering log of batches, schemas, hooks, and verification results. |
+| [planet_sim/space_economy_spec.md](planet_sim/space_economy_spec.md) | Equations, units, and 23-episode transcript citations paired with `space_economy_spec.json`. |
+| [.agents/skills/terraform-sim-invariants/SKILL.md](.agents/skills/terraform-sim-invariants/SKILL.md) | Agent skill enforcing torch-free, zero-LLM, deterministic simulation tick invariants. |
+| [.agents/skills/prior-embeddings-substrate/SKILL.md](.agents/skills/prior-embeddings-substrate/SKILL.md) | Agent skill for building, archiving, switching, and querying `prior_embeddings/` bundles. |
+| [.agents/skills/offline-multi-scale-ui/SKILL.md](.agents/skills/offline-multi-scale-ui/SKILL.md) | Agent skill enforcing 100% offline WebGPU/WebGL, 2D map, Orrery, and `BranchedMenu` UI rules. |
+
+---
 
 ## Key Capabilities
-- **Multi-Scale Views:** Orbital → Regional → City/District → Ground/Street **WebGPU + TSL** 3D globe (with automatic WebGL2/fallback & 8-slot triplanar PBR), dedicated 2D hillshaded maps per planet, and zoomable Solar System Orrery.
+- **Multi-Scale Views:** Orbital → Regional → City/District → Ground/Street **WebGPU + TSL** 3D globe (with automatic WebGL2/fallback & 8-slot triplanar PBR), dedicated 2D hillshaded maps per planet, zoomable Solar System Orrery, and interactive 3D Phase-Space Map (`/phase_space_map`).
 - **Macroeconomic & Monetary Core:** Per-capita Cobb–Douglas production (`EROI + Education + Variety + Geniuses`), `Y = C + I + G + (X - M)` with sovereign debt/defaults, progressive 16-sector GDP, 13-category price-cleared CPI (100-yr rebase + `cpi_chain_factor`), emergent settlement Central Banks (3-eq NK + strict ZLB `i >= 0`), floating FX, sparse `linprog` Ricardian arbitrage, and **One-World Government / Monetary Union** consolidation.
 - **Thermodynamic & Institutional Stack:** Coupled atmospheric/climate physics (`2.0e12` Ecumenopolis ceiling), Turchin SDT (`N, E, W, S, psi`) with demographic transition and MPL wage anchoring, closed-loop CELSS/ISRU, combinatorial 42-node tech DAG, `z3`/CSP parliaments, and `.simworld` counterfactual branching.

@@ -1,7 +1,7 @@
 """
 planet_sim/engine/repo_loader.py
-Centralized offline loader for all 9 scientific/symbolic repositories in
-Repo_Refinements_1/. Provides compatibility shims so everything runs cleanly
+Centralized offline loader for all scientific/symbolic repositories in
+requirements/. Provides compatibility shims so everything runs cleanly
 offline without torch, pip, or external network access.
 """
 
@@ -96,7 +96,10 @@ def init_refinement_repos():
         return REPO_STATUS
 
     root_dir = os.path.dirname(os.path.dirname(os.path.dirname(os.path.abspath(__file__))))
-    repos_dir = os.path.join(root_dir, "Repo_Refinements_1")
+    req_packages_dir = os.path.join(root_dir, "requirements", "packages")
+    repos_dir = os.path.join(root_dir, "requirements")
+    if os.path.isdir(req_packages_dir) and req_packages_dir not in sys.path:
+        sys.path.insert(0, req_packages_dir)
 
     # 1. Numba pass-through stub so libpysal & momepy load cleanly on NumPy 2.5+
     if "numba" not in sys.modules:
@@ -139,7 +142,7 @@ def init_refinement_repos():
         sys.modules["mesa.time"] = mesa_time
         sys.modules["mesa.datacollection"] = mesa_dc
 
-    # 4. Append Repo_Refinements_1 packages to sys.path
+    # 4. Append local requirements/ packages to sys.path
     repo_names = [
         "networkx",
         "python-constraint",

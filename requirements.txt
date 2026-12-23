@@ -1,0 +1,11 @@
+numpy
+scipy
+flask
+networkx
+rdflib
+z3-solver
+sympy
+python-constraint
+libpysal
+momepy
+urbansim

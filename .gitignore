@@ -7,11 +7,8 @@ __pycache__/
 venv/
 env/
 
-# Local third-party / reference clones (install via pip instead)
-Repo_Refinements_1/
-turchin/
-oikoumene/
-OmniaCore/
+# Local requirements & third-party reference clones (install via install_requirements.py or pip)
+requirements/
 
 # OS / editor artifacts
 .DS_Store
