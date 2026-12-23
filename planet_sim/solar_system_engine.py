@@ -76,7 +76,7 @@ COLONY_SETTLEMENT_TEMPLATES: dict[str, list[tuple[str, str]]] = {
     "cislunar_depot": [
         ("Shackleton Rim Dome", "dome_capital"),
         ("Qamar Tether Port", "spaceport"),
-        (" Aristarchus He-3 Mine", "isru_mine"),
+        ("Aristarchus He-3 Mine", "isru_mine"),
         ("Peaks of Eternal Light", "solar_array"),
         ("Farside Radio Observatory", "research_spire"),
         ("Mare Tranquil Smelter", "isru_mine"),

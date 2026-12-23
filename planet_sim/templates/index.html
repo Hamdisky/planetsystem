@@ -26,7 +26,7 @@
             <div class="brand-icon"></div>
             <div>
                 <span class="brand-title">Hamdi's Planet Simulator</span>
-                <span class="brand-subtitle">Version 5.0</span>
+                <span class="brand-subtitle">Version 5.3</span>
             </div>
         </div>
 
@@ -57,7 +57,7 @@
             </div>
             <div class="tele-item">
                 <span class="tele-label">Population</span>
-                <span id="tele-pop" class="tele-val">2.00 M</span>
+                <span id="tele-pop" class="tele-val">20 Founders</span>
             </div>
             <div class="tele-item">
                 <span class="tele-label">Stress (PSI)</span>
@@ -295,6 +295,14 @@
                     </section>
 
                     <section class="hud-section">
+                        <h3>Coriolis Atmospheric GCM (128×64) &amp; Biophysical Budget</h3>
+                        <div id="terra-weather-gcm-readout"
+                            style="font-size:9.5px;color:#cbd5e1;line-height:1.55;font-family:Consolas,monospace;background:#090e17;border:1px solid #1e293b;border-radius:5px;padding:6px 8px;">
+                            Awaiting atmospheric GCM telemetry...
+                        </div>
+                    </section>
+
+                    <section class="hud-section">
                         <h3>Civilization Milestones</h3>
                         <div style="font-size:11px;display:flex;flex-direction:column;gap:5px;">
                             <div id="ms-satellites"><span class="ms-icon">○</span> Orbital Satellite Constellation</div>
@@ -341,6 +349,22 @@
                             <span>GDP/cap: <b id="econ-gdp-pc" style="color:#fbbf24;">1.00 kCr</b></span>
                         </div>
                         <div id="econ-sectors-16-list" style="max-height:155px;overflow-y:auto;display:flex;flex-direction:column;gap:3px;"></div>
+                    </section>
+
+                    <section class="hud-section">
+                        <h3>Inequality, Crisis &amp; Biophysical Exchange (Batch 13A/B)</h3>
+                        <div id="econ-batch13b-box"
+                            style="font-size:9.2px;color:#cbd5e1;line-height:1.55;font-family:Consolas,monospace;background:#090e17;border:1px solid #1e293b;border-radius:5px;padding:6px 8px;">
+                            Awaiting CES / Piketty / Slanina / Hornborg telemetry...
+                        </div>
+                    </section>
+
+                    <section class="hud-section">
+                        <h3>Urban Scaling &amp; Complex Systems (Batch 13C)</h3>
+                        <div id="econ-systems13c-box"
+                            style="font-size:9.2px;color:#cbd5e1;line-height:1.55;font-family:Consolas,monospace;background:#090e17;border:1px solid #1e293b;border-radius:5px;padding:6px 8px;">
+                            Awaiting Bettencourt / Ashby / Kuramoto / Sterman telemetry...
+                        </div>
                     </section>
 
                     <section class="hud-section">
@@ -767,18 +791,27 @@
                 <!-- Tab: Equations & Live Variables Inspector (Tools & Sandbox) -->
                 <div id="tab-equations" class="tab-pane">
                     <section class="hud-section">
-                        <h3>Active World Equations &amp; Live Variables</h3>
-                        <div style="font-size:9.5px;color:#8fa2bd;margin-bottom:8px;">
-                            Live telemetry of every active mathematical equation operating in the universe and its current variable values.
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                            <h3 style="margin:0;">Active World Equations &amp; Live Variables</h3>
+                            <a href="/phase_space_map" target="_blank" class="btn-ctrl"
+                                style="font-size:9px;padding:2px 7px;text-decoration:none;border-color:#38bdf8;color:#7dd3fc;">3D Phase Space ↗</a>
                         </div>
-                        <div id="equations-live-list" style="max-height:560px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;"></div>
+                        <div style="font-size:9.5px;color:#8fa2bd;margin-bottom:6px;">
+                            Live telemetry of all 14 active mathematical equations (Batches 11–13C &amp; Dynamic Parliament) and their current variable values.
+                        </div>
+                        <input id="equations-filter-input" type="text" placeholder="Filter equations or variables (e.g. CES, Piketty, Ashby, Parliament)..."
+                            style="width:100%;box-sizing:border-box;background:#090e17;border:1px solid #1e293b;border-radius:4px;color:#e6edf8;font-size:10px;padding:5px 7px;margin-bottom:7px;">
+                        <div id="equations-live-list" style="max-height:540px;overflow-y:auto;display:flex;flex-direction:column;gap:7px;"></div>
                     </section>
                 </div>
 
                 <!-- Tab 7: Parliament & Rules as Code -->
                 <div id="tab-laws" class="tab-pane">
                     <section class="hud-section" id="one-world-parliament-section" style="display:none;border-color:#c084fc;">
-                        <h3>One-World Government Parliament</h3>
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                            <h3 style="margin:0;">One-World Government Parliament</h3>
+                            <span id="ow-seat-count-badge" class="badge-pill badge-purple">Dynamic Seats</span>
+                        </div>
                         <div style="font-size:10px;color:#e9d5ff;margin-bottom:6px;">
                             <b id="ow-gov-name">Qamar Planetary Federation</b> · <span id="ow-chokepoint-badge" class="badge-pill badge-green">Chokepoints Regulated</span>
                         </div>
@@ -800,7 +833,10 @@
                     </section>
 
                     <section class="hud-section">
-                        <h3>Parliament Seats & Coalition (CSP)</h3>
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                            <h3 style="margin:0;">Parliament Seats &amp; Coalition (CSP)</h3>
+                            <span id="inst-seat-count-badge" class="badge-pill badge-blue">21 seats</span>
+                        </div>
                         <div id="seat-bar-wrap" class="seat-bar-wrap"></div>
                         <div id="seat-legend" class="seat-legend"></div>
                         <div style="font-size:10px;color:#8fa2bd;margin-top:8px;">
@@ -809,6 +845,14 @@
                         <div id="inst-rollcall-box"
                             style="font-size:10px;color:#cbd5e1;background:#090e17;padding:6px;border-radius:4px;margin-top:6px;">
                             Awaiting first legislative session...
+                        </div>
+                    </section>
+
+                    <section class="hud-section">
+                        <h3>State Power, Narrow Corridor &amp; Guardrails (Batch 13C)</h3>
+                        <div id="inst-political-13c-box"
+                            style="font-size:9.2px;color:#cbd5e1;line-height:1.55;font-family:Consolas,monospace;background:#090e17;border:1px solid #1e293b;border-radius:5px;padding:6px 8px;">
+                            Awaiting Narrow Corridor / 'Aṣabiyyah / Guardrail telemetry...
                         </div>
                     </section>
 
@@ -951,11 +995,19 @@
                     </section>
 
                     <section class="hud-section">
+                        <h3>Hegemonic Articulation (Gramsci / Hall / Laclau)</h3>
+                        <div id="ideo-articulation-13c-box"
+                            style="font-size:9.2px;color:#cbd5e1;line-height:1.55;font-family:Consolas,monospace;background:#090e17;border:1px solid #1e293b;border-radius:5px;padding:6px 8px;">
+                            Awaiting hegemonic articulation telemetry...
+                        </div>
+                    </section>
+
+                    <section class="hud-section">
                         <h3>Analogical Corpus Retrieval</h3>
                         <div id="ideo-corpus-results"
                             style="font-size:10px;color:#cbd5e1;max-height:160px;overflow-y:auto;">
                             <span style="color:#576982">Click any faction card above to retrieve top analogical passages
-                                from your 21,000-concept library.</span>
+                                from your prior embedding library.</span>
                         </div>
                     </section>
                 </div>
@@ -1034,6 +1086,10 @@
                     <section class="hud-section">
                         <h3>Interplanetary Law, Pluralism & Kessler</h3>
                         <div id="solar-law-summary" style="font-size:10px;color:#cbd5e1;margin-bottom:6px;"></div>
+                        <div id="solar-law-13c-box"
+                            style="font-size:9.2px;color:#cbd5e1;line-height:1.55;font-family:Consolas,monospace;background:#090e17;border:1px solid #1e293b;border-radius:5px;padding:6px 8px;margin-bottom:6px;">
+                            Awaiting legal pluralism &amp; Stone ecosystem standing telemetry...
+                        </div>
                         <div id="solar-law-box" style="max-height:175px;overflow-y:auto;"></div>
                     </section>
                 </div>
@@ -1210,6 +1266,7 @@
     </div>
 
     <!-- Scripts (100% Offline / Local) -->
+    <script src="/static/js/sim_shared.js"></script>
     <script src="/static/js/three_offline.js"></script>
     <script src="/static/js/terrain_math.js"></script>
     <script src="/static/js/planet_lod.js"></script>

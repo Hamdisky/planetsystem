@@ -19,3 +19,10 @@ Thumbs.db
 
 # Auto-saved simulation checkpoints
 planet_sim/saves/checkpoints/*.simworld
+
+# Local NotebookLM staging folders
+temp/
+temp_utilities/
+
+# Local programming audit / diagnostic reports
+report/

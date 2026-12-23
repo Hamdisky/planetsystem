@@ -35,16 +35,9 @@ from typing import Any
 NARRATOR_MODES: tuple[str, ...] = ("Off", "On-Demand", "Milestones", "Periodic Digest")
 NARRATIVE_KINDS: tuple[str, ...] = ("doctrinal_treatise", "parliamentary_debate", "syncretic_manifesto")
 
-MILESTONE_TRIGGER_TYPES: set[str] = {
-    "constitutional_moment",
-    "constitutional_rupture",
-    "schism",
-    "org_schism",
-    "paradigm_shift",
-    "genius_breakthrough",
-    "black_swan",
-    "colonial_independence",
-}
+from config import CHECKPOINT_EVENT_MAP
+
+MILESTONE_TRIGGER_TYPES: set[str] = set(CHECKPOINT_EVENT_MAP.keys()) | {"black_swan"}
 
 DEEPSEEK_API_URL = "https://api.deepseek.com/chat/completions"
 DEEPSEEK_MODEL = "deepseek-chat"
@@ -163,7 +156,7 @@ class DeepSeekNarrator:
         if target_type == "event" and target_id:
             rdf_lineage = sim.kg.get_causal_lineage(str(target_id), max_depth=3)
 
-        recent_news = sim.geopolitics.news[-5:] if getattr(sim.geopolitics, "news", None) else []
+        recent_news = sim.geopolitics.news_feed[:5] if getattr(sim.geopolitics, "news_feed", None) else []
         space_rulings = sim.space_law.recent_rulings[-3:] if hasattr(sim, "space_law") else []
 
         # 4. Top-k prior_embeddings corpus passages

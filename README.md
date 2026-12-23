@@ -60,6 +60,7 @@ Get-ChildItem -Path "planet_sim\static\js\*.js" | ForEach-Object { node --check 
 | :--- | :--- |
 | [README.md](README.md) | Front door: installation guide, run guide, verification commands, and documentation index. |
 | [master_project_details/MASTER_PROJECT_DETAILS.md](master_project_details/MASTER_PROJECT_DETAILS.md) | Comprehensive project reference covering architecture, climate, economics, space, politics & law, sociology, tech emergence, persistence, and multi-scale UI. |
+| [master_project_details/NOTEBOOKLM_SOURCE_MANIFEST.md](master_project_details/NOTEBOOKLM_SOURCE_MANIFEST.md) | Manifest of 76 Tier 1 & Tier 2 local reference books (exact paths, `.txt` preference, PDF/EPUB conversion flags) for NotebookLM processing. |
 | [ARCHITECTURE.md](ARCHITECTURE.md) | Concise high-level system design, tick orchestration order, and offline UI overview. |
 | [AGENTS.md](AGENTS.md) | Persistent invariants, allowed stack, naming rules, and verification rules for coding agents. |
 | [LOG.md](LOG.md) | Chronological engineering log of batches, schemas, hooks, and verification results. |

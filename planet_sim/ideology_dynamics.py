@@ -688,6 +688,19 @@ class IdeologyDynamicsEngine:
 
         return winners, strange
 
+    def __getstate__(self) -> dict[str, Any]:
+        st = self.__dict__.copy()
+        st["prior"] = None
+        return st
+
+    def __setstate__(self, state: dict[str, Any]) -> None:
+        self.__dict__.update(state)
+        if self.prior is None:
+            try:
+                self.prior = get_prior_space()
+            except Exception:
+                self.prior = None
+
     def compute_material_pressures(
         self,
         state_obj: Any,
@@ -698,17 +711,22 @@ class IdeologyDynamicsEngine:
         celss_scarcity_override: float | None = None,
         r_minus_g_boost: float = 0.0,
         surveillance_boost: float = 0.0,
+        macro_r_minus_g: float | None = None,
     ) -> dict[str, float]:
         """
         Extracts the 4 material pressure scalars in [0, 1]:
-          1. r_minus_g          : elite wealth extraction relative to real wages (r > g)
+          1. r_minus_g          : endogenous capital-return minus growth spread (or E/E_base proxy)
           2. light_lag_isolation: normalized signal/transit latency tau
           3. celss_scarcity     : biospheric/life-support deficit (O2, H2O, habitability + off-world CELSS)
           4. surveillance_auto  : algorithmic computing/AI & off-world tele-robotic penetration
         """
-        elite_ratio = float(sdt_engine.E) / max(100.0, 1000.0)
-        wage = max(0.1, float(sdt_engine.W))
-        r_minus_g = float(np.clip(0.30 * (elite_ratio / wage) - 0.22 + float(r_minus_g_boost), 0.0, 1.0))
+        e_base = max(2.0, 0.0085 * float(getattr(sdt_engine, "N", 20.0)))
+        if macro_r_minus_g is not None:
+            r_minus_g = float(np.clip(0.32 + 2.8 * float(macro_r_minus_g) + float(r_minus_g_boost), 0.0, 1.0))
+        else:
+            elite_ratio = float(sdt_engine.E) / e_base
+            wage = max(0.1, float(sdt_engine.W))
+            r_minus_g = float(np.clip(0.30 * (elite_ratio / wage) - 0.22 + float(r_minus_g_boost), 0.0, 1.0))
 
         # Peripheral land / orbital nodes experience effective governance lag
         effective_lag = light_lag_min + (2.5 if "space_elev" in tech_engine.unlocked else 0.0)
@@ -793,6 +811,7 @@ class IdeologyDynamicsEngine:
         # ------------------------------------------------------------------
         # Phase 1: Continuous Material-Driven Drift (Rigid Axioms vs Plastic Norms)
         # ------------------------------------------------------------------
+        env_vecs_by_state = {}
         for s in states:
             pressures = self.compute_material_pressures(
                 s,
@@ -816,6 +835,7 @@ class IdeologyDynamicsEngine:
                 + (0.15 + scarcity) * self._env_attractors["scarcity"]
                 + (0.08 + surv) * self._env_attractors["surveillance"]
             )
+            env_vecs_by_state[s.id] = env_vec
 
             axis_nudges = {
                 "commons_vs_enclosure": -0.45 * r_g - 0.25 * scarcity + 0.15 * float(s.development),
@@ -886,7 +906,7 @@ class IdeologyDynamicsEngine:
                     key=lambda f: f.founder_drift + 0.14 * f.doctrinal_strain,
                 )
                 if (schism_cand.founder_drift > 0.075 or schism_cand.doctrinal_strain > 0.62) and psi > 0.32 and schism_cand.seats >= 4:
-                    ev = self._execute_schism(s, schism_cand, year, env_vec, kg)
+                    ev = self._execute_schism(s, schism_cand, year, env_vecs_by_state[s.id], kg)
                     events.append(ev)
 
             # B. Check Syncretic Merger Trigger
@@ -1151,9 +1171,48 @@ class IdeologyDynamicsEngine:
         inst_sys: Any,
         winners: list[IdeologicalFaction],
     ) -> None:
-        """Synchronizes ideological coalition metadata with StateInstitutionalSystem without breaking its 4-bloc ABM."""
+        """Synchronizes doctrinal faction seats strictly to StateInstitutionalSystem.total_seats."""
+        factions = self.polity_factions.get(state_obj.id, [])
+        target_tot = max(5, int(getattr(inst_sys, "total_seats", self.TOTAL_SEATS) or self.TOTAL_SEATS))
+        if factions and sum(f.seats for f in factions) != target_tot:
+            new_seats = self._allocate_seats([f.support_share for f in factions], target_tot)
+            for f, st in zip(factions, new_seats):
+                f.seats = st
         inst_sys.ideological_coalition_names = [f.name for f in winners]
-        inst_sys.ideological_factions_count = len(self.polity_factions.get(state_obj.id, []))
+        inst_sys.ideological_factions_count = len(factions)
+        inst_sys.ideology_faction_seats = {f.name: int(f.seats) for f in factions}
+
+    def update_hegemonic_articulation(
+        self,
+        psi_global: float,
+        gini_global: float,
+        cloud_rent_share: float = 0.0,
+        mutual_toleration: float = 0.75,
+    ) -> dict[str, Any]:
+        """
+        Batch 13C Gramsci / Hall / Laclau hegemonic articulation modulation:
+          - Tracks war_of_position / passive_revolution / transformism
+          - Equivalential chain & empty-signifier salience when grievances detach from pure class/r-g
+          - Algorithmic hypernudge bypass proportional to digital/cloud-rent share
+        """
+        eq_chain = float(np.clip(0.20 + 0.55 * float(psi_global) + 0.35 * max(0.0, float(gini_global) - 0.30) + 0.25 * (1.0 - float(mutual_toleration)), 0.0, 1.0))
+        empty_sig = float(np.clip(eq_chain * (0.55 + 0.45 * (1.0 - float(mutual_toleration))), 0.0, 1.0))
+        hypernudge = float(np.clip(float(cloud_rent_share) * 2.4, 0.0, 0.85))
+        if psi_global >= 0.62 and eq_chain >= 0.65:
+            mode = "populist_rupture"
+        elif psi_global >= 0.42:
+            mode = "passive_revolution"
+        elif gini_global >= 0.45 and mutual_toleration >= 0.50:
+            mode = "transformism"
+        else:
+            mode = "war_of_position"
+        self.articulation_13c = {
+            "hegemony_mode": mode,
+            "equivalential_chain_strength": round(eq_chain, 3),
+            "empty_signifier_salience": round(empty_sig, 3),
+            "algorithmic_hypernudge_bypass": round(hypernudge, 3),
+        }
+        return self.articulation_13c
 
     def summary_dict(self) -> dict[str, Any]:
         polity_summaries: dict[str, Any] = {}
@@ -1185,5 +1244,11 @@ class IdeologyDynamicsEngine:
             "constitutional_rupture_count": self.constitutional_rupture_count,
             "lineage_node_count": self.lineage_graph.number_of_nodes(),
             "lineage_edges": genealogy_edges[-40:],
+            "articulation_13c": getattr(self, "articulation_13c", {
+                "hegemony_mode": "war_of_position",
+                "equivalential_chain_strength": 0.20,
+                "empty_signifier_salience": 0.12,
+                "algorithmic_hypernudge_bypass": 0.0,
+            }),
             "polities": polity_summaries,
         }

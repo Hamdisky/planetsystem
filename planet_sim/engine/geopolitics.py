@@ -19,6 +19,7 @@ class GeopoliticalManager:
                     
         self.unlocked_milestones = set()
         self.milestone_years = {}
+        self.active_wars = set()
         self.news_feed = []
         self.kg = None
 
@@ -89,6 +90,7 @@ class GeopoliticalManager:
                 
                 # War / conflict declaration
                 if new_rel < -60.0 and current_rel >= -60.0:
+                    self.active_wars.add(pair)
                     self.log_event(
                         year, 'war', 'critical',
                         f"Hostilities Erupted! {s1.name} and {s2.name} have entered active border conflict.",
@@ -97,6 +99,7 @@ class GeopoliticalManager:
                     )
                 # Peace treaty
                 elif new_rel > 40.0 and current_rel <= 40.0:
+                    self.active_wars.discard(pair)
                     self.log_event(
                         year, 'peace', 'major',
                         f"Non-Aggression Pact signed between {s1.name} and {s2.name}.",

@@ -83,6 +83,13 @@ class PlanetaryAtmosphere:
         self.mineral_ceiling = 6.0e11
         self.resource_scarcity = 0.0
         self.limiting_factor = "habitat_pods"
+        # Batch 13B: Directed R&D, Physical Material Floor, Jevons Rebound, & Overshoot Multiplier
+        self.material_intensity = 1.0          # epsilon^{mat}_t
+        self.material_floor = 0.14             # epsilon^{floor} > 0
+        self.jevons_rebound = 0.35             # theta_{rebound}
+        self.material_footprint_tons_yr = 0.0  # F^{mat}_t
+        self.eco_overshoot_omega = 1.0         # Omega_{eco} in [0.55, 1.0]
+        self.directed_rd_rate = 0.01           # dA/A = gamma_RD * L_RD / A^(1 - phi)
 
     def update(self, dt, gh_effort, ox_effort, wa_effort, mirror_setting, tech_scale, world):
         """
@@ -307,7 +314,23 @@ class PlanetaryAtmosphere:
         mineral_fill = min(1.0, self.mineral_stock_tons / max(5.0e4, old_h * tons_per_berth * 0.25))
         res_throttle = (headroom ** 0.65) * (0.15 + 0.85 * mineral_fill)
 
-        build_rate = 0.030 * demand_pull * tech_mult * wage_mult * ls_mult * res_throttle
+        # Batch 13B: Directed R&D (Jones/Aghion), Physical Material Floor, Jevons Rebound, & Overshoot Omega_eco
+        phi_rd = 0.55
+        l_rd = max(1.0, float(population) * (0.004 + 0.008 * min(1.0, t_lvl / 4.0)))
+        a_stock = max(1.0, 1.0 + 2.5 * t_lvl)
+        self.directed_rd_rate = float(max(0.002, min(0.18, 0.015 * math.log1p(l_rd) / (a_stock ** (1.0 - phi_rd)))))
+        prev_mat = self.material_intensity
+        self.material_intensity = float(
+            self.material_floor + (self.material_intensity - self.material_floor) * math.exp(-0.22 * self.directed_rd_rate * min(5.0, dt))
+        )
+        cost_saving = max(0.0, prev_mat - self.material_intensity)
+        est_gdp_scale = max(1.0, float(population) * (1.0 + 0.8 * t_lvl))
+        self.material_footprint_tons_yr = float(est_gdp_scale * self.material_intensity * (1.0 + self.jevons_rebound * cost_saving) * 4.5)
+        co2_excess = max(0.0, (self.co2 - 0.12) / 0.50)
+        mat_excess = max(0.0, (self.material_footprint_tons_yr - 5.0e10) / 1.5e11)
+        self.eco_overshoot_omega = float(max(0.55, min(1.0, 1.0 - 0.25 * min(1.0, co2_excess) - 0.20 * min(1.0, mat_excess))))
+
+        build_rate = 0.030 * demand_pull * tech_mult * wage_mult * ls_mult * res_throttle * self.eco_overshoot_omega
         hostile_gap = max(0.0, 0.55 - self.habitability)
         hostility_drag = 1.0 / (1.0 + (old_h / 1.8e7) * hostile_gap)
 
@@ -334,6 +357,14 @@ class PlanetaryAtmosphere:
         self.mineral_stock_tons = max(0.0, self.mineral_stock_tons - net_tons_needed)
         self.habitat_capacity = float(max(20.0, min(2.2e12, old_h + delta_berths)))
         self.last_habitat_growth_rate = (math.log(self.habitat_capacity / old_h) / dt) if self.habitat_capacity > old_h else 0.0
+
+    def home_scarcity_score(self) -> float:
+        """Canonical terrestrial life-support + resource scarcity index in [0, 1]."""
+        o2_def = max(0.0, (0.209 - float(self.oxygen)) / 0.209)
+        h2o_def = max(0.0, (0.50 - float(self.water_liquid)) / 0.50)
+        atmo_scar = 0.50 * (1.0 - float(self.habitability)) + 0.25 * o2_def + 0.25 * h2o_def
+        res_scar = float(getattr(self, "resource_scarcity", 0.0))
+        return float(max(0.0, min(1.0, 0.78 * atmo_scar + 0.22 * res_scar)))
 
         # Update planetary resource scarcity telemetry [0, 1]
         pop_pressure = float(population) / max(36.0, hard_res_cap)

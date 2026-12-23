@@ -201,6 +201,18 @@ class CELSSThermodynamicsEngine:
             self.habitats[bid] = hab
         return self.habitats[bid]
 
+    def inject_external_volatiles(self, n2_kg_per_hab: float, h2o_kg_per_hab: float) -> None:
+        """Routes externally synthesized N2/H2O (e.g. ammonia oxidation in space_economy) through the conservation ledger."""
+        if not self.habitats or (n2_kg_per_hab <= 0.0 and h2o_kg_per_hab <= 0.0):
+            return
+        for hab in self.habitats.values():
+            max_n2_add = max(0.0, hab.population_supported * 560.0 - hab.buffer_n2_kg)
+            actual_n2 = min(n2_kg_per_hab, max_n2_add)
+            actual_h2o = min(h2o_kg_per_hab, hab.population_supported * 400.0)
+            hab.buffer_n2_kg += actual_n2
+            hab.h2o_kg += actual_h2o
+            hab.cumulative_import_input_kg += (actual_n2 + actual_h2o)
+
     def get_isru_dv_discounts(self) -> dict[str, float]:
         """Returns orbital propellant Delta-v discounts per off-world body in [0, 0.42]."""
         return {bid: dep.dv_discount_factor for bid, dep in self.depots.items()}
@@ -267,11 +279,14 @@ class CELSSThermodynamicsEngine:
         states_by_id = {s.id: s for s in states}
 
         # Baseline terrestrial scarcity for polities without off-world exposure
-        o2_def_home = max(0.0, (0.209 - float(atmosphere.oxygen)) / 0.209)
-        h2o_def_home = max(0.0, (0.50 - float(atmosphere.water_liquid)) / 0.50)
-        home_scarcity = float(
-            np.clip(0.50 * (1.0 - float(atmosphere.habitability)) + 0.25 * o2_def_home + 0.25 * h2o_def_home, 0.0, 1.0)
-        )
+        if hasattr(atmosphere, "home_scarcity_score"):
+            home_scarcity = float(atmosphere.home_scarcity_score())
+        else:
+            o2_def_home = max(0.0, (0.209 - float(atmosphere.oxygen)) / 0.209)
+            h2o_def_home = max(0.0, (0.50 - float(atmosphere.water_liquid)) / 0.50)
+            home_scarcity = float(
+                np.clip(0.50 * (1.0 - float(atmosphere.habitability)) + 0.25 * o2_def_home + 0.25 * h2o_def_home, 0.0, 1.0)
+            )
         self.scarcity_by_body["homeworld"] = round(home_scarcity, 4)
 
         polity_offworld_scarcities: dict[int, list[float]] = {s.id: [] for s in states}

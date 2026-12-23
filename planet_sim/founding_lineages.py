@@ -269,7 +269,7 @@ class FoundingLineageEngine:
         temperature_k: float,
         oxygen: float,
         habitat_capacity: float,
-        era_id: str = "stone_kin_band",
+        era_id: str = "outpost_pods",
         tech_unlocked: set[str] | None = None,
         kg: Any | None = None,
     ) -> list[dict[str, Any]]:
@@ -320,8 +320,8 @@ class FoundingLineageEngine:
                 self._global_pop_milestones_hit.add(threshold)
                 leader = max(self.lineages, key=lambda l: l.current_members)
                 era_noun = (
-                    "kin camps" if era_id in ("stone_kin_band", "clan_chiefdom")
-                    else ("settlements" if era_id == "early_agrarian" else "cities")
+                    "outpost pods" if era_id in ("outpost_pods", "domed_enclaves")
+                    else ("settlements" if era_id == "chartered_settlement" else "cities")
                 )
                 ev = self._award_legend(
                     leader,

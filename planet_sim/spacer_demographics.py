@@ -122,6 +122,7 @@ class SpacerDemographicsEngine:
         ideology_engine: Any | None = None,
         orgs_engine: Any | None = None,
         kg: Any | None = None,
+        effective_k: float | None = None,
     ) -> list[dict[str, Any]]:
         events: list[dict[str, Any]] = []
         if dt <= 0:
@@ -138,7 +139,17 @@ class SpacerDemographicsEngine:
         states_by_id = {s.id: s for s in states}
 
         # Homeworld push pressure: instability + crowding + climate discomfort + wage compression
-        K_home = max(1e5, float(atmosphere.carrying_capacity(tech_engine.total_tech_level)))
+        K_home = max(
+            36.0,
+            float(
+                effective_k
+                if effective_k is not None
+                else atmosphere.carrying_capacity(
+                    tech_engine.total_tech_level,
+                    tech_unlocked=tech_engine.unlocked,
+                )
+            ),
+        )
         crowding = float(np.clip(float(sdt_engine.N) / K_home, 0.0, 1.6))
         wage_squeeze = float(np.clip(1.25 - float(sdt_engine.W), 0.0, 1.0))
         climate_push = float(np.clip(1.0 - float(atmosphere.habitability), 0.0, 1.0))
@@ -242,10 +253,11 @@ class SpacerDemographicsEngine:
             cohort.offworld_born_share = float(np.clip(offworld_born_pop / new_pop, 0.02, 0.99))
 
             if migrants_dt > 0:
-                total_tick_migrants += migrants_dt
-                self.cumulative_emigrants += migrants_dt
-                # Deduct emigrants conservatively from macro Homeworld population
-                sdt_engine.N = float(max(1e5, float(sdt_engine.N) - migrants_dt))
+                actual_deduct = min(migrants_dt, max(0.0, float(sdt_engine.N) - 20.0))
+                total_tick_migrants += actual_deduct
+                self.cumulative_emigrants += actual_deduct
+                # Deduct emigrants conservatively from macro Homeworld population (never inflate N)
+                sdt_engine.N = float(max(20.0, float(sdt_engine.N) - actual_deduct))
 
             self.migration_corridors.append({
                 "origin_polity_id": sponsor.id if sponsor else 0,

@@ -118,6 +118,10 @@ class UrbanMorphologyEngine:
         self.city_cache[city.id] = layout
         return layout
 
+    def invalidate_city(self, city_id):
+        """Clears cached street graph & parcel layout when a city floods or relocates."""
+        self.city_cache.pop(city_id, None)
+
     def evaluate_city_morphology(self, city, sea_level, habitability, tech_level, state_stance):
         """
         Runs urbansim MNL land-use allocation on the city's parcels given current

@@ -150,22 +150,38 @@ class RefinementsUI {
         };
         const barEl = document.getElementById('seat-bar-wrap');
         const legEl = document.getElementById('seat-legend');
+        const seatBadge = document.getElementById('inst-seat-count-badge');
         if (barEl && legEl && inst.party_seats) {
-            barEl.innerHTML = '';
-            legEl.innerHTML = '';
-            const totalSeats = Object.values(inst.party_seats).reduce((a, b) => a + b, 0) || 21;
-            for (const [party, seats] of Object.entries(inst.party_seats)) {
-                const seg = document.createElement('div');
-                seg.style.width = `${(seats / totalSeats) * 100}%`;
-                seg.style.background = partyColors[party] || '#64748b';
-                seg.title = `${party}: ${seats} seats`;
-                barEl.appendChild(seg);
-
-                const item = document.createElement('div');
-                const inCoal = (inst.governing_coalition || []).includes(party);
-                item.innerHTML = `<span class="seat-dot" style="background:${partyColors[party]}"></span>${party.split('-')[0]}: <b>${seats}</b> ${inCoal ? '★' : ''}`;
-                legEl.appendChild(item);
+            const sumSeats = Object.values(inst.party_seats).reduce((a, b) => a + b, 0);
+            const totalSeats = inst.total_seats || sumSeats || 21;
+            const targetSeats = inst.target_seats || totalSeats;
+            const maj = Math.floor(totalSeats / 2) + 1;
+            const constType = inst.amendment_procedure === 'uncodified' ? 'Uncodified' : 'Codified';
+            if (seatBadge) {
+                seatBadge.textContent = `${totalSeats} seats (tgt ${targetSeats}) · maj ${maj} · ${constType}`;
             }
+            if (window.SimShared && window.SimShared.renderSeatBar) {
+                window.SimShared.renderSeatBar(barEl, legEl, inst.party_seats, totalSeats, inst.governing_coalition);
+            }
+        }
+
+        // Batch 13C: State Power, Narrow Corridor, 'Asabiyyah & Democratic Guardrails
+        const pdBox = document.getElementById('inst-political-13c-box');
+        const pd = state.institutions.political_dynamics_13c;
+        if (pdBox && pd) {
+            const nc = String(pd.narrow_corridor_regime || 'shackled').replace(/_/g, ' ').toUpperCase();
+            const ncCol = pd.narrow_corridor_regime === 'shackled' ? '#34d399' : (pd.narrow_corridor_regime === 'despotic' ? '#f43f5e' : '#fbbf24');
+            const jt = pd.jabri_triad || {};
+            const mc = pd.municipalist_commons || {};
+            const corrCol = (pd.corruption_stage || 1) >= 3 ? '#f43f5e' : ((pd.corruption_stage || 1) === 2 ? '#fbbf24' : '#34d399');
+            pdBox.innerHTML =
+                `Narrow Corridor: <b style="color:${ncCol}">${nc}</b> | Speed: <b style="color:#c084fc">${String(pd.constitutional_speed_mode || 'veto_heavy').replace(/_/g, ' ')}</b><br>` +
+                `3-Pillar (S/L/A): <b style="color:#38bdf8">${pd.state_capacity_S} / ${pd.rule_of_law_L} / ${pd.accountability_A}</b> | Mobilization M: <b>${pd.societal_mobilization_M}</b><br>` +
+                `'Aṣabiyyah: <b style="color:#34d399">${pd.asabiyyah_cohesion}</b> | Bennabi: <b>${pd.bennabi_synthesis}</b> | Triad Q/G/A: <b>${jt.qabila ?? 0}/${jt.ghanima ?? 0}/${jt.aqida ?? 0}</b><br>` +
+                `Corruption: <b style="color:${corrCol}">${pd.corruption_index} (Stage ${pd.corruption_stage})</b> | Rel. Autonomy: <b>${pd.relative_autonomy}</b><br>` +
+                `Guardrails (T_mut / F_inst): <b style="color:#38bdf8">${pd.mutual_toleration} / ${pd.institutional_forbearance}</b> | Eco Mask: <b>${pd.ecological_masking_risk}</b><br>` +
+                `Reserve Priv/Run: <b style="color:#fbbf24">${pd.reserve_privilege_index} / ${pd.reserve_run_risk}</b> | Modality: <b>${String(pd.imperial_modality || '').replace(/_/g, ' ')}</b><br>` +
+                `Municipalism: Part.Budget <b>${mc.participatory_budgeting ? 'ON' : 'OFF'}</b> · Mandates <b>${mc.bound_mandates ? 'ON' : 'OFF'}</b> · Pluri Veto <b>${pd.asymmetrical_plurinational_veto ? 'ON' : 'OFF'}</b>`;
         }
 
         // Last Roll Call Vote
@@ -307,13 +323,14 @@ class RefinementsUI {
         fetch(`/api/knowledge/lineage/${eventId}`)
             .then(r => r.json())
             .then(data => {
-                // Switch to Courts & KG tab automatically so user sees provenance
-                document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
-                document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
-                const btn = document.querySelector('.tab-btn[data-tab="tab-courts"]');
-                const pane = document.getElementById('tab-courts');
-                if (btn) btn.classList.add('active');
-                if (pane) pane.classList.add('active');
+                // Switch to Courts & KG tab via BranchedMenu so sidebar highlight & pane stay synced
+                if (window.app && window.app.branchedMenu && typeof window.app.branchedMenu.select === 'function') {
+                    window.app.branchedMenu.select('tab-courts');
+                } else {
+                    document.querySelectorAll('.tab-pane').forEach(p => p.classList.remove('active'));
+                    const pane = document.getElementById('tab-courts');
+                    if (pane) pane.classList.add('active');
+                }
 
                 const box = document.getElementById('kg-lineage-tree');
                 if (box && data.lineage) {
@@ -503,6 +520,18 @@ class RefinementsUI {
         if (syEl) syEl.textContent = ideo.syncretism_count;
         if (rpEl) rpEl.textContent = ideo.constitutional_rupture_count;
 
+        // Batch 13C: Gramsci / Hall / Laclau Hegemonic Articulation
+        const artBox = document.getElementById('ideo-articulation-13c-box');
+        const art = ideo.articulation_13c;
+        if (artBox && art) {
+            const modeStr = String(art.hegemony_mode || 'war_of_position').replace(/_/g, ' ').toUpperCase();
+            artBox.innerHTML =
+                `Hegemony Mode: <b style="color:#c084fc">${modeStr}</b><br>` +
+                `Equivalential Chain: <b style="color:#38bdf8">${art.equivalential_chain_strength}</b> | ` +
+                `Empty Signifier: <b style="color:#fbbf24">${art.empty_signifier_salience}</b><br>` +
+                `Algorithmic Hypernudge Bypass: <b style="color:${(art.algorithmic_hypernudge_bypass || 0) > 0.4 ? '#f43f5e' : '#34d399'}">${art.algorithmic_hypernudge_bypass}</b>`;
+        }
+
         const pData = ideo.polities && (ideo.polities[String(this.selectedIdeoStateId)] || ideo.polities[0]);
         if (!pData) return;
 
@@ -568,7 +597,7 @@ class RefinementsUI {
 
     queryFactionConcepts(factionId, factionName) {
         const out = document.getElementById('ideo-corpus-results');
-        if (out) out.innerHTML = '<span style="color:#38bdf8">Querying 21,000-concept vector space...</span>';
+        if (out) out.innerHTML = '<span style="color:#38bdf8">Querying prior concept vector space...</span>';
         fetch('/api/prior/query', {
             method: 'POST',
             headers: { 'Content-Type': 'application/json' },
@@ -829,6 +858,20 @@ class RefinementsUI {
             lawSum.innerHTML = `Kessler Debris: <b style="color:${law.kessler_debris_index > 0.45 ? '#f43f5e' : '#34d399'}">${law.kessler_debris_index}</b> `
                 + `(${law.kessler_liability_convention ? 'Strict Liability Active' : 'Unregulated'}) | `
                 + `Forum-Shops: <b>${law.forum_shopping_count}</b> | Ultra Vires: <b style="color:#c084fc">${law.ultra_vires_ruling_count}</b> | Secessions: <b style="color:#f43f5e">${law.independence_count}</b>`;
+        }
+
+        // Batch 13C: Legal Pluralism & Stone Ecosystem Legal Standing
+        const law13Box = document.getElementById('solar-law-13c-box');
+        const l13 = law && law.legal_pluralism_13c;
+        if (law13Box && l13) {
+            const pc = l13.procedural_courts || {};
+            const cd = l13.colonial_dualism || {};
+            const es = l13.ecosystem_standing || {};
+            law13Box.innerHTML =
+                `Stone Ecosystem Standing (SAT): <b style="color:${es.standing_granted ? '#34d399' : '#f43f5e'}">${es.standing_granted ? 'GRANTED' : 'DENIED'}</b> ` +
+                `(Guardianship: <b>${es.guardianship_active ? 'YES' : 'NO'}</b> · Injunction: <b>${es.injunction_power ? 'YES' : 'NO'}</b>)<br>` +
+                `Procedural Courts: Qāḍī <b>${pc.qadi_autonomy ?? 0}</b> · Muḥtasib <b>${pc.muhtasib_market_oversight ?? 0}</b> · Maẓālim <b>${pc.mazalim_executive_equity ?? 0}</b><br>` +
+                `Colonial Dualism: Bifurcation <b>${cd.bifurcation_index ?? 0}</b> · Repugnancy Overrides: <b style="color:#fbbf24">${cd.repugnancy_overrides ?? 0}</b>`;
         }
 
         const lawBox = document.getElementById('solar-law-box');

@@ -31,6 +31,15 @@ class MacroEconUI {
                 }
             });
         }
+        const eqFilter = document.getElementById('equations-filter-input');
+        if (eqFilter) {
+            eqFilter.addEventListener('input', (e) => {
+                this.eqFilterQuery = String(e.target.value || '').trim().toLowerCase();
+                if (window.app && window.app.currentState && window.app.currentState.macro) {
+                    this.updateEquationsTab(window.app.currentState.macro);
+                }
+            });
+        }
     }
 
     update(state) {
@@ -46,6 +55,27 @@ class MacroEconUI {
         if (state.institutions) {
             this.updateOneWorldParliament(state.institutions);
         }
+        this.updateWeatherAndBiophysical(state);
+    }
+
+    updateWeatherAndBiophysical(state) {
+        const box = document.getElementById('terra-weather-gcm-readout');
+        if (!box) return;
+        const wx = state.weather || {};
+        const res = state.resources || {};
+        const cyclones = Number(wx.active_cyclones || 0);
+        const cloudPct = (Number(wx.avg_cloud_cover || 0) * 100).toFixed(0);
+        const maxWind = Number(wx.max_wind_speed || 0).toFixed(1);
+        const stormPk = Number(wx.peak_storm_intensity || 0).toFixed(2);
+        const lightPk = Number(wx.peak_lightning || 0).toFixed(2);
+        const scarcity = Number(res.resource_scarcity || 0).toFixed(2);
+        const lim = String(res.limiting_factor || 'none').replace(/_/g, ' ');
+        box.innerHTML =
+            `Grid: <b style="color:#38bdf8">${wx.lon_res || 128}×${wx.lat_res || 64}</b> | ` +
+            `Cyclones: <b style="color:${cyclones > 0 ? '#fbbf24' : '#94a3b8'}">${cyclones}</b> | ` +
+            `Clouds: <b>${cloudPct}%</b><br>` +
+            `Max Wind: <b style="color:#34d399">${maxWind}</b> | Storm Peak: <b>${stormPk}</b> | Lightning: <b>${lightPk}</b><br>` +
+            `Resource Scarcity: <b style="color:${scarcity > 0.5 ? '#f43f5e' : '#34d399'}">${scarcity}</b> | Limiting: <b style="color:#c084fc">${lim}</b>`;
     }
 
     updateEconomyMacroSection(m) {
@@ -114,6 +144,42 @@ class MacroEconUI {
                 });
                 rateSel.value = cur;
             }
+        }
+
+        // Batch 13A/13B: Sufficiency Welfare, Piketty/Slanina Inequality, Ising Crisis & Hornborg Ledger
+        const b13Box = document.getElementById('econ-batch13b-box');
+        const d13 = m.diagnostics_13a || {};
+        if (b13Box) {
+            const bl = d13.biophysical_trade_ledger || {};
+            const gini = Number(d13.gini_proxy || 0);
+            const ising = Number(d13.ising_sentiment || 0);
+            const top1 = (Number(d13.wealth_top1_share || 0) * 100).toFixed(1);
+            const top10 = (Number(d13.wealth_top10_share || 0) * 100).toFixed(1);
+            b13Box.innerHTML =
+                `Sufficiency Welfare: <b style="color:#34d399">${Number(d13.sufficiency_welfare_index || 0).toFixed(3)}</b> | ` +
+                `Gini: <b style="color:${gini > 0.48 ? '#f43f5e' : '#fbbf24'}">${gini.toFixed(3)}</b> (Top 1%: <b>${top1}%</b> · 10%: <b>${top10}%</b>)<br>` +
+                `Piketty α_eff: <b style="color:#38bdf8">${Number(d13.planet_alpha_eff || 0.36).toFixed(3)}</b> | ` +
+                `β (K/Y): <b>${Number(d13.planet_beta_ratio || 0).toFixed(2)}</b> | ` +
+                `Inheritance b: <b>${Number(d13.planet_inheritance_b || 0).toFixed(3)}</b><br>` +
+                `Care Stock Ψ: <b style="color:#34d399">${Number(d13.planet_care_stock || 1).toFixed(3)}</b> | ` +
+                `Cloud Rent: <b style="color:#c084fc">${(Number(d13.planet_cloud_rent || 0) * 100).toFixed(1)}%</b> | ` +
+                `Ising ⟨S⟩: <b style="color:${ising < -0.25 ? '#f43f5e' : '#38bdf8'}">${ising >= 0 ? '+' : ''}${ising.toFixed(3)}</b><br>` +
+                `Hornborg P→C: Exergy <b>${Number(bl.net_exergy_tj || 0).toFixed(1)}</b> · Land <b>${Number(bl.net_embodied_land_ha || 0).toFixed(1)}</b> · Labor <b>${Number(bl.net_labor_years || 0).toFixed(1)}</b> (${bl.unequal_exchange_edges || 0} UE edges)`;
+        }
+
+        // Batch 13C: Urban Scaling (Bettencourt), Ashby Variety, Kuramoto, Sterman & Ghost Work
+        const s13Box = document.getElementById('econ-systems13c-box');
+        const sys13 = m.systems_13c || {};
+        if (s13Box) {
+            const def = Number(sys13.ashby_variety_deficit || 0);
+            const sing = Number(sys13.singularity_pressure || 0);
+            s13Box.innerHTML =
+                `Kuramoto Sync R: <b style="color:#38bdf8">${Number(sys13.kuramoto_sync_R || 0).toFixed(3)}</b> | ` +
+                `Singularity Pressure t_c: <b style="color:${sing > 0.65 ? '#f43f5e' : '#fbbf24'}">${sing.toFixed(3)}</b><br>` +
+                `Ashby Variety: Reg <b>${Number(sys13.ashby_regulator_bits || 0).toFixed(2)}</b> / Dist <b>${Number(sys13.ashby_disturbance_variety || 0).toFixed(2)}</b> bits ` +
+                `(Deficit: <b style="color:${def > 0 ? '#f43f5e' : '#34d399'}">${def.toFixed(2)}</b>)<br>` +
+                `Sterman Vintage Lag: <b>${Number(sys13.capital_vintage_lag_yr || 0).toFixed(1)} yr</b> (Disp ${Number(sys13.vintage_displacement_lag || 0).toFixed(3)}) | ` +
+                `Ghost Work: <b style="color:#c084fc">${(Number(sys13.ghost_work_share || 0) * 100).toFixed(1)}%</b>`;
         }
     }
 
@@ -260,8 +326,13 @@ class MacroEconUI {
     updateEquationsTab(m) {
         const box = document.getElementById('equations-live-list');
         if (!box || !m.live_equations) return;
+        const q = (this.eqFilterQuery || '').trim().toLowerCase();
         box.innerHTML = '';
         m.live_equations.forEach(eq => {
+            if (q) {
+                const hay = `${eq.title} ${eq.formula} ${Object.keys(eq.variables || {}).join(' ')}`.toLowerCase();
+                if (!hay.includes(q)) return;
+            }
             const card = document.createElement('div');
             card.style.cssText = 'background:#090e17;border:1px solid #1e293b;border-left:3px solid #38bdf8;border-radius:6px;padding:7px 9px;';
             const varsHtml = Object.entries(eq.variables || {}).map(([vk, vv]) => `
@@ -294,6 +365,12 @@ class MacroEconUI {
 
         const nameEl = document.getElementById('ow-gov-name');
         if (nameEl) nameEl.textContent = `${ow.name} (Est. Yr ${ow.formed_year ?? 0})`;
+        const chokeEl = document.getElementById('ow-chokepoint-badge');
+        if (chokeEl) {
+            const regulated = Boolean(ow.chokepoint_authority);
+            chokeEl.textContent = regulated ? 'Chokepoints Regulated' : 'Chokepoints Unregulated';
+            chokeEl.className = `badge-pill ${regulated ? 'badge-green' : 'badge-amber'}`;
+        }
         const coalEl = document.getElementById('ow-coalition-list');
         if (coalEl) coalEl.textContent = (ow.governing_coalition || []).join(' + ') || 'Grand Coalition';
 
@@ -305,19 +382,18 @@ class MacroEconUI {
         };
         const barEl = document.getElementById('ow-seat-bar-wrap');
         const legEl = document.getElementById('ow-seat-legend');
+        const owSeatBadge = document.getElementById('ow-seat-count-badge');
         if (barEl && legEl && ow.party_seats) {
-            barEl.innerHTML = '';
-            legEl.innerHTML = '';
-            const tot = Object.values(ow.party_seats).reduce((a, b) => a + b, 0) || 100;
-            for (const [party, seats] of Object.entries(ow.party_seats)) {
-                const seg = document.createElement('div');
-                seg.style.width = `${(seats / tot) * 100}%`;
-                seg.style.background = partyColors[party] || '#64748b';
-                seg.title = `${party}: ${seats} / ${tot} federal seats`;
-                barEl.appendChild(seg);
-                const item = document.createElement('div');
-                item.innerHTML = `<span class="seat-dot" style="background:${partyColors[party] || '#64748b'}"></span>${party.split('-')[0]}: <b>${seats}</b>`;
-                legEl.appendChild(item);
+            if (window.SimShared && window.SimShared.renderSeatBar) {
+                const { tot, maj } = window.SimShared.renderSeatBar(barEl, legEl, ow.party_seats, ow.total_seats, ow.governing_coalition);
+                if (owSeatBadge) owSeatBadge.textContent = `${tot} seats · maj ${maj}`;
+            } else {
+                barEl.innerHTML = '';
+                legEl.innerHTML = '';
+                const sumSeats = Object.values(ow.party_seats).reduce((a, b) => a + b, 0);
+                const tot = ow.total_seats || sumSeats || 21;
+                const maj = Math.floor(tot / 2) + 1;
+                if (owSeatBadge) owSeatBadge.textContent = `${tot} seats · maj ${maj}`;
             }
         }
     }

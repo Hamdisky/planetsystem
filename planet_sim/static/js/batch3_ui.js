@@ -45,7 +45,29 @@ class Batch3UI {
 
         this._bindEvents();
         this._bindScaleButtons();
+        this._bindFilterSelects();
         this.refreshWorldList();
+    }
+
+    _bindFilterSelects() {
+        const ids = [
+            'econ-scope-filter',
+            'econ-planet-limit',
+            'econ-settlement-limit',
+            'clio-planet-metric',
+            'clio-planet-limit',
+            'clio-settlement-metric',
+            'clio-settlement-limit',
+        ];
+        ids.forEach(id => {
+            const el = document.getElementById(id);
+            if (!el) return;
+            el.addEventListener('change', () => {
+                if (window.app && window.app.currentState && window.app.currentState.economy) {
+                    this.updateEconomyUI(window.app.currentState.economy);
+                }
+            });
+        });
     }
 
     _bindScaleButtons() {

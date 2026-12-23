@@ -498,6 +498,19 @@ class OrgsAndGeniusesEngine:
 
         self._seed_initial_organizations(states)
 
+    def __getstate__(self) -> dict[str, Any]:
+        st = self.__dict__.copy()
+        st["prior"] = None
+        return st
+
+    def __setstate__(self, state: dict[str, Any]) -> None:
+        self.__dict__.update(state)
+        if self.prior is None:
+            try:
+                self.prior = get_prior_space()
+            except Exception:
+                self.prior = None
+
     def _seed_initial_organizations(self, states: list[Any]) -> None:
         archetype_keys = list(ORG_ARCHETYPES.keys())
         for idx, arch_key in enumerate(archetype_keys):

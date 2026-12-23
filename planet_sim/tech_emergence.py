@@ -561,9 +561,9 @@ class CombinatorialTechEngine:
             for g in orgs_engine.geniuses.values():
                 if not g.active:
                     continue
-                if g.domain == "systems_science" and (data["kind"] == "principle" or data["branch"] in ("energy", "space", "bio")):
+                if g.domain in ("systems_scientist", "natural_philosopher") and (data["kind"] == "principle" or data["branch"] in ("energy", "space", "bio")):
                     genius_mult += 0.28 * g.breakthrough_power
-                elif g.domain == "critical_tech" and data["branch"] in ("comp", "mats"):
+                elif g.domain in ("political_economist", "macroeconomist", "systems_scientist") and data["branch"] in ("comp", "mats"):
                     genius_mult += 0.22 * g.breakthrough_power
 
         return float(cost_weight * bottleneck_mult * ip_mult * genius_mult), best_tag

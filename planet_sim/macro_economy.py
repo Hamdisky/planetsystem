@@ -259,6 +259,19 @@ class SettlementMacroState:
     convergence_boost: float = 0.0     # Barro/Solow frontier tech-diffusion catch-up
     discount_band_status: str = "ideal"  # ideal | below_ideal | crisis_overshoot
 
+    # Batch 13B: CES, Social Reproduction, Cloud Rent, Piketty, Goodwin, Cusp/Ising
+    ces_rho: float = 0.25              # CES substitution param -> sigma_s = 1/(1-rho) = 1.33 > 1
+    alpha_eff: float = 0.36            # Endogenous capital income share
+    care_stock_psi: float = 0.85       # Depletable social-reproduction / care stock Psi_{s,t}
+    cloud_rent_share: float = 0.0      # Terrestrial Cloud Capital / Cloud Rent (Era 2+)
+    beta_capital_ratio: float = 2.5    # Piketty beta = K / Y
+    inheritance_flow_b: float = 0.06   # Piketty b = mu_death * m * beta
+    employment_v: float = 0.90         # Goodwin employment rate v_s
+    wage_share_u: float = 0.64         # Goodwin wage share u_s = 1 - alpha_eff
+    mpc_local: float = 0.72            # Distributional MPC_s(u_s)
+    cusp_discriminant: float = 1.0     # Cardano D_cusp = 8*b^3 - 27*a^2
+    sufficiency_welfare: float = 0.5   # Saturated human welfare index
+
     # 16-Sector Value-Added GDP & Ricardian Comparative Advantage
     sector_gdps: dict[str, float] = field(default_factory=dict)
     unlocked_sectors: list[str] = field(default_factory=list)
@@ -266,6 +279,10 @@ class SettlementMacroState:
     resource_endowment: dict[str, float] = field(default_factory=dict)
     composite_utility: float = 0.0
     history: list[dict[str, float]] = field(default_factory=list)
+
+    @property
+    def ces_sigma(self) -> float:
+        return round(1.0 / max(0.05, 1.0 - self.ces_rho), 2)
 
     def to_dict(self) -> dict[str, Any]:
         return {
@@ -299,6 +316,17 @@ class SettlementMacroState:
                 "markup_mu": round(self.markup_mu, 3),
                 "capital_return_r_pct": round(self.capital_return_r * 100.0, 2),
                 "r_minus_g_pct": round(self.r_minus_g * 100.0, 2),
+                "alpha_eff": round(self.alpha_eff, 3),
+                "ces_sigma": round(1.0 / max(0.05, 1.0 - self.ces_rho), 2),
+                "care_stock_psi": round(self.care_stock_psi, 3),
+                "cloud_rent_share": round(self.cloud_rent_share, 3),
+                "beta_capital_ratio": round(self.beta_capital_ratio, 2),
+                "inheritance_flow_b": round(self.inheritance_flow_b, 3),
+                "employment_v": round(self.employment_v, 3),
+                "wage_share_u": round(self.wage_share_u, 3),
+                "mpc_local": round(self.mpc_local, 3),
+                "cusp_discriminant": round(self.cusp_discriminant, 4),
+                "sufficiency_welfare": round(self.sufficiency_welfare, 3),
             },
             "fiscal": {
                 "elite_prudence": round(self.elite_prudence, 2),
@@ -431,6 +459,22 @@ class MacroEconomyEngine:
         self._logged_events: set[str] = set()
         self.live_equations: list[dict[str, Any]] = []
 
+        # Batch 13B: Slanina Kinetic Wealth Pool (40 representative agents), Bornholdt Ising 5x5 Lattice, & Mobility Gate
+        self.wealth_agents: np.ndarray = np.linspace(0.4, 2.2, 40, dtype=np.float64)
+        self.wealth_gini_emergent: float = 0.28
+        self.wealth_top1_share: float = 0.08
+        self.wealth_top10_share: float = 0.28
+        self.ising_spins: np.ndarray = self.rng.choice([-1, 1], size=(5, 5)).astype(np.int8)
+        self.ising_strat: np.ndarray = self.rng.choice([-1, 1], size=(5, 5)).astype(np.int8)
+        self.ising_sentiment: float = 0.0
+        self.intl_labor_mobility: float = 0.02   # gamma_{L,intl} ~ 0 (Amin/Krugman cross-border immobility)
+        self.intra_labor_mobility: float = 0.24  # gamma_L > 0 within regions
+        self.planet_care_stock: float = 0.85
+        self.planet_cloud_rent: float = 0.0
+        self.planet_inheritance_b: float = 0.05
+        self.planet_alpha_eff: float = 0.36
+        self.planet_beta_ratio: float = 2.5
+
         self._recompute_category_weights(self.planet_unlocked_sectors)
 
     # -------------------------------------------------------------------------
@@ -497,7 +541,6 @@ class MacroEconomyEngine:
 
         tot = sum(raw_w.values()) or 1.0
         norm_w = {cid: v / tot for cid, v in raw_w.items()}
-        self.planet_category_weights = norm_w
         return norm_w
 
     def _ensure_settlement(
@@ -735,6 +778,120 @@ class MacroEconomyEngine:
         self.recent_arbitrage_flows = self.recent_arbitrage_flows[:18]
         self.total_settlement_trade_volume = round(tot_vol, 3)
 
+        # --- Batch 13A/13B: Hornborg Biophysical Trade Ledger & Amin Unequal Exchange ---
+        # Tracks embodied land (ha), exergy (TJ), labor-years, and unequal-exchange edges
+        # along solved LP trade edges using live CES/Cloud-Rent wage divergence.
+        land_factor = {"agri": 14.0, "mining": 4.5, "mfg": 2.2, "services": 0.9}
+        exergy_factor = {"agri": 1.2, "mining": 5.8, "mfg": 4.2, "services": 0.7}
+        net_land = 0.0
+        net_exergy = 0.0
+        net_labor = 0.0
+        ue_edges = 0
+        for e_idx, (src, dst, bundle, _margin, _) in enumerate(edges):
+            fl = float(flows[e_idx])
+            if fl <= 1e-4:
+                continue
+            src_w = max(0.15, src.mpl_real_wage)
+            dst_w = max(0.15, dst.mpl_real_wage)
+            src_a = max(0.25, src.productivity_a)
+            dst_a = max(0.25, dst.productivity_a)
+            # Amin Unequal Exchange test: (w_core / w_periph) > (a_core / a_periph)
+            if dst_w >= src_w:
+                core_w, per_w, core_a, per_a, direction = dst_w, src_w, dst_a, src_a, 1.0
+            else:
+                core_w, per_w, core_a, per_a, direction = src_w, dst_w, src_a, dst_a, -1.0
+            w_ratio = core_w / max(0.10, per_w)
+            a_ratio = core_a / max(0.10, per_a)
+            ue_gap = max(0.0, w_ratio - a_ratio)
+            if ue_gap > 0.02:
+                ue_edges += 1
+            # Combine wage asymmetry + cloud-rent wedge + unequal-exchange gap
+            cloud_wedge = abs(dst.cloud_rent_share - src.cloud_rent_share)
+            asym = float(np.clip(0.22 * (w_ratio - 1.0) + 0.35 * ue_gap + 0.40 * cloud_wedge + 0.04, 0.04, 0.90))
+            # Convert M Cr flow -> k Cr physical scale so early-era & late-era biophysical transfers are legible
+            fl_k = fl * 1000.0
+            net_land += direction * fl_k * land_factor.get(bundle, 2.0) * asym
+            net_exergy += direction * fl_k * exergy_factor.get(bundle, 2.0) * asym
+            net_labor += direction * fl_k * (1.0 / max(0.15, per_w)) * asym
+        self.biophysical_trade_ledger = {
+            "net_embodied_land_ha": round(net_land, 2),
+            "net_exergy_tj": round(net_exergy, 2),
+            "net_labor_years": round(net_labor, 2),
+            "unequal_exchange_edges": ue_edges,
+            "active_edges": len(self.recent_arbitrage_flows),
+        }
+
+    # -------------------------------------------------------------------------
+    # Batch 13B Inter-Tick Nonconvex Modules (Ising Sentiment & Slanina Wealth)
+    # -------------------------------------------------------------------------
+
+    def _step_bornholdt_ising(self) -> float:
+        """
+        Lightweight 5x5 Bornholdt Ising market-spin update:
+          h_i(t) = J * sum_{j in VN(i)} S_j(t) - alpha_spin * C_i(t) * <S>
+        Returns bounded global sentiment magnetization <S> in [-1, 1].
+        """
+        J, alpha_spin = 0.65, 1.15
+        mag = float(np.mean(self.ising_spins))
+        # Vectorized Von Neumann 4-neighbor sum with periodic boundaries
+        nb = (
+            np.roll(self.ising_spins, 1, axis=0)
+            + np.roll(self.ising_spins, -1, axis=0)
+            + np.roll(self.ising_spins, 1, axis=1)
+            + np.roll(self.ising_spins, -1, axis=1)
+        )
+        h = J * nb - alpha_spin * self.ising_strat * mag
+        # Probabilistic spin flip via logistic Glauber probability
+        prob_pos = 1.0 / (1.0 + np.exp(-np.clip(2.0 * h, -12.0, 12.0)))
+        u_rand = self.rng.random(self.ising_spins.shape)
+        self.ising_spins = np.where(u_rand < prob_pos, 1, -1).astype(np.int8)
+        # Occasional strategy switch (fundamentalist <-> chartist)
+        flip_c = self.rng.random(self.ising_strat.shape) < 0.08
+        self.ising_strat = np.where(flip_c, -self.ising_strat, self.ising_strat).astype(np.int8)
+        self.ising_sentiment = float(np.mean(self.ising_spins))
+        return self.ising_sentiment
+
+    def _step_slanina_wealth(self, dt: float, r_base: float, w_base: float, prog_tax: float) -> tuple[float, float, float]:
+        """
+        Inter-tick Slanina non-conservative kinetic wealth exchange + Piketty portfolio-size
+        return compounding r(v_i) + progressive wealth tax tau_w(v_i) across 40 agents.
+        Returns (gini, top1_share, top10_share).
+        """
+        v = self.wealth_agents
+        n = len(v)
+        eps = float(np.clip(0.012 * min(2.0, dt), 0.001, 0.03))
+        # 12 random pairwise Slanina exchanges
+        idx = self.rng.permutation(n)
+        for p in range(0, min(n - 1, 24), 2):
+            i, j = int(idx[p]), int(idx[p + 1])
+            bi = 0.22 if i < n // 2 else 0.34
+            bj = 0.22 if j < n // 2 else 0.34
+            vi, vj = v[i], v[j]
+            v[i] = max(0.02, (1.0 - bi + eps) * vi + bj * vj)
+            v[j] = max(0.02, bi * vi + (1.0 - bj + eps) * vj)
+
+        # Portfolio-size return gradient r(v_i) + progressive wealth tax tau_w(v_i) + wage income
+        v_mean = float(np.mean(v)) or 1.0
+        rel_v = v / v_mean
+        r_i = np.clip(r_base + 0.018 * np.log1p(rel_v), -0.03, 0.25)
+        tau_i = np.clip(prog_tax * np.maximum(0.0, rel_v - 1.2) * 0.08, 0.0, 0.06)
+        step_scale = min(1.5, dt)
+        v = np.maximum(0.02, v * (1.0 + (r_i - tau_i) * step_scale) + max(0.05, w_base) * 0.12 * step_scale)
+        # Re-normalize mean to prevent float overflow over 50k years while preserving exact distribution!
+        v = v / max(1e-4, float(np.mean(v)))
+        self.wealth_agents = v
+
+        vs = np.sort(v)
+        tot = float(np.sum(vs)) or 1.0
+        ranks = np.arange(1, n + 1, dtype=np.float64)
+        gini = float(np.clip((2.0 * np.sum(ranks * vs)) / (n * tot) - (n + 1.0) / n, 0.05, 0.92))
+        top1 = float(vs[-1] / tot)
+        top10 = float(np.sum(vs[-max(1, n // 10):]) / tot)
+        self.wealth_gini_emergent = gini
+        self.wealth_top1_share = top1
+        self.wealth_top10_share = top10
+        return gini, top1, top10
+
     # -------------------------------------------------------------------------
     # Master Tick Step
     # -------------------------------------------------------------------------
@@ -772,21 +929,26 @@ class MacroEconomyEngine:
             events.append({"type": "economy", "severity": "major", "causes": ["constitutional_moment"], "msg": msg})
 
         # Genius breakthroughs across all fields directly boost Tech/Variety productivity!
-        genius_count = len(getattr(orgs_geniuses, "geniuses", [])) if orgs_geniuses else 0
+        _g_dict = getattr(orgs_geniuses, "geniuses", {}) if orgs_geniuses else {}
+        _g_iter = _g_dict.values() if isinstance(_g_dict, dict) else _g_dict
+        active_geniuses = [g for g in _g_iter if getattr(g, "breakthrough_triggered", True)]
+        genius_count = len(active_geniuses)
         econ_genius_count = sum(
-            1 for g in (getattr(orgs_geniuses, "geniuses", []) if orgs_geniuses else [])
+            1 for g in active_geniuses
             if getattr(g, "domain", "") in ("political_economist", "macroeconomist")
         )
         genius_variety_boost = 1.0 + 0.14 * genius_count + 0.18 * econ_genius_count
 
-        # 1. Gather all active dry settlements across Qamar & Off-World Colonies
+        # 1. Gather all active dry settlements across Qamar & Off-World Colonies (and sync metadata / prune abandoned)
         state_by_id = {s.id: s for s in world.states}
         active_settlements: list[SettlementMacroState] = []
+        active_home_ids: set[str] = set()
 
         for c in world.cities:
             if getattr(c, "abandoned", False):
                 continue
             sid = f"hamdi-{c.id}"
+            active_home_ids.add(sid)
             st = state_by_id.get(c.state_id)
             s_obj = self._ensure_settlement(
                 sid=sid, name=c.name, body_id="homeworld", body_name="Qamar",
@@ -794,12 +956,18 @@ class MacroEconomyEngine:
                 lon=getattr(c, "lon", 0.5), lat=getattr(c, "lat", 0.0),
                 metal_rich=0.65, vol_rich=0.70,
             )
+            # Propagate renames (Ecumenopolis District) & state relocations after flooding (D-01)
+            s_obj.name = c.name
+            s_obj.state_id = c.state_id
             s_obj.population = max(1.0, float(c.population))
             s_obj._dev_local = float(c.development)
             s_obj._psi_local = float(st.instability) if st else psi_global
             s_obj._tau_local = 0.0
             s_obj._eroi_src = float(max(2.5, 4.5 + 3.2 * t_lvl + (4.0 if "fusion" in unlocked_tech else 0.0)))
             active_settlements.append(s_obj)
+        # Prune frozen abandoned homeworld settlements so they cannot distort KPIs or become lead_s
+        for old_sid in [k for k, v in self.settlements.items() if v.body_id == "homeworld" and k not in active_home_ids]:
+            del self.settlements[old_sid]
 
         for bid, col in solar_system.colonies.items():
             body = solar_system.bodies.get(bid)
@@ -893,22 +1061,38 @@ class MacroEconomyEngine:
             endow_mean = sum(s.resource_endowment.values()) / 4.0
             base_a = eroi_factor * edu_factor * variety_factor * (0.75 + 0.35 * endow_mean) * s.density_mult
 
-            # Solow/Barro conditional convergence ("miracle growth" catch-up toward frontier)
+            # Solow/Barro conditional convergence ("miracle growth") gated by labor immobility
             trade_open = float(np.clip((s.X + s.M) / max(1e-3, s.gdp_real), 0.0, 0.8))
             a_gap = max(0.0, (frontier_a - s.productivity_a) / max(0.5, frontier_a))
-            absorb_cap = float(np.clip(0.25 + 0.55 * s.education_index + 0.40 * trade_open, 0.1, 1.0)) * max(0.2, 1.0 - 0.65 * min(1.2, l_psi))
+            mob_gate = self.intra_labor_mobility if s.body_id == "homeworld" else self.intl_labor_mobility
+            absorb_cap = float(np.clip(0.22 + 0.50 * s.education_index + 0.35 * trade_open + 0.25 * mob_gate, 0.1, 1.0)) * max(0.2, 1.0 - 0.65 * min(1.2, l_psi))
             s.convergence_boost = float(0.28 * a_gap * absorb_cap)
-            s.productivity_a = float(max(0.35, base_a * (1.0 + s.convergence_boost)))
 
-            # 3C. Per-Capita Cobb-Douglas Production & Capital Accumulation
-            # Calibrated work hours theta from intratemporal labor supply (concave utility vs convex disutility)
+            # Batch 13B: Aghion inverted-U competition & frontier-distance multiplier Phi_comp
+            a_rel = float(np.clip(s.productivity_a / max(0.5, frontier_a), 0.05, 1.0))
+            comp_level = float(np.clip(1.0 / max(1.0, s.markup_mu), 0.45, 1.0))
+            phi_comp = float(np.clip(0.88 + 0.24 * a_rel * comp_level - 0.12 * (1.0 - a_rel) * (comp_level - 0.72) ** 2, 0.78, 1.18))
+            s.productivity_a = float(max(0.35, base_a * (1.0 + s.convergence_boost) * phi_comp))
+
+            # Batch 13B: Depletable Social-Reproduction / Care Stock Psi_{s,t} (Fraser)
+            care_invest = (0.04 if "srv_health_social" in unlocked_s else 0.0) + (0.03 if "srv_education" in unlocked_s else 0.0) + 0.06 * float(sdt.public_goods)
+            overwork_drag = max(0.0, s.hours_theta - 0.36) * 0.45 + (0.04 if s.in_debt_crisis else 0.0)
+            s.care_stock_psi = float(np.clip(s.care_stock_psi + (care_invest - overwork_drag - 0.015) * min(2.0, dt), 0.25, 1.0))
+
+            # 3C. Ultimate Per-Capita CES Production Function (sigma_s > 1, preserving D_psi & adding Psi, Omega_eco)
             avg_chi = sum(p["pop_share"] * p["chi_leisure"] for p in self.class_profiles.values())
             avg_phi = sum(p["pop_share"] * p["varphi"] for p in self.class_profiles.values())
             s.hours_theta = float(np.clip(0.33 * math.pow(max(0.4, s.mpl_real_wage) / max(0.3, avg_chi), 1.0 / (1.0 + avg_phi)), 0.18, 0.52))
 
             k_pc = max(1e-4, (s.capital_k * 1000.0) / max(1.0, s.population))  # k Cr per capita
-            y_pc = s.productivity_a * math.pow(k_pc, self.ALPHA) * math.pow(s.hours_theta, 1.0 - self.ALPHA)
-            y_pc *= max(0.35, 1.0 - 0.24 * min(1.2, l_psi))
+            rho_s = float(np.clip(s.ces_rho, 0.05, 0.45))  # sigma_s = 1/(1-rho_s) in [1.05, 1.82] > 1
+            eff_l = max(0.05, s.hours_theta * (s.care_stock_psi ** 0.30))
+            ces_inner = self.ALPHA * (k_pc ** rho_s) + (1.0 - self.ALPHA) * (eff_l ** rho_s)
+            ces_core = math.pow(max(1e-6, ces_inner), 1.0 / rho_s)
+
+            omega_eco = float(getattr(atmosphere, "eco_overshoot_omega", 1.0))
+            d_psi = max(0.35, 1.0 - 0.24 * min(1.2, l_psi))
+            y_pc = s.productivity_a * ces_core * omega_eco * d_psi
             new_gdp = max(1e-4, (y_pc * s.population) / 1000.0)  # M Cr
 
             prev_gdp = max(1e-4, s.gdp_real)
@@ -935,15 +1119,40 @@ class MacroEconomyEngine:
             sec_tot = sum(sec_raw.values()) or 1.0
             s.sector_gdps = {k: (new_gdp * v / sec_tot) for k, v in sec_raw.items()}
 
-            # 3D. Endogenous r vs g, Real Wage = MPL / mu, & Capital Accumulation
-            s.markup_mu = global_markup if s.body_id != "homeworld" else (1.03 + 0.12 * choke_idx)
-            mpk = self.ALPHA * (new_gdp / max(1e-4, s.capital_k))
-            s.capital_return_r = float(np.clip(mpk - self.DELTA, -0.04, 0.30))
+            # 3D. Terrestrial Cloud Capital / Cloud Rent (Era 2+), CES Marginal Products, Piketty Laws & Goodwin Cycle
+            if era_idx >= 2 and "srv_info_comm" in unlocked_s:
+                info_share = s.sector_gdps.get("srv_info_comm", 0.0) / max(1e-4, new_gdp)
+                reg_cap = 0.04 if one_world_gov_active else 0.24
+                s.cloud_rent_share = float(np.clip(info_share * (0.45 if one_world_gov_active else 1.65), 0.0, reg_cap))
+            else:
+                s.cloud_rent_share = 0.0
+
+            s.markup_mu = (global_markup if s.body_id != "homeworld" else (1.03 + 0.12 * choke_idx)) + 0.85 * s.cloud_rent_share
+
+            # Exact CES marginal products dy/dk and dy/dtheta
+            dy_dk = self.ALPHA * y_pc * (k_pc ** (rho_s - 1.0)) / max(1e-6, ces_inner)
+            dy_dl = (1.0 - self.ALPHA) * y_pc * (eff_l ** (rho_s - 1.0)) * (s.care_stock_psi ** 0.30) / max(1e-6, ces_inner)
+            delta_k_eff = self.DELTA * (1.0 + 0.65 * max(0.0, 1.0 - omega_eco))
+            s.capital_return_r = float(np.clip(dy_dk - delta_k_eff, -0.04, 0.30))
             s.r_minus_g = float(s.capital_return_r - s.gdp_growth_rate)  # Strictly endogenous!
 
-            mpl = (1.0 - self.ALPHA) * y_pc / max(0.10, s.hours_theta)
-            # Normalize MPL smoothly around 1.0 baseline scale for SDT coupling
-            s.mpl_real_wage = float(np.clip((mpl / max(1.0, s.markup_mu)) * 0.42, 0.15, 3.80))
+            # Piketty Fundamental Laws: alpha_eff = r * beta, beta = K / Y, inheritance flow b = mu_death * m * beta
+            s.beta_capital_ratio = float(np.clip(s.capital_k / max(1e-4, new_gdp), 0.3, 12.0))
+            s.alpha_eff = float(np.clip(self.ALPHA * (k_pc ** rho_s) / max(1e-6, ces_inner), 0.18, 0.72))
+            s.inheritance_flow_b = float(np.clip(1.25 * 0.014 * s.beta_capital_ratio, 0.005, 0.30))
+
+            # Inter-tick Goodwin Employment/Wage-Share Oscillator
+            cap_out_sig = max(0.8, s.beta_capital_ratio)
+            dv_dt = ((1.0 - s.wage_share_u) / cap_out_sig - max(0.0, s.gdp_growth_rate) - 0.01) * min(1.5, dt)
+            du_dt = (0.14 * s.employment_v - 0.115 - 0.5 * max(0.0, s.gdp_growth_rate)) * min(1.5, dt)
+            s.employment_v = float(np.clip(s.employment_v * math.exp(float(np.clip(dv_dt, -0.10, 0.10))), 0.62, 0.99))
+            s.wage_share_u = float(np.clip(0.75 * (1.0 - s.alpha_eff) + 0.25 * s.wage_share_u * math.exp(float(np.clip(du_dt, -0.08, 0.08))), 0.25, 0.85))
+
+            # Normalize CES MPL smoothly around 1.0 baseline scale with sticky-wage slew-rate bound for SDT coupling
+            target_w = float(np.clip((dy_dl / max(1.0, s.markup_mu)) * 0.42, 0.15, 3.80))
+            w_adj = min(1.0, 0.25 * dt)
+            delta_w = float(np.clip((target_w - s.mpl_real_wage) * w_adj, -0.045 * max(0.5, dt), 0.045 * max(0.5, dt)))
+            s.mpl_real_wage = float(np.clip(s.mpl_real_wage + delta_w, 0.15, 3.80))
 
             # 3E. Soft-Bounded Endogenous Discount Rate & Sovereign Debt / Fiscal Deficits
             pol_risk = float(np.clip(0.35 * (l_psi + s.density_psi_drag) + 0.45 * (1.0 - s.elite_prudence) + (0.20 if s.in_debt_crisis else 0.0), 0.0, 1.2))
@@ -968,12 +1177,13 @@ class MacroEconomyEngine:
             interest_payment = s.sovereign_debt * s.bond_yield
             s.fiscal_deficit = (desired_G + interest_payment) - s.tax_revenue
 
-            # Check borrowing limit & emergent sovereign default
+            # Check borrowing limit & emergent sovereign default (bounds early-era debt/GDP explosion)
             projected_debt = max(0.0, s.sovereign_debt + s.fiscal_deficit * dt)
-            if projected_debt / max(1e-4, new_gdp) > s.credit_limit_ratio:
-                if s.elite_prudence < 0.38 and s.debt_to_gdp > 0.65:
-                    # Sovereign debt crisis & clean haircut restructuring (prevents NaN blowup)
-                    s.sovereign_debt = projected_debt * 0.52
+            max_cap_ratio = max(s.credit_limit_ratio, 0.30)
+            if projected_debt / max(1e-4, new_gdp) > max_cap_ratio:
+                if (s.elite_prudence < 0.38 and s.debt_to_gdp > 0.65) or (projected_debt / max(1e-4, new_gdp) > 1.85):
+                    # Sovereign debt crisis & clean haircut restructuring (prevents runaway debt/GDP blowup)
+                    s.sovereign_debt = min(projected_debt * 0.52, max_cap_ratio * new_gdp * 0.95)
                     s.default_count += 1
                     s.in_debt_crisis = True
                     s.banking_panic_flag = True
@@ -985,33 +1195,42 @@ class MacroEconomyEngine:
                         self._logged_events.add(ev_key)
                         events.append({
                             "type": "economy", "severity": "critical", "causes": ["high_psi_crisis"],
-                            "msg": f"SOVEREIGN DEBT DEFAULT in {s.name}: Reckless elite borrowing breached creditor cap ({s.credit_limit_ratio:.2f}x GDP); 48% debt haircut & currency restructuring enacted.",
+                            "msg": f"SOVEREIGN DEBT DEFAULT in {s.name}: Borrowing breached creditor cap ({max_cap_ratio:.2f}x GDP); debt haircut & currency restructuring enacted.",
                         })
                 else:
                     # Fiscal consolidation to stay inside creditor lending appetite
-                    max_def = max(0.0, (s.credit_limit_ratio * new_gdp - s.sovereign_debt) / max(0.1, dt))
+                    max_def = max(-s.sovereign_debt * 0.25, (max_cap_ratio * new_gdp - s.sovereign_debt) / max(0.1, dt))
                     s.fiscal_deficit = min(s.fiscal_deficit, max_def)
                     desired_G = max(new_gdp * 0.06, s.tax_revenue + s.fiscal_deficit - interest_payment)
-                    s.sovereign_debt = max(0.0, s.sovereign_debt + s.fiscal_deficit * dt)
+                    s.sovereign_debt = max(0.0, min(max_cap_ratio * new_gdp, s.sovereign_debt + s.fiscal_deficit * dt))
                     s.in_debt_crisis = False
             else:
                 s.sovereign_debt = projected_debt
                 s.in_debt_crisis = (s.sovereign_debt / max(1e-4, new_gdp)) > 0.85
 
             s.G = desired_G
-            s.debt_to_gdp = float(s.sovereign_debt / max(1e-4, new_gdp))
+            s.debt_to_gdp = float(min(2.50, s.sovereign_debt / max(1e-4, new_gdp)))
 
-            # Investment I from Euler savings rate (responds inversely to endogenous discount/real rate)
-            # and Consumption C from Expenditure Identity Y = C + I + G + NX
-            savings_rate = float(np.clip(0.26 - 0.55 * (s.discount_rate - 0.04) + 0.08 * s.elite_prudence, 0.08, 0.38))
+            # Distributional MPC_s(u_s), Cusp Catastrophe Gating (D_cusp = 8*b^3 - 27*a^2), & Expenditure Identity
+            s.mpc_local = float(np.clip(0.48 + 0.42 * s.wage_share_u, 0.52, 0.88))
+            ds_ratio = (s.bond_yield + 0.05) * s.debt_to_gdp
+            b_cusp = (ds_ratio - 0.14) * 2.5
+            a_cusp = 0.45 * self.ising_sentiment
+            s.cusp_discriminant = float(8.0 * (b_cusp ** 3) - 27.0 * (a_cusp ** 2))
+            fire_sale_drag = 1.0
+            if b_cusp > 0.0 and s.cusp_discriminant < 0.0 and self.ising_sentiment < -0.25:
+                s.banking_panic_flag = True
+                fire_sale_drag = 0.72  # Bounded fire-sale deleveraging drop
+
+            savings_rate = float(np.clip((1.0 - s.mpc_local) * 0.95 - 0.40 * (s.discount_rate - 0.04) + 0.06 * s.elite_prudence - 0.30 * s.cloud_rent_share, 0.07, 0.38)) * fire_sale_drag
             s.I = new_gdp * savings_rate
             s.C = max(new_gdp * 0.25, new_gdp - s.I - s.G - s.NX)
             # Re-balance expenditure so Y = C + I + G + NX holds identically
             resid = new_gdp - (s.C + s.I + s.G + s.NX)
             s.C = max(1e-4, s.C + resid)
 
-            # Capital Accumulation: K_{t+1} = (1 - delta) K_t + I_t
-            s.capital_k = max(0.01, s.capital_k * max(0.5, 1.0 - self.DELTA * dt) + s.I * dt)
+            # Capital Accumulation: K_{t+1} = (1 - delta_eff) K_t + I_t
+            s.capital_k = max(0.01, s.capital_k * max(0.5, 1.0 - delta_k_eff * dt) + s.I * dt)
 
             # 3F. Emergent Central Banking Triggers (Disaggregated Settlement-by-Settlement)
             if not s.cb_active and not self.monetary_union_active:
@@ -1073,6 +1292,10 @@ class MacroEconomyEngine:
                     s.category_prices[cid] = 100.0
                 s.cpi_headline = 100.0
 
+            # Apply canonical space_economy price wedges into market clearing (E-01 unification)
+            _wedges = getattr(space_economy, "price_wedges", None) or {}
+            _t_mult = float(_wedges.get("transport_mult", 1.0))
+            _m_mult = float(_wedges.get("materials_mult", 1.0))
             demand_scale = max(0.2, (s.C + 0.4 * s.G) / max(1e-4, new_gdp))
             for c in CPI_CATEGORIES_13:
                 cid = c["id"]
@@ -1083,7 +1306,12 @@ class MacroEconomyEngine:
                 s_val = (s.sector_gdps.get(sec_id, 0.0) / max(1e-4, new_gdp)) + 0.04 * (s.M / max(1e-4, new_gdp))
                 # Excess demand drives price smoothly; NK inflation anchors nominal drift
                 excess = (d_val - s_val) / max(0.05, d_val + s_val)
-                p_drift = (0.045 * excess + 0.35 * s.nk_inflation_pi) * min(2.0, dt)
+                wedge_drift = 0.0
+                if cid == "transport":
+                    wedge_drift = math.log(max(0.5, min(2.0, _t_mult))) * 0.20
+                elif cid == "furnishings_maint":
+                    wedge_drift = math.log(max(0.5, min(2.0, _m_mult))) * 0.20
+                p_drift = (0.045 * excess + 0.35 * s.nk_inflation_pi + wedge_drift) * min(2.0, dt)
                 next_p = cur_p * math.exp(float(np.clip(p_drift, -0.14, 0.18)))
                 s.category_prices[cid] = float(np.clip(next_p, 35.0, 420.0))
 
@@ -1110,15 +1338,33 @@ class MacroEconomyEngine:
                 if s.fx_regime == "pegged_restructured" and not s.in_debt_crisis:
                     s.fx_regime = "floating"
 
-            # 3J. Composite Strictly-Concave Social Utility Evaluation
+            # 3J. Ultimate Utility & Sufficiency Welfare Function (Dixit-Stiglitz + Saturation + Care + Gini)
             c_pc = max(1e-3, (s.C * 1000.0) / max(1.0, s.population))
+            g_mfg = max(0.35, s.category_prices.get("clothing_footwear", 100.0) / 100.0)
+            g_agr = max(0.35, s.category_prices.get("food_nonalc", 100.0) / 100.0)
+            ds_deflator = (g_mfg ** 0.55) * (g_agr ** 0.45)
+            c_real = max(1e-3, c_pc / ds_deflator)
+            c_sat = 9.0  # $9k/cap sufficiency threshold
             u_sum = 0.0
             for prof in self.class_profiles.values():
-                u_c = self.crra_utility(c_pc, prof["sigma"])
+                u_c = self.crra_utility(c_real, prof["sigma"]) * ((1.0 + c_real / c_sat) ** (-0.18))
                 v_l = self.convex_labor_disutility(s.hours_theta, prof["chi_leisure"], prof["varphi"])
-                u_cls = u_c - v_l + prof["theta_hab"] * math.log(max(0.05, hab + 0.1)) - prof["theta_psi"] * l_psi
+                u_cls = (
+                    u_c - v_l
+                    + prof["theta_hab"] * math.log(max(0.05, hab + 0.1))
+                    + 0.22 * math.log(max(0.10, s.care_stock_psi))
+                    - prof["theta_psi"] * l_psi
+                    - 0.35 * self.wealth_gini_emergent
+                )
                 u_sum += prof["pop_share"] * u_cls
             s.composite_utility = float(u_sum)
+            s.sufficiency_welfare = float(np.clip(
+                (math.log1p(c_real / 2.0) / (1.0 + 0.12 * max(0.0, c_real - c_sat)))
+                * (1.0 - 0.50 * self.wealth_gini_emergent)
+                * (0.55 + 0.45 * s.care_stock_psi)
+                * omega_eco,
+                0.0, 2.0,
+            ))
 
         # 4. Sparse Settlement-to-Settlement Comparative-Advantage LP Arbitrage
         # Runs EVERY tick in normal play; throttled to 10-year skips during fast_skip!
@@ -1126,6 +1372,15 @@ class MacroEconomyEngine:
         if should_run_trade:
             self._last_trade_year = year
             self._solve_settlement_arbitrage_lp(active_settlements, solar_system, space_economy)
+
+        # Batch 13B: Inter-Tick Bornholdt Ising Sentiment & Slanina Kinetic Wealth Distribution
+        self._step_bornholdt_ising()
+        self._step_slanina_wealth(
+            dt=dt,
+            r_base=self.planet_capital_r,
+            w_base=self.planet_mpl_wage,
+            prog_tax=float(sdt.elite_tax),
+        )
 
         # 5. Update Planetary Aggregates & Unified Monetary Union Central Bank (if active)
         tot_gdp = sum(s.gdp_real for s in active_settlements) or 1e-4
@@ -1176,6 +1431,11 @@ class MacroEconomyEngine:
         self.planet_education = float(sum(s.education_index * (s.population / tot_pop) for s in active_settlements))
         self.planet_composite_utility = float(sum(s.composite_utility * (s.population / tot_pop) for s in active_settlements))
         self.planet_gdp_per_capita = float((tot_gdp * 1000.0) / tot_pop)
+        self.planet_care_stock = float(sum(s.care_stock_psi * (s.population / tot_pop) for s in active_settlements))
+        self.planet_cloud_rent = float(sum(s.cloud_rent_share * (s.gdp_real / tot_gdp) for s in active_settlements))
+        self.planet_inheritance_b = float(sum(s.inheritance_flow_b * (s.gdp_real / tot_gdp) for s in active_settlements))
+        self.planet_alpha_eff = float(sum(s.alpha_eff * (s.gdp_real / tot_gdp) for s in active_settlements))
+        self.planet_beta_ratio = float(sum(s.beta_capital_ratio * (s.gdp_real / tot_gdp) for s in active_settlements))
 
         if self.monetary_union_active:
             self.union_natural_rate_rn = float(np.clip(0.015 + 0.60 * max(-0.02, self.planet_growth_g) + 0.02 * self.planet_debt_to_gdp, 0.005, 0.14))
@@ -1212,12 +1472,22 @@ class MacroEconomyEngine:
                 if len(s.history) > 80:
                     s.history.pop(0)
 
-        # 7. Refresh Live Equations & Variables Inspector Snapshot
-        self.live_equations = self.build_live_equations_snapshot(atmosphere, sdt, space_economy)
+        # 7. Refresh Live Equations & Variables Inspector Snapshot (skip partial overwrite if called with no cross-domain engines)
+        if not self.live_equations:
+            self.live_equations = self.build_live_equations_snapshot(atmosphere, sdt, space_economy)
         return events
 
-    def build_live_equations_snapshot(self, atmosphere: Any, sdt: Any, space_economy: Any) -> list[dict[str, Any]]:
-        """Builds the live Equations & Variables Inspector payload for Tool & Sandbox."""
+    def build_live_equations_snapshot(
+        self,
+        atmosphere: Any,
+        sdt: Any,
+        space_economy: Any,
+        institutions: Any = None,
+        space_law: Any = None,
+        ideology: Any = None,
+        atmosphere_gcm: Any = None,
+    ) -> list[dict[str, Any]]:
+        """Builds the live Equations & Variables Inspector payload for Tool & Sandbox (Batches 11–13C)."""
         tot_gdp = sum(self.planet_sector_gdps.values())
         launch_cost = getattr(getattr(space_economy, "launch", None), "shadow_launch_cost_usd_per_ton", 6_500_000.0)
         k_fac = getattr(space_economy, "cislunar_k_factor", 2.40)
@@ -1225,52 +1495,91 @@ class MacroEconomyEngine:
         comp_mw = getattr(getattr(space_economy, "compute_heat", None), "compute_thermal_load_mw", 0.0)
         choke = getattr(space_economy, "chokepoint_monopoly_index", 0.08)
         lead_s = max(self.settlements.values(), key=lambda s: s.gdp_real) if self.settlements else None
+        omega_eco = float(getattr(atmosphere, "eco_overshoot_omega", 1.0))
+        mat_foot = float(getattr(atmosphere, "material_footprint_tons_yr", 0.0))
+        jevons_r = float(getattr(atmosphere, "jevons_rebound", 0.35))
+        mat_floor = float(getattr(atmosphere, "material_floor", 0.14))
+
+        # Pull live diagnostics_13a & systems_13c
+        summary = self.summary_dict()
+        d13 = summary.get("diagnostics_13a", {})
+        sys13 = summary.get("systems_13c", {})
+        b_ledger = d13.get("biophysical_trade_ledger", {})
+        pil = d13.get("institutional_pillars", {})
+
+        # Pull cross-domain Batch 12B / 13C telemetry if provided
+        pd13 = getattr(institutions, "political_dynamics", {}) if institutions is not None else {}
+        ow_gov = getattr(institutions, "one_world_gov", {}) if institutions is not None else {}
+        lead_inst = None
+        if institutions is not None and getattr(institutions, "systems", None):
+            lead_inst = next(iter(institutions.systems.values()), None)
+        law13 = space_law.summary_dict().get("legal_pluralism_13c", {}) if space_law is not None else {}
+        eco_stand = law13.get("ecosystem_standing", {})
+        art13 = ideology.summary_dict().get("articulation_13c", {}) if ideology is not None else {}
+        wx = atmosphere_gcm.summary_dict() if atmosphere_gcm is not None else {}
+
+        lead_seats_str = (
+            f"{getattr(lead_inst, 'total_seats', 21)} (target {getattr(lead_inst, 'target_seats', 21)})"
+            if lead_inst is not None else "21"
+        )
+        ow_seats_str = (
+            f"{ow_gov.get('total_seats', 0)} (Active)"
+            if ow_gov.get("active") else "Inactive"
+        )
 
         return [
             {
                 "id": "eq_prod",
-                "title": "1. Per-Capita Cobb-Douglas Production (Strictly Concave)",
-                "formula": "y_t = A_endog * k_t^alpha * theta_t^(1 - alpha)",
+                "title": "1. Ultimate CES Production Function (Batch 13B + Convergence)",
+                "formula": "Y_s = A_endog * D_psi(psi) * Phi_comp * Omega_eco * [a_K*K^rho + a_L*(L*Psi^eta)^rho]^(1/rho)",
                 "variables": {
                     "y_t (GDP/capita, k Cr)": round(self.planet_gdp_per_capita, 3),
                     "A_endog (Beyond-TFP)": round(self.planet_endog_a, 3),
-                    "alpha (Capital Share)": self.ALPHA,
-                    "k_t (Lead Capital/cap)": round((lead_s.capital_k * 1000.0 / max(1.0, lead_s.population)), 3) if lead_s else 0.0,
-                    "theta_t (Work Hours)": round(lead_s.hours_theta, 3) if lead_s else 0.33,
+                    "sigma_s (CES Elasticity)": round(getattr(lead_s, "ces_sigma", 1.25), 2) if lead_s else 1.25,
+                    "alpha_eff (Dynamic Capital Share)": round(self.planet_alpha_eff, 3),
+                    "Psi_s (Care Commons Stock)": round(self.planet_care_stock, 3),
+                    "Omega_eco (Biophysical Mult)": round(omega_eco, 3),
+                    "Convergence Boost (Batch 12)": round(getattr(lead_s, "convergence_boost", 1.0), 3) if lead_s else 1.0,
+                    "Density Mult (rho / rho*)": round(getattr(lead_s, "density_mult", 1.0), 3) if lead_s else 1.0,
                 },
             },
             {
                 "id": "eq_endog_a",
-                "title": "2. Endogenous Productivity Beyond-TFP (EROI + Education + Variety)",
-                "formula": "A_endog = f(EROI) * g(Edu) * (N_variety / 4)^(1 - alpha)",
+                "title": "2. Endogenous Productivity, Directed R&D & Jevons Rebound",
+                "formula": "A_endog = f(EROI)*g(Edu)*(N_var/4)^(1-a) ; dA_R/A_R = gamma_RD*L_RD/A_R^(1-phi) ; F_mat >= eps_floor",
                 "variables": {
                     "A_endog": round(self.planet_endog_a, 3),
                     "EROI (Lead)": round(lead_s.eroi_local, 2) if lead_s else 4.5,
                     "Edu (Human Capital)": round(self.planet_education, 3),
                     "N_variety (Intermediate Varieties)": round(lead_s.variety_n, 2) if lead_s else 4.0,
+                    "Material Floor (eps_floor)": round(mat_floor, 3),
+                    "Jevons Rebound (theta)": round(jevons_r, 2),
+                    "Annual Material Footprint": round(mat_foot, 3),
                 },
             },
             {
                 "id": "eq_gdp_exp",
-                "title": "3. Disaggregated Expenditure GDP Identity",
-                "formula": "Y_t = C_t + I_t + G_t + (X_t - M_t)",
+                "title": "3. Disaggregated Expenditure GDP & 16-Sector Value Added",
+                "formula": "Y_t = C_t + I_t + G_t + (X_t - M_t) ; MPC_s = f(wage_share u_s)",
                 "variables": {
                     "Y_t (Total GDP, M Cr)": round(tot_gdp, 3),
                     "C_t (Consumption)": self.planet_expenditure["C"],
                     "I_t (Investment)": self.planet_expenditure["I"],
                     "G_t (Gov Spending)": self.planet_expenditure["G"],
                     "X_t - M_t (Net Exports)": self.planet_expenditure["NX"],
+                    "Unlocked Sectors": f"{len(self.planet_unlocked_sectors)} / 16",
                     "Debt / Y": round(self.planet_debt_to_gdp, 3),
                 },
             },
             {
                 "id": "eq_mpl_wage",
-                "title": "4. Equilibrium Real Wage (Marginal Product of Labor / Markup)",
-                "formula": "w_t = MPL_t / mu_t = ((1 - alpha) * Y_t / L_t) / mu_t ; W_nom = w_t * (P_chained / 100)",
+                "title": "4. CES Real Wage, Cloud Rent & 13-Category CPI (100-Yr Rebase)",
+                "formula": "w_t = MPL_CES / mu_t ; W_nom = w_t * (P_chained / 100) ; mu_t = 1 + choke + cloud_rent",
                 "variables": {
                     "w_t (MPL Real Wage)": round(self.planet_mpl_wage, 3),
                     "W_SDT (Turchin Real Wage)": round(float(sdt.W), 3),
-                    "mu_t (Chokepoint Markup)": round(lead_s.markup_mu, 3) if lead_s else 1.04,
+                    "mu_t (Lead Markup)": round(lead_s.markup_mu, 3) if lead_s else 1.04,
+                    "Cloud Rent Share": round(self.planet_cloud_rent, 3),
                     "P_t (13-Cat CPI)": self.planet_cpi_headline,
                     "cpi_chain_factor": round(self.planet_cpi_chain_factor, 4),
                     "Base Year": self.planet_cpi_base_year,
@@ -1278,10 +1587,11 @@ class MacroEconomyEngine:
             },
             {
                 "id": "eq_r_disc",
-                "title": "5. Bounded Endogenous Discount Rate (1.5% to 28%)",
-                "formula": "r_disc = clip(r_base + phi_psi*psi + phi_tau*tau + phi_debt*(Debt/Y) + phi_pol*PolRisk, 1.5%, 28%)",
+                "title": "5. Soft-Bounded Endogenous Discount Rate (Ideal 1.5%–28%)",
+                "formula": "r_disc = r_soft_tanh(r_base + phi_psi*psi + phi_tau*tau + phi_debt*(Debt/Y) + phi_pol*PolRisk)",
                 "variables": {
                     "r_disc (%)": round(self.planet_discount_rate * 100.0, 2),
+                    "Ideal Band (Soft Overflow)": "1.5% – 28.0%",
                     "psi (Stress)": round(float(sdt.psi), 3),
                     "Debt / Y": round(self.planet_debt_to_gdp, 3),
                     "r_t (Capital Return %)": round(self.planet_capital_r * 100.0, 2),
@@ -1303,33 +1613,200 @@ class MacroEconomyEngine:
             },
             {
                 "id": "eq_utility",
-                "title": "7. Strictly Concave Class Utility / Convex Labor Disutility",
-                "formula": "U_i = (c^(1-sigma)-1)/(1-sigma) - chi*L^(1+varphi)/(1+varphi) + theta_H*ln(Hab) - theta_psi*psi",
+                "title": "7. Ultimate Class Utility & Sufficiency Welfare (c_sat ~$9k/cap)",
+                "formula": "U_i = [c/(G^mu*G_A^(1-mu))]^(1-sigma)/(1-sigma)*(1+c/c_sat)^(-zeta) - chi*L^(1+phi)/(1+phi) + theta_Psi*ln(Psi) - theta_G*Gini",
                 "variables": {
                     "U_composite": round(self.planet_composite_utility, 3),
+                    "Sufficiency Welfare Index": round(float(d13.get("sufficiency_welfare_index", 0.0)), 3),
+                    "Gini (Emergent Slanina)": round(self.wealth_gini_emergent, 3),
+                    "Care Stock (Psi)": round(self.planet_care_stock, 3),
                     "Hab (Habitability)": round(float(atmosphere.habitability), 3),
                     "psi (PSI)": round(float(sdt.psi), 3),
-                    "Commons Share": round(self.class_profiles["subsistence_commons"]["pop_share"], 2),
-                    "Syndicate Greed": round(self.class_profiles["capitalist_syndicate"]["greed"], 2),
+                },
+            },
+            {
+                "id": "eq_piketty_goodwin",
+                "title": "8. Piketty Laws, Goodwin Cycle & Slanina Wealth Distribution",
+                "formula": "alpha = r*beta ; beta = s/g ; b = mu_death*m*beta ; dv/v = g - a - n ; du/u = -gamma + rho*v - a",
+                "variables": {
+                    "alpha_eff (Capital Share)": round(self.planet_alpha_eff, 3),
+                    "beta (K / Y Ratio)": round(self.planet_beta_ratio, 2),
+                    "Inheritance Flow (b)": round(self.planet_inheritance_b, 3),
+                    "Gini (Slanina 40-Agent)": round(self.wealth_gini_emergent, 3),
+                    "Top 1% / Top 10% Share": f"{round(self.wealth_top1_share * 100, 1)}% / {round(self.wealth_top10_share * 100, 1)}%",
+                    "Lead Goodwin (v / u)": f"{round(getattr(lead_s, 'employment_v', 0.85), 2)} / {round(getattr(lead_s, 'wage_share_u', 0.62), 2)}" if lead_s else "0.85 / 0.62",
+                },
+            },
+            {
+                "id": "eq_ising_cusp",
+                "title": "9. Financial Instability: Bornholdt Ising & Cusp Catastrophe",
+                "formula": "V_c(x) = x^4/4 - b*x^2/2 - a*x ; D_cusp = 8*b^3 - 27*a^2 ; <S> = Ising(5x5)",
+                "variables": {
+                    "Ising Sentiment <S>": round(self.ising_sentiment, 3),
+                    "Lead Cusp D_cusp": round(getattr(lead_s, "cusp_discriminant", 1.0), 3) if lead_s else 1.0,
+                    "Debt / Y": round(self.planet_debt_to_gdp, 3),
+                    "Reserve Privilege / Run Risk": f"{pd13.get('reserve_privilege_index', 0.0)} / {pd13.get('reserve_run_risk', 0.0)}",
+                },
+            },
+            {
+                "id": "eq_hornborg_trade",
+                "title": "10. Hornborg Biophysical Unequal Exchange & Spatial Trade",
+                "formula": "w_C/w_P > a_C/a_P ; gamma_{L,intl} = 0.02 ; Net Transfer = (Exergy, Land, Labor-Yrs)",
+                "variables": {
+                    "LP Settlement Trade (M Cr)": self.total_settlement_trade_volume,
+                    "Unequal-Exchange Edges": int(b_ledger.get("unequal_exchange_edges", 0)),
+                    "Net Embodied Exergy": round(float(b_ledger.get("net_exergy_tj", 0.0)), 2),
+                    "Net Embodied Land": round(float(b_ledger.get("net_embodied_land_ha", 0.0)), 2),
+                    "Net Labor-Years": round(float(b_ledger.get("net_labor_years", 0.0)), 2),
                 },
             },
             {
                 "id": "eq_space_econ",
-                "title": "8. Gravity-Well Shadow Price, K-Factor, & Radiator Ceiling",
+                "title": "11. Gravity-Well Shadow Price, K-Factor, & Radiator Ceiling",
                 "formula": "R = exp(dv / (Isp*g0)) ; K = C_ISRU / C_launch ; Q_compute <= eps*sigma*A*T^4",
                 "variables": {
                     "Launch Shadow ($/t)": round(float(launch_cost), 0),
                     "Cis-Lunar K-Factor": round(float(k_fac), 3),
                     "Compute / Radiator (MW)": f"{round(float(comp_mw), 1)} / {round(float(rad_mw), 1)}",
                     "Chokepoint Index": round(float(choke), 3),
-                    "LP Settlement Trade (M Cr)": self.total_settlement_trade_volume,
+                },
+            },
+            {
+                "id": "eq_systems_13c",
+                "title": "12. Urban Scaling (Bettencourt), Ashby Variety & Kuramoto Sync",
+                "formula": "Y = Y_0*N^1.15 ; A_n = A_0*N^0.85 ; V_O >= V_D - V_R ; R_sync = |mean(exp(i*theta_s))|",
+                "variables": {
+                    "Singularity Pressure (t_c)": sys13.get("singularity_pressure", 0.0),
+                    "Ashby Reg / Disturb (bits)": f"{sys13.get('ashby_regulator_bits', 0.0)} / {sys13.get('ashby_disturbance_variety', 0.0)}",
+                    "Ashby Variety Deficit": sys13.get("ashby_variety_deficit", 0.0),
+                    "Kuramoto Sync R": sys13.get("kuramoto_sync_R", 0.0),
+                    "Sterman Vintage Lag (yr)": sys13.get("capital_vintage_lag_yr", 0.0),
+                    "Ghost-Work Share": f"{round(float(sys13.get('ghost_work_share', 0.0)) * 100, 1)}%",
+                },
+            },
+            {
+                "id": "eq_parliament_dyn",
+                "title": "13. Dynamic Closed-Form Parliament Sizing & Amendment Gates",
+                "formula": "S_{t+1} = odd(clamp([5,1499], f(N*(0.4E+0.4M+0.2A)^0.45 * Phi_regime * Phi_state * Phi_spatial))) ; Gates(Collapse, Drift, Align)",
+                "variables": {
+                    "Lead Polity Seats": lead_seats_str,
+                    "One-World Parliament": ow_seats_str,
+                    "Narrow Corridor Regime": str(pd13.get("narrow_corridor_regime", "shackled")).replace("_", " "),
+                    "3-Pillar (S / L / A)": f"{pil.get('state_capacity_S', 0.35)} / {pil.get('rule_of_law_L', 0.50)} / {pil.get('accountability_A', 0.35)}",
+                    "Constitutional Speed": str(pd13.get("constitutional_speed_mode", "veto_heavy")).replace("_", " "),
+                },
+            },
+            {
+                "id": "eq_pol_hegemony_gcm",
+                "title": "14. 'Asabiyyah Cohesion, Hegemony, Legal Standing & Coriolis GCM",
+                "formula": "dA_coh/dt = Renewal(psi) - LuxuryDecay(S,Gini) ; Guardrails(T_mut, F_inst) ; f_cor = 2*Omega*sin(phi)",
+                "variables": {
+                    "'Asabiyyah / Bennabi": f"{pd13.get('asabiyyah_cohesion', 0.65)} / {pd13.get('bennabi_synthesis', 0.55)}",
+                    "Corruption (Idx / Stage)": f"{pd13.get('corruption_index', 0.12)} / Stage {pd13.get('corruption_stage', 1)}",
+                    "Guardrails (T_mut / F_inst)": f"{pd13.get('mutual_toleration', 0.75)} / {pd13.get('institutional_forbearance', 0.75)}",
+                    "Hegemony Mode (Gramsci)": str(art13.get("hegemony_mode", "war_of_position")).replace("_", " "),
+                    "Stone Ecosystem Standing": "GRANTED" if eco_stand.get("guardian_standing_active") else "DENIED",
+                    "GCM Cyclones / Clouds": f"{wx.get('active_cyclones', 0)} cyclones / {round(float(wx.get('avg_cloud_cover', 0.0)) * 100, 0):.0f}%",
                 },
             },
         ]
 
     def summary_dict(self) -> dict[str, Any]:
         s_list = sorted(self.settlements.values(), key=lambda x: x.gdp_real, reverse=True)
+        # --- Batch 13A: Bettencourt SAMI Urban Residuals (beta=1.15, nu=0.85) ---
+        if s_list:
+            log_n = np.array([math.log(max(1.0, s.population)) for s in s_list], dtype=np.float64)
+            log_y = np.array([math.log(max(1e-4, s.gdp_real)) for s in s_list], dtype=np.float64)
+            mean_ln, mean_ly = float(np.mean(log_n)), float(np.mean(log_y))
+            sami_map = {
+                s.settlement_id: round(float((ly - mean_ly) - 1.15 * (ln - mean_ln)), 3)
+                for s, ln, ly in zip(s_list, log_n, log_y)
+            }
+        else:
+            sami_map = {}
+
+        # --- Batch 13A/13B: Human Welfare / Sufficiency Index (c_sat ~$9k/cap) & Emergent Wealth Distribution ---
+        gini_proxy = float(self.wealth_gini_emergent)
+        c_pc = max(0.05, self.planet_gdp_per_capita)
+        sat_income = math.log1p(c_pc / 2.0) / (1.0 + 0.12 * max(0.0, c_pc - 9.0))
+        sufficiency_welfare = float(np.clip(
+            sat_income * (1.0 - 0.50 * gini_proxy) * (0.55 + 0.45 * self.planet_care_stock),
+            0.0, 2.0,
+        ))
+
+        # --- Batch 13A: 3-Pillar Institutional Readout (Fukuyama: S_t, L_t, A_t) ---
+        state_cap_s = float(np.clip(0.22 + 0.45 * self.planet_education + 0.25 * (len(self.planet_unlocked_sectors) / 16.0), 0.0, 1.0))
+        rule_of_law_l = float(np.clip(0.75 - 0.40 * min(1.0, self.planet_debt_to_gdp) + (0.15 if self.monetary_union_active else 0.0), 0.05, 1.0))
+        accountability_a = float(np.clip(0.30 + 0.35 * self.planet_education + (0.20 if self.monetary_union_active else 0.0), 0.05, 1.0))
+
+        # --- Batch 13C: Urban Scaling, Singularity Pressure, Ashby Variety, Kuramoto, Sterman, & Ghost Work ---
+        n_active = max(1, len(s_list))
+        # Kuramoto order parameter R = |mean(exp(i * theta_s))| across settlement growth/inflation phases
+        if s_list:
+            phases = np.array([math.atan2(s.inflation_pct, max(0.2, abs(s.gdp_growth_rate * 100.0) + 0.5)) for s in s_list], dtype=np.float64)
+            kuramoto_r = float(abs(np.mean(np.exp(1j * phases))))
+            avg_emp_v = float(np.mean([s.employment_v for s in s_list]))
+        else:
+            kuramoto_r, avg_emp_v = 0.0, 0.90
+
+        singularity_pressure = float(np.clip(
+            max(0.0, self.planet_growth_g * 12.0) * (1.15 - 0.85) / max(0.15, 0.20 + self.planet_education),
+            0.0, 1.0,
+        ))
+        # Ashby's Law of Requisite Variety: V_O >= V_D - V_R, channel capacity <= log2(r)
+        v_disturbance = float(np.clip(1.2 + 2.4 * abs(self.planet_r_minus_g) + 1.8 * self.planet_debt_to_gdp + (0.8 if self.ising_sentiment < -0.3 else 0.0), 0.5, 6.0))
+        reg_states_r = 4 + len(self.planet_unlocked_sectors) + (4 if self.monetary_union_active else 0)
+        v_regulator = float(math.log2(max(2, reg_states_r)))
+        ashby_deficit = float(max(0.0, v_disturbance - v_regulator))
+
+        # Sterman capital-vintage labor-displacement delay (tau_vintage = 1 / delta_K)
+        capital_vintage_lag_yr = round(1.0 / max(0.02, self.DELTA), 1)
+        vintage_displacement_lag = round(float(np.clip((1.0 - avg_emp_v) * (0.45 + 0.55 * self.planet_cloud_rent), 0.0, 0.45)), 3)
+
+        # Ghost-work last-mile human-in-the-loop share (Era 2+ info_comm & Cloud Rent)
+        info_sh = self.planet_sector_gdps.get("srv_info_comm", 0.0) / max(1e-4, sum(self.planet_sector_gdps.values()) or 1.0)
+        ghost_work_share = round(float(np.clip(0.35 * info_sh + 0.50 * self.planet_cloud_rent, 0.0, 0.38)), 3)
+
         return {
+            "diagnostics_13a": {
+                "biophysical_trade_ledger": getattr(self, "biophysical_trade_ledger", {
+                    "net_embodied_land_ha": 0.0,
+                    "net_exergy_tj": 0.0,
+                    "net_labor_years": 0.0,
+                    "unequal_exchange_edges": 0,
+                    "active_edges": 0,
+                }),
+                "sufficiency_welfare_index": round(sufficiency_welfare, 3),
+                "gini_proxy": round(gini_proxy, 3),
+                "wealth_top1_share": round(self.wealth_top1_share, 3),
+                "wealth_top10_share": round(self.wealth_top10_share, 3),
+                "ising_sentiment": round(self.ising_sentiment, 3),
+                "planet_alpha_eff": round(self.planet_alpha_eff, 3),
+                "planet_beta_ratio": round(self.planet_beta_ratio, 2),
+                "planet_inheritance_b": round(self.planet_inheritance_b, 3),
+                "planet_care_stock": round(self.planet_care_stock, 3),
+                "planet_cloud_rent": round(self.planet_cloud_rent, 3),
+                "urban_scaling_beta": 1.15,
+                "urban_scaling_nu": 0.85,
+                "impervious_expansion_gamma_A": 0.018,
+                "sami_residuals": dict(list(sami_map.items())[:16]),
+                "institutional_pillars": {
+                    "state_capacity_S": round(state_cap_s, 3),
+                    "rule_of_law_L": round(rule_of_law_l, 3),
+                    "accountability_A": round(accountability_a, 3),
+                },
+            },
+            "systems_13c": {
+                "singularity_pressure": round(singularity_pressure, 3),
+                "ashby_disturbance_variety": round(v_disturbance, 2),
+                "ashby_regulator_bits": round(v_regulator, 2),
+                "ashby_variety_deficit": round(ashby_deficit, 2),
+                "kuramoto_sync_R": round(kuramoto_r, 3),
+                "te_macro_to_psi_proxy": round(float(np.clip(abs(self.planet_r_minus_g) * 2.5 + (1.0 - kuramoto_r) * 0.25, 0.0, 1.0)), 3),
+                "capital_vintage_lag_yr": capital_vintage_lag_yr,
+                "vintage_displacement_lag": vintage_displacement_lag,
+                "ghost_work_share": ghost_work_share,
+            },
             "expenditure": dict(self.planet_expenditure),
             "sector_gdps": dict(self.planet_sector_gdps),
             "sectors_meta": SECTORS_16,

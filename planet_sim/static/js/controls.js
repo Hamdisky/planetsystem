@@ -69,6 +69,7 @@ class DashboardController {
         playBtn.addEventListener('click', () => {
             if (!this.currentState) return;
             const nextState = !this.currentState.running;
+            this.currentState.running = nextState;
             fetch('/api/controls', {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
@@ -467,12 +468,25 @@ class DashboardController {
 
     pollTick() {
         if (this.isTimeSkipping) return;
+        // Throttle polling when paused to reduce idle CPU/network overhead (M10)
+        this._pollCount = (this._pollCount || 0) + 1;
+        if (this.currentState && !this.currentState.running && (this._pollCount % 5 !== 0)) return;
         fetch('/api/tick')
             .then(r => r.json())
             .then(data => {
                 if (this.currentState) {
-                    // Merge incremental data
+                    const prevWN = (this.currentState.cliodynamics && this.currentState.cliodynamics.history_w_n) || [];
+                    const prevEP = (this.currentState.cliodynamics && this.currentState.cliodynamics.history_e_psi) || [];
                     Object.assign(this.currentState, data);
+                    // Preserve longer full-state phase-space history when tick returns truncated 60-pt slice (M4)
+                    if (this.currentState.cliodynamics) {
+                        if (prevWN.length > (this.currentState.cliodynamics.history_w_n || []).length) {
+                            this.currentState.cliodynamics.history_w_n = prevWN;
+                        }
+                        if (prevEP.length > (this.currentState.cliodynamics.history_e_psi || []).length) {
+                            this.currentState.cliodynamics.history_e_psi = prevEP;
+                        }
+                    }
                     this.updateUI(this.currentState);
                 }
             })

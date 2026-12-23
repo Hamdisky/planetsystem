@@ -167,7 +167,8 @@ class SimulationCharts {
             plotLine(logPop, minL, maxL, '#38bdf8');
             plotLine(logK, minL, maxL, 'rgba(56, 189, 248, 0.4)', true);
         } else {
-            const maxPop = Math.max(5.0, ...hist.population, ...hist.carrying_capacity);
+            const rawMax = Math.max(...hist.population, ...hist.carrying_capacity, 0.0001);
+            const maxPop = rawMax > 5.0 ? rawMax : rawMax * 1.15;
             plotLine(hist.population, 0, maxPop, '#38bdf8');
             plotLine(hist.carrying_capacity, 0, maxPop, 'rgba(56, 189, 248, 0.4)', true);
         }
@@ -178,7 +179,7 @@ class SimulationCharts {
         // Legend
         ctx.font = '9px Consolas, monospace';
         ctx.fillStyle = '#34d399'; ctx.fillText("Habitability", marginL + 5, marginT + 10);
-        ctx.fillStyle = '#38bdf8'; ctx.fillText("Pop", marginL + 85, marginT + 10);
-        ctx.fillStyle = '#f43f5e'; ctx.fillText("Instability (PSI)", marginL + 125, marginT + 10);
+        ctx.fillStyle = '#38bdf8'; ctx.fillText(this.popLogScale ? "Pop (log₁₀)" : "Pop (M)", marginL + 82, marginT + 10);
+        ctx.fillStyle = '#f43f5e'; ctx.fillText("Instability (PSI)", marginL + 140, marginT + 10);
     }
 }

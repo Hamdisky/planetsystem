@@ -48,6 +48,7 @@ class SDTEngine:
         pop_mult=1.0, elite_mult=1.0, habitability=0.5, k_growth_rate=0.0,
         resource_scarcity=0.0,
         education_level=0.12, urbanization=0.10, mpl_target_wage=None,
+        debt_to_gdp=0.0,
     ):
         """
         Calculates dN/dt, dE/dt, dW/dt, dS/dt, dpsi/dt with biological growth
@@ -92,14 +93,14 @@ class SDTEngine:
             mpl_anchor_pull = 0.12 * (float(mpl_target_wage) - W) / max(0.25, W)
         dw_dt = W * (labor_tightness - wage_dilution - elite_predation - diminishing_surplus - capex_drag + wage_floor_pull + mpl_anchor_pull)
 
-        # 4. State Fiscal Health Dynamics (dS/dt)
-        # Soft-saturate fiscal scale past 50M so trillion-scale populations remain numerically well-conditioned
+        # 4. State Fiscal Health Dynamics (dS/dt) — coupled with macro sovereign debt-to-GDP stress
         pop_m = N / 1.0e6
         fiscal_scale = pop_m / (1.0 + pop_m / 40.0)
         economic_output = max(0.4, W * fiscal_scale)
         tax_revenue = (SDT_RHO * economic_output * (1.0 - elite_tax) +
                        0.02 * (E / e_baseline) * elite_tax)
-        spending = SDT_SIGMA * S + public_goods * fiscal_scale * 0.1
+        debt_drag = 0.08 * min(2.0, max(0.0, float(debt_to_gdp) - 0.55)) * max(0.2, S)
+        spending = SDT_SIGMA * S + public_goods * fiscal_scale * 0.1 + debt_drag
         elite_patronage_burden = SDT_EPSILON * E * (SDT_E_0 / max(SDT_E_0, e_baseline))
         ds_dt = tax_revenue - spending - elite_patronage_burden
 
@@ -122,7 +123,7 @@ class SDTEngine:
         self, dt, K, year=0.0, pop_mult=1.0, elite_mult=1.0,
         habitability=0.5, k_growth_rate=0.0, resource_scarcity=0.0,
         education_level=0.12, urbanization=0.10,
-        mpl_target_wage=None,
+        mpl_target_wage=None, debt_to_gdp=0.0,
     ):
         """
         Integrates the SDT equations over dt using Euler-Heun integration.
@@ -142,7 +143,7 @@ class SDTEngine:
             habitability=habitability, k_growth_rate=k_growth_rate,
             resource_scarcity=resource_scarcity,
             education_level=education_level, urbanization=urbanization,
-            mpl_target_wage=mpl_target_wage,
+            mpl_target_wage=mpl_target_wage, debt_to_gdp=debt_to_gdp,
         )
         
         # Step 2: Predictor
@@ -160,7 +161,7 @@ class SDTEngine:
             habitability=habitability, k_growth_rate=k_growth_rate,
             resource_scarcity=resource_scarcity,
             education_level=education_level, urbanization=urbanization,
-            mpl_target_wage=mpl_target_wage,
+            mpl_target_wage=mpl_target_wage, debt_to_gdp=debt_to_gdp,
         )
         
         # Update state

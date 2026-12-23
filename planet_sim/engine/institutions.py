@@ -13,6 +13,7 @@ Integrates:
 """
 
 from collections import defaultdict
+import math
 import random
 
 from engine.repo_loader import init_refinement_repos
@@ -413,6 +414,88 @@ class Court:
 # 5. State Legal & Institutional System (ABM + CSP + Rules-as-Code + Court)
 # =============================================================================
 
+def _heaviside(x: float) -> int:
+    return 1 if x >= 0.0 else 0
+
+
+def compute_parliament_seats(
+    s_prev: int,
+    population: float,
+    education: float = 0.2,
+    mobilization: float = 0.35,
+    accountability: float = 0.35,
+    regime_type: str = "republic",
+    state_capacity: float = 0.35,
+    corruption_index: float = 0.12,
+    corruption_stage: int = 1,
+    f_ideo: int = 4,
+    psi: float = 0.1,
+    municipalist_commons: bool = False,
+    accelerated_politics: bool = False,
+    ecumenopolis_active: bool = False,
+    light_lag_min: float = 0.0,
+    num_units: int = 1,
+    asymmetrical_veto: bool = False,
+    codified: bool = True,
+    rule_of_law: float = 0.50,
+    mutual_toleration: float = 0.75,
+    institutional_forbearance: float = 0.75,
+) -> tuple[int, int]:
+    """
+    Closed-form dynamic parliament size formula with odd-seat parity and
+    codified vs. uncodified constitutional amendment gates.
+    Returns (next_seats, target_seats).
+    """
+    n_pop = max(1.0, float(population))
+    active_weight = max(0.15, 0.4 * float(education) + 0.4 * float(mobilization) + 0.2 * float(accountability))
+    eff_pop_pow = math.pow(n_pop * active_weight, 0.45)
+
+    reg_low = str(regime_type).lower()
+    if any(k in reg_low for k in ("auto", "despot", "dictat", "monarch")):
+        phi_regime = 0.35
+    elif any(k in reg_low for k in ("olig", "paper")):
+        phi_regime = 0.55
+    elif any(k in reg_low for k in ("feder", "parliam")):
+        phi_regime = 1.15
+    else:
+        phi_regime = 1.00
+
+    i_mun = 1.0 if municipalist_commons else 0.0
+    i_accel = 1.0 if accelerated_politics else 0.0
+    i_ecum = 1.0 if ecumenopolis_active else 0.0
+    i_veto = 1.0 if asymmetrical_veto else 0.0
+
+    phi_state = (
+        (0.75 + 0.35 * float(state_capacity) + 0.25 * float(corruption_index) * max(0, int(corruption_stage) - 1))
+        * (1.0 + 0.03 * max(0, int(f_ideo) - 2) + 0.12 * float(psi) - 0.25 * i_mun)
+        * (0.85 + 0.25 * i_accel)
+    )
+    phi_spatial = (1.0 + 0.15 * i_ecum) / (1.0 + 0.08 * math.log(1.0 + max(0.0, float(light_lag_min))))
+
+    base_term = int(math.floor((150.0 * eff_pop_pow) / (1500.0 + 0.10 * eff_pop_pow) * phi_regime * phi_state * phi_spatial + 0.5))
+    floor_units = int(round(max(1, int(num_units)) * (1.0 + i_veto)))
+    floor_ideo = 2 * max(1, int(f_ideo)) + 1
+    s_clamp = min(1499, max(5, floor_units, floor_ideo, base_term))
+    s_target = s_clamp + (1 - (s_clamp % 2))
+
+    s_t = max(5, int(s_prev))
+    if not codified:
+        s_tilde = int(math.floor(s_t + (0.50 + 0.30 * float(institutional_forbearance)) * (s_target - s_t) + 0.5))
+    else:
+        i_despotic = 1 if ("despot" in reg_low or "auto" in reg_low) else 0
+        g_collapse = max(_heaviside(0.25 - float(rule_of_law)), i_despotic)
+        g_drift = _heaviside((abs(s_target - s_t) / max(1.0, float(s_t))) - (0.15 + 0.20 * float(rule_of_law)))
+        g_align = max(_heaviside(float(mutual_toleration) - 0.45), _heaviside(float(mobilization) - 0.70) * _heaviside(float(psi) - 0.65))
+        step_frac = min(1.0, float(g_collapse + g_drift * g_align))
+        s_tilde = int(round(s_t + step_frac * (s_target - s_t)))
+
+    s_tilde = min(1499, max(5, s_tilde))
+    s_next = s_tilde + (1 - (s_tilde % 2))
+    if s_next > 1499:
+        s_next = 1499
+    return s_next, s_target
+
+
 class StateInstitutionalSystem:
     def __init__(self, state_faction, rng_seed=42, formal_active=False):
         self.state = state_faction
@@ -429,6 +512,8 @@ class StateInstitutionalSystem:
         # Instantiate real ABM model from institutional-representation-abm
         self.abm_model = None
         self.party_seats = {}
+        self.total_seats = 21
+        self.target_seats = 21
         self.governing_coalition = []
         self.last_election_year = 0.0
         self.last_roll_call = None
@@ -480,12 +565,40 @@ class StateInstitutionalSystem:
         self._sync_party_seats_from_memes()
         self.governing_coalition = self._solve_coalition_csp()
 
-    def _sync_party_seats_from_memes(self, debt_to_gdp=0.0, r_minus_g=0.0):
-        """Distributes 21 parliamentary seats across 4 political blocs using state-specific
-        ideology, meme stance, sovereign debt stress, and endogenous r-g inequality."""
+    def _sync_party_seats_from_memes(self, debt_to_gdp=0.0, r_minus_g=0.0, pd=None, ecumenopolis_active=False):
+        """Distributes dynamic odd `self.total_seats` parliamentary seats across 4 political blocs
+        using the closed-form seat formula + state ideology, debt stress, and r-g inequality."""
         stance = self.state.environmental_stance
         instab = self.state.instability
         sid = int(self.state.id)
+        if pd:
+            codified = str(self.amendment_procedure).lower() != "uncodified"
+            s_next, s_tgt = compute_parliament_seats(
+                s_prev=self.total_seats,
+                population=max(1.0, float(self.state.population)),
+                education=float(self.state.development),
+                mobilization=float(pd.get("societal_mobilization_M", 0.35)),
+                accountability=float(pd.get("accountability_A", 0.35)),
+                regime_type=str(pd.get("narrow_corridor_regime", self.regime_type)),
+                state_capacity=float(pd.get("state_capacity_S", 0.35)),
+                corruption_index=float(pd.get("corruption_index", 0.12)),
+                corruption_stage=int(pd.get("corruption_stage", 1)),
+                f_ideo=max(2, int(getattr(self, "ideological_factions_count", 4) or 4)),
+                psi=float(instab),
+                municipalist_commons=bool(pd.get("municipalist_commons", {}).get("participatory_budgeting", False)),
+                accelerated_politics=(pd.get("constitutional_speed_mode") == "accelerated_politics"),
+                ecumenopolis_active=bool(ecumenopolis_active),
+                light_lag_min=0.0,
+                num_units=1,
+                asymmetrical_veto=bool(pd.get("asymmetrical_plurinational_veto", False)),
+                codified=codified,
+                rule_of_law=float(pd.get("rule_of_law_L", self.rule_of_law_index())),
+                mutual_toleration=float(pd.get("mutual_toleration", 0.75)),
+                institutional_forbearance=float(pd.get("institutional_forbearance", 0.75)),
+            )
+            self.total_seats = s_next
+            self.target_seats = s_tgt
+        n_seats = max(5, int(self.total_seats))
         # Intrinsic per-state constitutional & socioeconomic tilt so polities naturally differentiate
         state_eco_bias = ((sid % 3) - 1) * 0.14
         state_ind_bias = (((sid + 1) % 3) - 1) * 0.16
@@ -499,11 +612,11 @@ class StateInstitutionalSystem:
             max(0.06, 0.12 + 0.38 * instab + debt_pop_boost),                               # Party 3: Populist-Reformers
         ]
         total_w = sum(weights)
-        counts = [max(1, int(round(21 * w / total_w))) for w in weights]
-        while sum(counts) > 21:
+        counts = [max(1, int(round(n_seats * w / total_w))) for w in weights]
+        while sum(counts) > n_seats:
             idx = counts.index(max(counts))
             counts[idx] -= 1
-        while sum(counts) < 21:
+        while sum(counts) < n_seats:
             idx = counts.index(max(counts))
             counts[idx] += 1
 
@@ -513,7 +626,20 @@ class StateInstitutionalSystem:
             party_names[i]: counts[i] for i in range(4)
         }
 
-        # Align ABM legislators' party_id and ideology vectors with current seat shares
+        # Synchronize ideological faction seat total to dynamic total_seats when present
+        ideol_seats = getattr(self, "ideology_faction_seats", None)
+        if isinstance(ideol_seats, dict) and ideol_seats:
+            s_tot = max(5, int(self.total_seats))
+            if sum(ideol_seats.values()) != s_tot:
+                raw_sum = float(sum(max(1, v) for v in ideol_seats.values())) or 1.0
+                scaled = {k: max(1, int(round(s_tot * max(1, v) / raw_sum))) for k, v in ideol_seats.items()}
+                while sum(scaled.values()) > s_tot:
+                    km = max(scaled, key=scaled.get)
+                    scaled[km] -= 1
+                while sum(scaled.values()) < s_tot:
+                    km = max(scaled, key=scaled.get)
+                    scaled[km] += 1
+                self.ideology_faction_seats = scaled
         legs = self.abm_model.legislators
         cursor = 0
         for pid in range(4):
@@ -530,7 +656,7 @@ class StateInstitutionalSystem:
     def _solve_coalition_csp(self):
         """
         Uses python-constraint CSP solver to find minimal winning coalition
-        of parliamentary parties (>= 11 of 21 seats) with compatible ideologies.
+        of parliamentary parties (dynamic majority = total_seats // 2 + 1) with compatible ideologies.
         """
         names = list(self.party_seats.keys())
         seats = [self.party_seats[n] for n in names]
@@ -541,9 +667,10 @@ class StateInstitutionalSystem:
         for idx, name in enumerate(names):
             prob.addVariable(name, [0, 1])
 
-        # Must achieve majority (>= 11 of 21 seats)
+        maj = (sum(seats) // 2) + 1
+        # Must achieve majority (>= floor(total/2) + 1 seats)
         prob.addConstraint(
-            lambda a, b, c, d: (a * seats[0] + b * seats[1] + c * seats[2] + d * seats[3]) >= 11,
+            lambda a, b, c, d: (a * seats[0] + b * seats[1] + c * seats[2] + d * seats[3]) >= maj,
             tuple(names),
         )
         # Ideological compatibility: Eco-Progressives (-0.7) & Industrialists (+0.7) avoid co-governing unless forced
@@ -559,7 +686,7 @@ class StateInstitutionalSystem:
             for name in names:
                 prob2.addVariable(name, [0, 1])
             prob2.addConstraint(
-                lambda a, b, c, d: (a * seats[0] + b * seats[1] + c * seats[2] + d * seats[3]) >= 11,
+                lambda a, b, c, d: (a * seats[0] + b * seats[1] + c * seats[2] + d * seats[3]) >= maj,
                 tuple(names),
             )
             sols = prob2.getSolutions()
@@ -666,7 +793,7 @@ class StateInstitutionalSystem:
         }
         return passed, yes_votes / 21.0
 
-    def step(self, dt, year, meme_landscape, era_id="stone_kin_band", debt_to_gdp=0.0, r_minus_g=0.0):
+    def step(self, dt, year, meme_landscape, era_id="outpost_pods", debt_to_gdp=0.0, r_minus_g=0.0, pd=None, ecumenopolis_active=False):
         self.just_enacted = []
         self.just_decided = []
         self.just_constitutional_moment = None
@@ -686,7 +813,7 @@ class StateInstitutionalSystem:
         if sig != self._meme_sig or (year - self.last_election_year) >= 15.0:
             self._meme_sig = sig
             self.last_election_year = year
-            self._sync_party_seats_from_memes(debt_to_gdp=debt_to_gdp, r_minus_g=r_minus_g)
+            self._sync_party_seats_from_memes(debt_to_gdp=debt_to_gdp, r_minus_g=r_minus_g, pd=pd, ecumenopolis_active=ecumenopolis_active)
             self.governing_coalition = self._solve_coalition_csp()
 
         # 2. Constitutional Moment (revolution / regime transformation if PSI > 0.70)
@@ -833,6 +960,10 @@ class StateInstitutionalSystem:
             "regime_type": self.regime_type,
             "amendment_procedure": self.amendment_procedure,
             "party_seats": self.party_seats,
+            "ideology_faction_seats": dict(getattr(self, "ideology_faction_seats", {}) or {}),
+            "ideological_coalition_names": list(getattr(self, "ideological_coalition_names", []) or []),
+            "total_seats": self.total_seats,
+            "target_seats": self.target_seats,
             "governing_coalition": self.governing_coalition,
             "last_roll_call": self.last_roll_call,
             "constitutional_moments": self.constitutional_moments,
@@ -866,6 +997,32 @@ class InstitutionsManager:
             "federated_units": [],
             "total_seats": 100,
         }
+        # Batch 13C: State Power, Decay, Guardrails, & Plural Governance Toggles (zero hard-coded year timers)
+        self.political_dynamics = {
+            "narrow_corridor_regime": "absent",  # absent | despotic | shackled | paper_leviathan
+            "state_capacity_S": 0.25,
+            "rule_of_law_L": 0.40,
+            "accountability_A": 0.30,
+            "societal_mobilization_M": 0.35,
+            "asabiyyah_cohesion": 0.82,
+            "bennabi_synthesis": 0.65,
+            "jabri_triad": {"qabila": 0.45, "ghanima": 0.20, "aqida": 0.35},
+            "corruption_stage": 1,               # 1=isolated, 2=transactive/systemic, 3=tidal
+            "corruption_index": 0.12,
+            "mutual_toleration": 0.78,           # T_mut (Levitsky & Ziblatt)
+            "institutional_forbearance": 0.76,   # F_inst
+            "relative_autonomy": 0.50,           # Poulantzas vs Miliband
+            "reserve_privilege_index": 0.15,     # Dalio exorbitant privilege & run risk
+            "reserve_run_risk": 0.05,
+            "imperial_modality": "multipolar_restraint",  # Go imperial modality
+            "ecological_masking_risk": 0.0,      # Diamond ecological masking
+            "asymmetrical_plurinational_veto": True,      # Rejects uniform cafe-para-todos
+            "constitutional_speed_mode": "veto_heavy",    # veto_heavy | accelerated_politics (Unger)
+            "municipalist_commons": {
+                "participatory_budgeting": False,
+                "bound_mandates": False,
+            },
+        }
 
     def proclaim_one_world_government(self, states, year, reason="Constitutional Planetary Compact"):
         if self.one_world_gov["active"]:
@@ -882,7 +1039,7 @@ class InstitutionsManager:
             "msg": f"ONE-WORLD GOVERNMENT PROCLAIMED ({reason}, Yr {year:.1f}): Sovereign states federated into {self.one_world_gov['name']} with unified Parliament and orbital chokepoint regulatory authority.",
         }
 
-    def _refresh_one_world_parliament(self, states):
+    def _refresh_one_world_parliament(self, states, psi_global=0.15, ecumenopolis_active=False):
         if not self.one_world_gov["active"]:
             return
         party_totals = defaultdict(float)
@@ -902,20 +1059,47 @@ class InstitutionsManager:
                 "rule_of_law": sys_s.rule_of_law_index(),
             })
         t_sum = sum(party_totals.values()) or 1.0
-        ow_seats = {p: max(1, int(round(100 * v / t_sum))) for p, v in party_totals.items()}
-        # Normalize exactly to 100 seats
-        while sum(ow_seats.values()) > 100 and ow_seats:
+        pd = self.political_dynamics
+        # Propagate live One-World Parliament inputs
+        s_next_ow, _ = compute_parliament_seats(
+            s_prev=int(self.one_world_gov.get("total_seats", 101)),
+            population=tot_pop,
+            education=float(pd.get("state_capacity_S", 0.5)),
+            mobilization=float(pd.get("societal_mobilization_M", 0.5)),
+            accountability=float(pd.get("accountability_A", 0.5)),
+            regime_type="parliamentary_federation",
+            state_capacity=float(pd.get("state_capacity_S", 0.5)),
+            corruption_index=float(pd.get("corruption_index", 0.12)),
+            corruption_stage=int(pd.get("corruption_stage", 1)),
+            f_ideo=max(2, len(party_totals)),
+            psi=float(psi_global),
+            municipalist_commons=bool(pd.get("municipalist_commons", {}).get("participatory_budgeting", False)),
+            accelerated_politics=(pd.get("constitutional_speed_mode") == "accelerated_politics"),
+            ecumenopolis_active=bool(ecumenopolis_active or tot_pop >= 5.0e11),
+            light_lag_min=0.0,
+            num_units=len(states),
+            asymmetrical_veto=bool(pd.get("asymmetrical_plurinational_veto", True)),
+            codified=True,
+            rule_of_law=float(pd.get("rule_of_law_L", 0.65)),
+            mutual_toleration=float(pd.get("mutual_toleration", 0.75)),
+            institutional_forbearance=float(pd.get("institutional_forbearance", 0.75)),
+        )
+        self.one_world_gov["total_seats"] = s_next_ow
+        ow_seats = {p: max(1, int(round(s_next_ow * v / t_sum))) for p, v in party_totals.items()}
+        # Normalize exactly to dynamic odd total_seats
+        while sum(ow_seats.values()) > s_next_ow and ow_seats:
             k_max = max(ow_seats, key=ow_seats.get)
             ow_seats[k_max] -= 1
-        while sum(ow_seats.values()) < 100 and ow_seats:
+        while sum(ow_seats.values()) < s_next_ow and ow_seats:
             k_max = max(ow_seats, key=ow_seats.get)
             ow_seats[k_max] += 1
+        maj_ow = (s_next_ow // 2) + 1
         sorted_p = sorted(ow_seats.items(), key=lambda kv: kv[1], reverse=True)
         coal, acc = [], 0
         for p, cnt in sorted_p:
             coal.append(p)
             acc += cnt
-            if acc >= 51:
+            if acc >= maj_ow:
                 break
         self.one_world_gov["party_seats"] = ow_seats
         self.one_world_gov["governing_coalition"] = coal
@@ -930,6 +1114,8 @@ class InstitutionsManager:
         era_id="stone_kin_band", formal_active=False,
         debt_by_state=None, r_minus_g_by_state=None,
         ecumenopolis_active=False, avg_rule_of_law=0.0,
+        institutional_pillars=None, psi_global=0.1,
+        gini_global=0.30, omega_eco=1.0, gdp_growth_g=0.02,
     ):
         events = []
         debt_map = debt_by_state or {}
@@ -942,6 +1128,8 @@ class InstitutionsManager:
                 dt, year, meme_landscape, era_id=era_id,
                 debt_to_gdp=debt_map.get(s.id, 0.0),
                 r_minus_g=rg_map.get(s.id, 0.0),
+                pd=self.political_dynamics,
+                ecumenopolis_active=ecumenopolis_active,
             )
             for rule in sys_s.just_enacted:
                 events.append({
@@ -1000,7 +1188,79 @@ class InstitutionsManager:
                 if ow_ev:
                     events.append(ow_ev)
         if self.one_world_gov["active"]:
-            self._refresh_one_world_parliament(states)
+            self._refresh_one_world_parliament(states, psi_global=psi_global, ecumenopolis_active=ecumenopolis_active)
+
+        # --- Batch 13C: Update Narrow Corridor, Cohesion, Corruption, Guardrails, & Pluralism ---
+        # Canonical (S, L, A): InstitutionsManager owns rule_of_law_L from actual statutes/courts,
+        # blended gently with fiscal debt stress from MacroEconomyEngine (P-03 unification).
+        pd = self.political_dynamics
+        pil = institutional_pillars or {}
+        actual_rol_avg = (
+            sum(sys_s.rule_of_law_index() for sys_s in self.systems.values()) / max(1, len(self.systems))
+            if self.systems else 0.40
+        )
+        avg_debt_tmp = (sum(debt_map.values()) / max(1, len(debt_map))) if debt_map else 0.0
+        debt_rol_drag = 0.25 * min(1.0, avg_debt_tmp)
+        s_cap = float(pil.get("state_capacity_S", pd["state_capacity_S"]))
+        l_law = max(0.05, min(1.0, 0.70 * actual_rol_avg + 0.30 * float(pil.get("rule_of_law_L", actual_rol_avg)) - debt_rol_drag))
+        a_acc = float(pil.get("accountability_A", pd["accountability_A"]))
+        pd["state_capacity_S"] = round(s_cap, 3)
+        pd["rule_of_law_L"] = round(l_law, 3)
+        pd["accountability_A"] = round(a_acc, 3)
+
+        # Societal mobilization M_t (Red Queen counterweight)
+        mob = max(0.05, min(1.0, 0.25 + 0.45 * a_acc + 0.25 * min(1.0, float(psi_global)) + (0.10 if formal_active else 0.0)))
+        pd["societal_mobilization_M"] = round(mob, 3)
+        if s_cap < 0.30 and mob >= 0.30:
+            pd["narrow_corridor_regime"] = "absent"
+        elif s_cap < 0.35 and mob < 0.30:
+            pd["narrow_corridor_regime"] = "paper_leviathan"
+        elif s_cap - mob > 0.22:
+            pd["narrow_corridor_regime"] = "despotic"
+        else:
+            pd["narrow_corridor_regime"] = "shackled"
+
+        # Ibn Khaldun / Bennabi cohesion & luxury-decay (state-driven, zero year timers)
+        avg_debt = (sum(debt_map.values()) / max(1, len(debt_map))) if debt_map else 0.0
+        luxury_decay = max(0.0, 0.012 * s_cap + 0.015 * max(0.0, float(gini_global) - 0.35))
+        crisis_renewal = 0.020 * max(0.0, float(psi_global) - 0.50) * (1.0 - pd["asabiyyah_cohesion"])
+        pd["asabiyyah_cohesion"] = round(max(0.10, min(1.0, pd["asabiyyah_cohesion"] + (crisis_renewal - luxury_decay) * min(2.0, dt))), 3)
+        pd["bennabi_synthesis"] = round(max(0.10, min(1.0, 0.45 * pd["asabiyyah_cohesion"] + 0.35 * l_law + 0.20 * float(omega_eco))), 3)
+
+        # Jabri deep-structure triad (Qabila / Ghanima / Aqida)
+        qab = max(0.05, 0.55 - 0.35 * s_cap)
+        gha = max(0.05, 0.15 + 0.45 * min(1.0, avg_debt + float(gini_global) * 0.5))
+        aqi = max(0.05, 0.30 + 0.25 * pd["asabiyyah_cohesion"])
+        tri_sum = qab + gha + aqi
+        pd["jabri_triad"] = {"qabila": round(qab / tri_sum, 3), "ghanima": round(gha / tri_sum, 3), "aqida": round(aqi / tri_sum, 3)}
+
+        # Alatas corruption stages (1=isolated, 2=transactive/systemic, 3=tidal)
+        corr = max(0.02, min(1.0, 0.40 * (1.0 - l_law) + 0.35 * float(gini_global) + 0.25 * min(1.0, avg_debt) - 0.20 * a_acc))
+        pd["corruption_index"] = round(corr, 3)
+        pd["corruption_stage"] = 3 if corr >= 0.62 else (2 if corr >= 0.34 else 1)
+
+        # Levitsky & Ziblatt democratic guardrails (T_mut, F_inst)
+        pol_drag = max(0.0, float(psi_global) - 0.35) * 0.35 + max(0.0, float(gini_global) - 0.45) * 0.25
+        guard_recover = 0.04 * l_law * a_acc
+        pd["mutual_toleration"] = round(max(0.05, min(1.0, pd["mutual_toleration"] + (guard_recover - pol_drag * 0.12) * min(2.0, dt))), 3)
+        pd["institutional_forbearance"] = round(max(0.05, min(1.0, pd["institutional_forbearance"] + (guard_recover - pol_drag * 0.15) * min(2.0, dt))), 3)
+
+        # Poulantzas vs Miliband relative state autonomy (expands with pressure from below)
+        pd["relative_autonomy"] = round(max(0.10, min(0.95, 0.30 + 0.45 * mob * (1.0 - corr) + 0.20 * min(1.0, float(psi_global)))), 3)
+
+        # Dalio reserve-currency privilege & Go imperial modality
+        priv = max(0.0, min(1.0, (0.55 if self.one_world_gov["active"] else 0.20) + 0.35 * s_cap - 0.25 * corr))
+        pd["reserve_privilege_index"] = round(priv, 3)
+        pd["reserve_run_risk"] = round(max(0.0, min(1.0, priv * max(0.0, avg_debt - 0.60) * 0.90 + 0.25 * max(0.0, float(psi_global) - 0.55))), 3)
+        pd["imperial_modality"] = "unipolar_hegemony" if (self.one_world_gov["active"] or len(states) <= 1) else ("multipolar_intervention" if float(psi_global) >= 0.45 else "multipolar_restraint")
+
+        # Diamond ecological masking (overshoot hidden while growth stays positive)
+        pd["ecological_masking_risk"] = round(max(0.0, min(1.0, max(0.0, 1.0 - float(omega_eco)) * (1.0 + max(0.0, float(gdp_growth_g)) * 8.0))), 3)
+
+        # Unger constitutional speed & Municipalist commons triggers
+        pd["constitutional_speed_mode"] = "accelerated_politics" if (mob >= 0.62 and pd["mutual_toleration"] >= 0.45) else "veto_heavy"
+        pd["municipalist_commons"]["participatory_budgeting"] = bool(a_acc >= 0.55 and mob >= 0.50)
+        pd["municipalist_commons"]["bound_mandates"] = bool(a_acc >= 0.65 and pd["narrow_corridor_regime"] == "shackled")
 
         return events
 
@@ -1018,4 +1278,5 @@ class InstitutionsManager:
             str(sid): sys_s.to_dict() for sid, sys_s in self.systems.items()
         }
         out["one_world_gov"] = dict(self.one_world_gov)
+        out["political_dynamics_13c"] = dict(self.political_dynamics)
         return out

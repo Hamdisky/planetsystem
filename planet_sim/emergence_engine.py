@@ -402,7 +402,8 @@ class EmergenceEngine:
         # ------------------------------------------------------------------
         # 3. Self-Organized Criticality (SOC) Sandpile & Normal-Accident Cascades
         # ------------------------------------------------------------------
-        ineq_driver = max(0.0, (float(sdt_engine.E) / 1000.0) - float(sdt_engine.W)) * 0.015
+        e_base = max(2.0, 0.0085 * float(getattr(sdt_engine, "N", 20.0)))
+        ineq_driver = max(0.0, (float(sdt_engine.E) / e_base) - float(sdt_engine.W)) * 0.015
         self.sandpile_criticality = float(
             np.clip(
                 self.sandpile_criticality
@@ -568,6 +569,19 @@ class EmergenceEngine:
         self.recent_shocks.insert(0, rec)
         if len(self.recent_shocks) > 25:
             self.recent_shocks.pop()
+
+    def __getstate__(self) -> dict[str, Any]:
+        st = self.__dict__.copy()
+        st["prior"] = None
+        return st
+
+    def __setstate__(self, state: dict[str, Any]) -> None:
+        self.__dict__.update(state)
+        if self.prior is None:
+            try:
+                self.prior = get_prior_space()
+            except Exception:
+                self.prior = None
 
     def summary_dict(self) -> dict[str, Any]:
         global_nodes = [

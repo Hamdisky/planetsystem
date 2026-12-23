@@ -286,7 +286,15 @@ def get_fx_rates():
 def get_equations():
     """Returns all active equations operating in the simulation with live values per variable."""
     with sim_lock:
-        return jsonify({'equations': sim.macro.live_equations, 'year': round(sim.year, 1)})
+        eqs = sim.macro.build_live_equations_snapshot(
+            sim.atmosphere, sim.sdt, sim.space_economy,
+            institutions=sim.institutions,
+            space_law=sim.space_law,
+            ideology=sim.ideology,
+            atmosphere_gcm=sim.atmosphere_gcm,
+        )
+        sim.macro.live_equations = eqs
+        return jsonify({'equations': eqs, 'year': round(sim.year, 1)})
 
 
 @app.route('/api/space_economy', methods=['GET'])
@@ -572,14 +580,14 @@ def reset_simulation():
     global sim
     data = request.get_json() or {}
     new_seed = int(data.get('seed', int(time.time())))
-    run_tag = data.get('prior_run_tag', sim.prior_run_tag)
-    space_tag = data.get('space_prior_run_tag', getattr(sim, 'space_prior_run_tag', None))
-    single_mode = bool(data.get('single_prior_mode', False))
-    if run_tag == "__ROOT__":
-        run_tag = None
-    if space_tag == "__ROOT__":
-        space_tag = None
     with sim_lock:
+        run_tag = data.get('prior_run_tag', sim.prior_run_tag)
+        space_tag = data.get('space_prior_run_tag', getattr(sim, 'space_prior_run_tag', None))
+        single_mode = bool(data.get('single_prior_mode', getattr(sim, 'single_prior_mode', False)))
+        if run_tag == "__ROOT__":
+            run_tag = None
+        if space_tag == "__ROOT__":
+            space_tag = None
         sim = PlanetSimulator(
             seed=new_seed,
             prior_run_tag=run_tag,
@@ -614,26 +622,43 @@ def api_phase_space_data():
     with sim_lock:
         st = sim.get_tick_state()
         macro = st.get('macro', {}) or {}
-        phys = st.get('physics', {}) or {}
-        sdt = st.get('sdt', {}) or {}
-        space = st.get('space_economy', {}) or {}
+        planetary = st.get('planetary', {}) or {}
+        clio = st.get('cliodynamics', {}) or {}
+        celss = st.get('celss', {}) or {}
+        inst = st.get('institutions', {}) or {}
         year = float(st.get('year', 0.0))
-        pop = max(1.0, float(sdt.get('N', st.get('population', 20.0))))
+        pop = max(1.0, float(clio.get('population_exact', clio.get('population', 20.0))))
         pop_log10 = float(math.log10(pop))
-        hab = float(phys.get('habitability', 0.0))
-        eroi = float(space.get('effective_eroi', macro.get('eroi', 4.0)))
-        k_cap = max(36.0, float(sdt.get('K', pop)))
+        hab = float(planetary.get('habitability_pct', 0.0)) / 100.0
+        lead_s = (macro.get('settlements') or [{}])[0]
+        lead_eroi = float((lead_s.get('production') or {}).get('eroi', 4.0))
+        eroi = float(celss.get('avg_offworld_eroi', lead_eroi) or lead_eroi)
+        k_cap = max(36.0, float(planetary.get('carrying_capacity', pop)))
         k_norm = max(0.0, min(1.0, (math.log10(k_cap) - math.log10(36.0)) / (math.log10(2.0e12) - math.log10(36.0))))
         eroi_norm = max(0.0, min(1.0, math.log1p(max(0.0, eroi)) / math.log1p(40.0)))
         cap = max(0.0, min(1.0, 0.35 * hab + 0.25 * eroi_norm + 0.40 * k_norm))
-        psi = max(0.0, min(1.25, float(sdt.get('psi', 0.1))))
-        rg = float(macro.get('r_minus_g_pct', 0.0)) / 100.0
+        psi = max(0.0, min(1.25, float(clio.get('instability', 0.1))))
+        rg = float(macro.get('planet_r_minus_g_pct', 0.0)) / 100.0
         debt = float(macro.get('planet_debt_to_gdp', 0.0))
-        cpi = macro.get('cpi', {}) or {}
-        infl = float(cpi.get('inflation_pct', 0.0)) / 100.0
-        owg = st.get('one_world_gov', {}) or macro.get('one_world_gov', {}) or {}
+        infl = float(macro.get('planet_inflation_pct', 0.0)) / 100.0
+        owg = inst.get('one_world_gov', {}) or {}
         mu = macro.get('monetary_union', {}) or {}
         regime = 'one_world_gov' if owg.get('active') else ('monetary_union' if mu.get('active') else 'fragmented')
+        ch = sim.chart_history or {}
+        ch_hab = ch.get('habitability') or []
+        ch_pop = ch.get('population') or []
+        ch_psi = ch.get('instability') or []
+        ch_k = ch.get('carrying_capacity') or []
+        n_pts = min(len(ch_hab), len(ch_pop), len(ch_psi))
+        live_trail = []
+        for idx in range(max(0, n_pts - 80), n_pts):
+            tp = max(1.0, float(ch_pop[idx]) * 1e6)
+            tk = max(36.0, float(ch_k[idx]) * 1e6) if idx < len(ch_k) else tp
+            tkn = max(0.0, min(1.0, (math.log10(tk) - math.log10(36.0)) / (math.log10(2.0e12) - math.log10(36.0))))
+            th = max(0.0, min(1.0, float(ch_hab[idx]) / 100.0))
+            tcap = max(0.0, min(1.0, 0.35 * th + 0.25 * eroi_norm + 0.40 * tkn))
+            tpsi = max(0.0, min(1.25, float(ch_psi[idx])))
+            live_trail.append([round(tcap, 4), round(tpsi, 4), round(math.log10(tp), 4)])
     return jsonify({
         'live': {
             'year': round(year, 2),
@@ -644,7 +669,8 @@ def api_phase_space_data():
             'debt_to_gdp': round(debt, 4),
             'cpi_inflation': round(infl, 5),
             'regime': regime,
-        }
+        },
+        'live_trail': live_trail,
     })
 
 

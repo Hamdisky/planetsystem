@@ -27,8 +27,23 @@ BIO_GROWTH_RATE  = 0.006      # Maximum natural biomass expansion rate under ide
 TARGET_T         = 288.15     # 15 deg Celsius (Kelvin)
 TARGET_P         = 1.00       # 1.00 atm
 TARGET_O2        = 0.209      # 20.9% oxygen fraction
-TARGET_H2O       = 0.65       # 65% surface water coverage
+TARGET_H2O       = 0.65       # 65% surface water coverage (ideal planetary norm)
+AUTOPILOT_TARGET_H2O = 0.44   # Balanced coastal-safe liquid water target used by autopilot/optimizer
 TARGET_BIOMASS   = 0.70       # 70% vegetated land fraction
+E_BASELINE_RATIO = 0.0085     # Canonical elite baseline fraction of population (0.85%)
+
+# Canonical Event Types for auto-checkpoints & narrator milestones
+CHECKPOINT_EVENT_MAP = {
+    "constitution": "Constitutional Moment",
+    "constitutional_moment": "Constitutional Moment",
+    "basic_structure": "Constitutional Moment",
+    "constitutional_rupture": "Constitutional Moment",
+    "schism": "Great Schism",
+    "org_schism": "Organizational Schism",
+    "paradigm_shift": "Paradigm Shift",
+    "genius_breakthrough": "Paradigm Shift",
+    "colonial_independence": "Colonial Independence",
+}
 
 # =============================================================================
 # Procedural Sandbox World Dimensions

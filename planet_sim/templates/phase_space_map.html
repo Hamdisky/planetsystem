@@ -115,6 +115,7 @@
     let yaw = -0.68, pitch = 0.42, zoom = 1.0, panX = 0, panY = 0;
     let autoRotate = false;
     let livePoint = null;
+    let liveTrail = [];
 
     function project(x, y, z) {
       // Center normalized box [0..1]³ at origin
@@ -289,6 +290,13 @@
         ctx.restore();
       }
 
+      if (liveTrail && liveTrail.length >= 2) {
+        for (let i = 1; i < liveTrail.length; i++) {
+          const a = toNorm(liveTrail[i - 1][0], liveTrail[i - 1][1], liveTrail[i - 1][2]);
+          const b = toNorm(liveTrail[i][0], liveTrail[i][1], liveTrail[i][2]);
+          drawLine3D(a, b, '#fbbf24', 2.4, 0.92);
+        }
+      }
       requestAnimationFrame(render);
     }
 
@@ -329,6 +337,7 @@
         const res = await fetch('/api/phase_space_data');
         const data = await res.json();
         livePoint = data.live;
+        liveTrail = Array.isArray(data.live_trail) ? data.live_trail : [];
         document.getElementById('live-readout').textContent =
           `Y${livePoint.year} | cap=${livePoint.cap} | ψ=${livePoint.psi}\n` +
           `log10Pop=${livePoint.pop_log10} | r-g=${(livePoint.r_minus_g*100).toFixed(2)}%\n` +

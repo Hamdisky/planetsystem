@@ -665,9 +665,7 @@
             const camRelZ = cameraWorldPos.z - floatingOrigin.z;
 
             // Update atmosphere, specular & city-light uniforms
-            const pres = bodyParams.bodyId === 'homeworld'
-                ? Math.max(0.75, bodyParams.pressureAtm || 0.75)
-                : (bodyParams.pressureAtm || 0.0);
+            const pres = Math.max(0.0, Number(bodyParams.pressureAtm || 0.0));
             const isThurayya = bodyParams.bodyId === 'thurayya';
             const atmoCol = isThurayya
                 ? new THREE.Color(0.98, 0.78, 0.20)

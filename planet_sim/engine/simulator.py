@@ -13,7 +13,6 @@ from engine.repo_loader import init_refinement_repos
 from engine.planet import ProceduralWorld
 from engine.physics import PlanetaryAtmosphere
 from engine.cliodynamics import SDTEngine
-from engine.technology import TechnologyEngine, TECH_TREE
 from engine.memetics import MemeticEngine
 from engine.agents import AgentPopulationManager
 from engine.geopolitics import GeopoliticalManager
@@ -135,6 +134,7 @@ class PlanetSimulator:
         self.effective_K = self.atmosphere.carrying_capacity(
             self.tech.total_tech_level, era_index=self.era.era_index, tech_unlocked=self.tech.unlocked
         )
+        self._last_macro_step_year = -100.0
         
         # Time-series history buffers for frontend charts
         self.chart_history = {
@@ -293,6 +293,35 @@ class PlanetSimulator:
                 mu_msg = self.macro.activate_monetary_union(self.year, reason='One-World Government Charter')
                 self.geopolitics.log_event(self.year, 'reform', 'major', mu_msg, causes=['constitutional_moment'])
 
+    def __getstate__(self):
+        st = self.__dict__.copy()
+        st['dual_prior'] = None
+        st['prior'] = None
+        st['space_prior'] = None
+        return st
+
+    def __setstate__(self, state):
+        self.__dict__.update(state)
+        try:
+            dp = get_dual_prior_substrate(
+                doctrinal_run_tag=getattr(self, 'prior_run_tag', None),
+                space_economy_run_tag=getattr(self, 'space_prior_run_tag', None),
+                single_run_mode=bool(getattr(self, 'single_prior_mode', False)),
+            )
+            self.dual_prior = dp
+            self.prior = dp.doctrinal
+            self.space_prior = dp.space_economy
+            if getattr(self, 'ideology', None) is not None:
+                self.ideology.prior = dp.doctrinal
+            if getattr(self, 'orgs_geniuses', None) is not None:
+                self.orgs_geniuses.prior = dp.doctrinal
+            if getattr(self, 'emergence', None) is not None:
+                self.emergence.prior = dp.doctrinal
+            if getattr(self, 'space_economy', None) is not None:
+                self.space_economy.corpus_prior = dp.space_economy
+        except Exception:
+            pass
+
     def _step_autopilot_administrator(self):
         """
         Lightweight O(1) Autopilot Administrator running every ~2 simulated years.
@@ -409,8 +438,8 @@ class PlanetSimulator:
             self.sliders['welfare'] = round(self.sliders['welfare'] + (rec_welfare - self.sliders['welfare']) * blend, 2)
         if doms.get('diplomacy', True) and hasattr(self, 'geopolitics'):
             for pair in list(self.geopolitics.relations.keys()):
-                if self.geopolitics.relations[pair] < 0.15:
-                    self.geopolitics.relations[pair] = min(0.35, self.geopolitics.relations[pair] + 0.02)
+                if self.geopolitics.relations[pair] < 20.0:
+                    self.geopolitics.relations[pair] = min(50.0, self.geopolitics.relations[pair] + 2.0)
 
         self.autopilot_note = " | ".join(actions[:3]) if actions else "Maintaining Equilibrium"
 
@@ -554,7 +583,10 @@ class PlanetSimulator:
         sdt_events = []
         macro_edu = float(getattr(self.macro, 'planet_education', 0.12)) if hasattr(self, 'macro') else 0.12
         macro_mpl = float(getattr(self.macro, 'planet_mpl_wage', 1.0)) if (hasattr(self, 'macro') and self.macro.settlements) else None
-        urban_frac = min(1.0, self.sdt.N / max(1.0, K))
+        macro_debt = float(getattr(self.macro, 'planet_debt_to_gdp', 0.0)) if hasattr(self, 'macro') else 0.0
+        # Separate true urbanization (tech + development) from crowding ratio N/K (D-04)
+        avg_dev = (sum(s.development for s in self.world.states) / max(1, len(self.world.states))) if self.world.states else 0.0
+        urban_frac = min(1.0, max(0.0, 0.55 * avg_dev + 0.45 * self.tech.progress_fraction()))
         while sdt_rem > 1e-6:
             s_dt = min(4.0, sdt_rem)
             sdt_events.extend(self.sdt.step(
@@ -567,6 +599,7 @@ class PlanetSimulator:
                 education_level=macro_edu,
                 urbanization=urban_frac,
                 mpl_target_wage=macro_mpl,
+                debt_to_gdp=macro_debt,
             ))
             sdt_rem -= s_dt
         for ev in sdt_events:
@@ -597,8 +630,16 @@ class PlanetSimulator:
             w = state_econ_weight[s.id]
             s.population = self.sdt.N * (w / total_w)
             s.elites = self.sdt.E * (w / total_w)
-            s.real_wages = self.sdt.W
-            s.fiscal_health = self.sdt.S
+            # Per-state heterogeneous real wages & fiscal health from macro.settlements (D-03)
+            st_setts = [ms for ms in self.macro.settlements.values() if ms.state_id == s.id] if (hasattr(self, 'macro') and self.macro.settlements) else []
+            if st_setts:
+                sw_tot = sum(max(1.0, ms.population) for ms in st_setts) or 1.0
+                s.real_wages = float(sum(ms.mpl_real_wage * max(1.0, ms.population) for ms in st_setts) / sw_tot)
+                avg_d = float(sum(ms.debt_to_gdp * max(1.0, ms.population) for ms in st_setts) / sw_tot)
+                s.fiscal_health = float(max(0.05, self.sdt.S * max(0.25, 1.0 - 0.35 * min(1.5, avg_d))))
+            else:
+                s.real_wages = self.sdt.W
+                s.fiscal_health = self.sdt.S
             # Blend planetary SDT stress with local state spillover & institutional stability
             s_rol = self.institutions.systems[s.id].rule_of_law_index()
             local_psi = 0.70 * self.sdt.psi + 0.30 * max(0.0, s.instability - 0.04 * s_rol * dt)
@@ -606,9 +647,8 @@ class PlanetSimulator:
 
             # Urbanization and development progression (locally modulated by state productivity & endowments)
             dev_mult = self.institutions.systems[s.id].aggregate_modifiers().get('development_mult', 1.0)
-            urban = min(1.0, self.sdt.N / max(1.0, K))
             rel_prod = state_econ_weight[s.id] / (total_w / max(1, len(self.world.states)))
-            target_dev = urban * min(1.0, self.tech.progress_fraction() * 1.5) * max(0.05, 1.0 - s.instability) * dev_mult * max(0.55, min(1.45, rel_prod))
+            target_dev = max(0.05, min(1.0, (0.35 * urban_frac + 0.65 * min(1.0, self.tech.progress_fraction() * 1.5)) * max(0.15, 1.0 - s.instability) * dev_mult * max(0.55, min(1.45, rel_prod))))
             s.development += (target_dev - s.development) * min(1.0, 0.10 * dt)
 
         # Distribute each state's population & development across its non-abandoned dry settlements
@@ -643,11 +683,30 @@ class PlanetSimulator:
                     if st_setts:
                         debt_by_state[st_obj.id] = sum(ms.debt_to_gdp for ms in st_setts) / len(st_setts)
                         rg_by_state[st_obj.id] = sum(ms.r_minus_g for ms in st_setts) / len(st_setts)
+            _m_diag = self.macro.summary_dict().get('diagnostics_13a', {}) if hasattr(self, 'macro') else {}
+            _pil = _m_diag.get('institutional_pillars', {})
             inst_events = self.institutions.step(
-                dt, self.year, self.world.states, self.memetics.memes,
+                dt_heavy, self.year, self.world.states, self.memetics.memes,
                 era_id=self.era.current_id, formal_active=self.era.institutions_active,
                 debt_by_state=debt_by_state, r_minus_g_by_state=rg_by_state,
                 ecumenopolis_active=bool(getattr(self.world, 'ecumenopolis_active', False)),
+                institutional_pillars=_pil,
+                psi_global=float(self.sdt.psi),
+                gini_global=float(_m_diag.get('gini_proxy', 0.30)),
+                omega_eco=float(getattr(self.atmosphere, 'eco_overshoot_omega', 1.0)),
+                gdp_growth_g=float(getattr(self.macro, 'planet_growth_g', 0.02)),
+            )
+            # Batch 13C: Update Stone Ecosystem Standing (cached SAT) & Gramsci/Laclau Hegemonic Articulation
+            _pd13 = self.institutions.political_dynamics
+            self.space_law.evaluate_ecosystem_standing_sat(
+                omega_eco=float(getattr(self.atmosphere, 'eco_overshoot_omega', 1.0)),
+                rule_of_law=float(_pd13.get('rule_of_law_L', 0.40)),
+            )
+            self.ideology.update_hegemonic_articulation(
+                psi_global=float(self.sdt.psi),
+                gini_global=float(_m_diag.get('gini_proxy', 0.30)),
+                cloud_rent_share=float(getattr(self.macro, 'planet_cloud_rent', 0.0)),
+                mutual_toleration=float(_pd13.get('mutual_toleration', 0.75)),
             )
             for ev in inst_events:
                 meta = {}
@@ -662,7 +721,7 @@ class PlanetSimulator:
             tick_events.extend(inst_events)
 
             # 9. Spatial Econometrics (libpysal spillover & Moran's I) + NetworkX Trade/Alliances
-            spatial_events = self.spatial_network.step(dt, self.world.states, self.geopolitics.relations)
+            spatial_events = self.spatial_network.step(dt_heavy, self.world.states, self.geopolitics.relations)
             for ev in spatial_events:
                 st_obj = self.world.states[ev['state_id']] if ev['state_id'] < len(self.world.states) else None
                 self.geopolitics.log_event(
@@ -672,7 +731,7 @@ class PlanetSimulator:
                 )
 
             # 10. Representative Agents & Firms
-            self.agents.update(dt, self.world.cities, self.world.states, self.atmosphere.habitability)
+            self.agents.update(dt_heavy, self.world.cities, self.world.states, self.atmosphere.habitability)
 
         # 10B. High-Resolution (128x64) Coriolis Atmospheric GCM & Spiral Cyclones
         # Skipped during fast_skip substeps; runs once on the final step of fast_forward.
@@ -706,7 +765,7 @@ class PlanetSimulator:
             or len(self.solar_system.colonies) > 0
         ):
             solar_events = self.solar_system.step(
-                dt, self.year, self.world.states, self.tech,
+                dt_heavy, self.year, self.world.states, self.tech,
                 geopolitics=self.geopolitics, ideology_engine=self.ideology,
                 orgs_engine=self.orgs_geniuses,
                 isru_discount_by_body=self.celss.get_isru_dv_discounts(),
@@ -719,7 +778,7 @@ class PlanetSimulator:
                 )
 
             celss_events = self.celss.step(
-                dt, self.year, self.world.states, self.solar_system, self.atmosphere, self.tech,
+                dt_heavy, self.year, self.world.states, self.solar_system, self.atmosphere, self.tech,
                 orgs_engine=self.orgs_geniuses, emergence_engine=self.emergence, kg=self.kg,
             )
             for ev in celss_events:
@@ -729,9 +788,10 @@ class PlanetSimulator:
                 )
 
             spacer_events = self.spacers.step(
-                dt, self.year, self.world.states, self.solar_system, self.celss,
+                dt_heavy, self.year, self.world.states, self.solar_system, self.celss,
                 self.sdt, self.atmosphere, self.tech,
                 ideology_engine=self.ideology, orgs_engine=self.orgs_geniuses, kg=self.kg,
+                effective_k=K,
             )
             for ev in spacer_events:
                 self.geopolitics.log_event(
@@ -763,6 +823,11 @@ class PlanetSimulator:
                 )
                 for s in self.world.states
             }
+            # Update flood checks & invalidate urban morphology cache for relocated/flooded cities (D-01)
+            for fev in flood_events:
+                cid = fev.get('city_id')
+                if cid is not None and hasattr(self.urban, 'invalidate_city'):
+                    self.urban.invalidate_city(cid)
             ideo_events = self.ideology.step(
                 dt_heavy, self.year, self.world.states, self.atmosphere, self.sdt, self.tech,
                 kg=self.kg, institutions_mgr=self.institutions,
@@ -794,7 +859,7 @@ class PlanetSimulator:
         # 14. Batch 1C: Systems Theory, Scaling Laws, Cascades, Hysteresis & Black Swans
         if run_heavy_graph_pass:
             em_events = self.emergence.step(
-                dt, self.year, self.world.states, self.atmosphere, self.sdt, self.tech,
+                dt_heavy, self.year, self.world.states, self.atmosphere, self.sdt, self.tech,
                 ideology_engine=self.ideology, orgs_engine=self.orgs_geniuses,
                 institutions_mgr=self.institutions, kg=self.kg
             )
@@ -855,7 +920,7 @@ class PlanetSimulator:
         # 14D. Deterministic Solar-System Space Economy (Launch Flywheel, K-Factor, Compute Heat, Gluts & Chokepoints)
         if run_heavy_graph_pass or self.space_economy.launch.dominant_mode == 'pre_orbital':
             space_econ_events = self.space_economy.step(
-                dt, self.year, self.world.states, self.atmosphere, self.sdt,
+                dt_heavy, self.year, self.world.states, self.atmosphere, self.sdt,
                 self.tech, self.solar_system, self.celss, self.spacers,
                 self.space_law, self.ideology, self.orgs_geniuses,
                 self.emergence, self.economy, kg=self.kg,
@@ -869,6 +934,16 @@ class PlanetSimulator:
                     causes=ev.get('causes'),
                 )
             tick_events.extend(space_econ_events)
+
+        # 14E. Single unified refresh of Live Equations & Variables Inspector (all 14 cross-domain equations)
+        if not fast_skip:
+            self.macro.live_equations = self.macro.build_live_equations_snapshot(
+                self.atmosphere, self.sdt, self.space_economy,
+                institutions=self.institutions,
+                space_law=self.space_law,
+                ideology=self.ideology,
+                atmosphere_gcm=self.atmosphere_gcm,
+            )
 
         # 15. Batch 3: Auto-Checkpoint Counterfactual Branches & Optional Grounded Narrator
         if self.auto_checkpoints_enabled and tick_events and not fast_skip:
@@ -944,6 +1019,14 @@ class PlanetSimulator:
             self.running = False if pause_after else was_running
 
         elapsed_ms = round((time.perf_counter() - t0) * 1000.0, 1)
+        self.macro.live_equations = self.macro.build_live_equations_snapshot(
+            self.atmosphere, self.sdt, self.space_economy,
+            institutions=self.institutions,
+            space_law=self.space_law,
+            ideology=self.ideology,
+            atmosphere_gcm=self.atmosphere_gcm,
+        )
+
         return {
             'status': 'ok',
             'years_skipped': round(target_years, 1),
@@ -979,6 +1062,15 @@ class PlanetSimulator:
         civ_des['mir'] = round(max(-1.0, min(1.0, civ_des['mir'] * inst_mods.get('env_cap_mir', 1.0))), 3)
 
         K = max(20.0, getattr(self, 'effective_K', self.atmosphere.carrying_capacity(self.tech.total_tech_level, era_index=self.era.era_index, tech_unlocked=self.tech.unlocked)))
+
+        if not self.macro.live_equations:
+            self.macro.live_equations = self.macro.build_live_equations_snapshot(
+                self.atmosphere, self.sdt, self.space_economy,
+                institutions=self.institutions,
+                space_law=self.space_law,
+                ideology=self.ideology,
+                atmosphere_gcm=self.atmosphere_gcm,
+            )
 
         return {
             'year': round(self.year, 1),

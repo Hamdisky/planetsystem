@@ -71,6 +71,9 @@ class PlanetaryKnowledgeGraph:
             ("radiator_waste_heat_ceiling", "Stefan-Boltzmann Vacuum Radiator Waste-Heat Ceiling"),
             ("chokepoint_monopoly_trustbust", "Anti-Chokepoint Open-Docking & Anti-Scrip Decree"),
             ("post_scarcity_black_market", "Post-Scarcity Positional Value Migration & Shadow Market"),
+            ("constitutional_moment", "Constitutional Moment & Charter Transformation"),
+            ("resource_scarcity", "Planetary Crustal & Critical Resource Scarcity"),
+            ("isru_expansion", "In-Situ Resource Utilization & Off-World Extraction Expansion"),
         ]:
             uri = SIM[f"Factor_{root_key}"]
             self.graph.add((uri, RDF.type, SIM.CausalFactor))

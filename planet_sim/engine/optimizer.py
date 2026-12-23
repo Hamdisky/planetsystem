@@ -9,7 +9,8 @@ import numpy as np
 from scipy.optimize import minimize
 from config import (
     SIGMA, SOLAR_CONST, GREENHOUSE_K, CO2_TO_PRESSURE, PRESSURE_BASE,
-    ALBEDO_BARE, ALBEDO_ICE, ALBEDO_BIOMASS_K, TARGET_T, TARGET_P, TARGET_O2
+    ALBEDO_BARE, ALBEDO_ICE, ALBEDO_BIOMASS_K, TARGET_T, TARGET_P, TARGET_O2,
+    AUTOPILOT_TARGET_H2O, E_BASELINE_RATIO,
 )
 from engine.physics import habitability_score, predict_temperature
 
@@ -82,8 +83,8 @@ def compute_slider_recommendations(current_sliders, planet, sdt_engine, target_t
     else:
         rec_ox = o2_gap / 0.10
 
-    # 3. Water release recommendation
-    wa_gap = 0.65 - planet.water_liquid
+    # 3. Water release recommendation (coastal-safe target aligned with autopilot)
+    wa_gap = AUTOPILOT_TARGET_H2O - planet.water_liquid
     if wa_gap <= 0.01:
         rec_wa = 0.0
     elif wa_gap > 0.20:
@@ -101,9 +102,9 @@ def compute_slider_recommendations(current_sliders, planet, sdt_engine, target_t
     else:
         rec_mir = 1.0
 
-    # 5. Elite tax rate recommendation
-    # Stabilizes elite population near sustainable baseline E_0
-    e_ratio = sdt_engine.E / (0.001 * sdt_engine.N + 1e-5)
+    # 5. Elite tax rate recommendation (uses canonical E_BASELINE_RATIO = 0.0085)
+    e_baseline = max(2.0, E_BASELINE_RATIO * sdt_engine.N)
+    e_ratio = sdt_engine.E / e_baseline
     if e_ratio > 1.20:
         rec_tax = min(0.60, sdt_engine.elite_tax + 0.10)
     elif e_ratio < 0.80:
@@ -114,7 +115,7 @@ def compute_slider_recommendations(current_sliders, planet, sdt_engine, target_t
     # 6. Public goods & welfare spending recommendation
     # Sets welfare high enough to counteract immiseration and elite stress
     immiseration = max(0.0, (1.0 / max(0.1, sdt_engine.W)) - 1.0)
-    elite_stress = max(0.0, (sdt_engine.E / 1000.0) - 1.0)
+    elite_stress = max(0.0, (sdt_engine.E / e_baseline) - 1.0)
     fiscal_stress = max(0.0, (1.0 / max(0.1, sdt_engine.S)) - 1.0)
     needed_welfare = (immiseration + elite_stress + fiscal_stress) * 0.12 + 0.05
     rec_welfare = min(0.50, max(0.10, needed_welfare))

@@ -726,19 +726,21 @@ class SpaceEconomyEngine:
         self.synthesized_buffer_n2_tons_yr = float(reactable_nh3_yr * n2_yield_ratio)
         self.synthesized_water_tons_yr = float(reactable_nh3_yr * 1.588)
 
-        # Inject synthesized N2 buffer & H2O into active CELSS habitats while strictly conserving ledger mass!
+        # Inject synthesized N2 buffer & H2O through CELSS conservation ledger (W-03 unification)
         if celss and celss.habitats and (self.synthesized_buffer_n2_tons_yr > 0 or self.synthesized_water_tons_yr > 0):
             n_habs = len(celss.habitats)
             n2_kg_per_hab = (self.synthesized_buffer_n2_tons_yr * 1000.0 * dt) / n_habs
             h2o_kg_per_hab = (self.synthesized_water_tons_yr * 1000.0 * dt) / n_habs
-            for hab in celss.habitats.values():
-                # Cap buffer replenishment so habitats don't over-pressurize past 1.35x target N2
-                max_n2_add = max(0.0, hab.population_supported * 560.0 - hab.buffer_n2_kg)
-                actual_n2 = min(n2_kg_per_hab, max_n2_add)
-                actual_h2o = min(h2o_kg_per_hab, hab.population_supported * 400.0)
-                hab.buffer_n2_kg += actual_n2
-                hab.h2o_kg += actual_h2o
-                hab.cumulative_import_input_kg += (actual_n2 + actual_h2o)
+            if hasattr(celss, "inject_external_volatiles"):
+                celss.inject_external_volatiles(n2_kg_per_hab, h2o_kg_per_hab)
+            else:
+                for hab in celss.habitats.values():
+                    max_n2_add = max(0.0, hab.population_supported * 560.0 - hab.buffer_n2_kg)
+                    actual_n2 = min(n2_kg_per_hab, max_n2_add)
+                    actual_h2o = min(h2o_kg_per_hab, hab.population_supported * 400.0)
+                    hab.buffer_n2_kg += actual_n2
+                    hab.h2o_kg += actual_h2o
+                    hab.cumulative_import_input_kg += (actual_n2 + actual_h2o)
 
         # Boost orbital depot dv_discount_factor when K-factor arbitrage is profitable
         if celss and self.fuel_arbitrage_active:
@@ -1237,19 +1239,20 @@ class SpaceEconomyEngine:
                 ),
             })
 
-        # 5. Cross-Module Couplings into EconomyCPI, Tech, SDT, Orgs, Emergence, & RDF KG
+        # 5. Export canonical price wedges for MacroEconomyEngine (E-01) instead of transiently overwriting economy_cpi.basket
+        arb_relief = 0.88 if self.fuel_arbitrage_active else 1.0
+        hoard_infl = 1.0 + 0.24 * self.autarky_hoarding_index + 0.14 * max(0.0, self.chokepoint_monopoly_index - 0.25)
+        self.price_wedges = {
+            "transport_mult": round(float(arb_relief * hoard_infl), 4),
+            "materials_mult": round(float(0.90 if self.in_space_steel_price_usd_per_ton < 35_000 else 1.0), 4),
+        }
         if economy_cpi is not None:
-            # Autarky hoarding & chokepoint rents inflate transport/housing CPI; K-factor arbitrage & commons dividends relieve CPI
-            arb_relief = 0.88 if self.fuel_arbitrage_active else 1.0
-            hoard_infl = 1.0 + 0.24 * self.autarky_hoarding_index + 0.14 * max(0.0, self.chokepoint_monopoly_index - 0.25)
             for t_key in ("transit", "transport"):
                 if t_key in economy_cpi.basket:
-                    economy_cpi.basket[t_key] = round(max(38.0, economy_cpi.basket[t_key] * arb_relief * hoard_infl), 1)
+                    economy_cpi.basket[t_key] = round(max(38.0, economy_cpi.basket[t_key] * self.price_wedges["transport_mult"]), 1)
             for m_key in ("materials", "furnishings_maint"):
                 if m_key in economy_cpi.basket:
-                    economy_cpi.basket[m_key] = round(
-                        max(38.0, economy_cpi.basket[m_key] * (0.90 if self.in_space_steel_price_usd_per_ton < 35_000 else 1.0)), 1
-                    )
+                    economy_cpi.basket[m_key] = round(max(38.0, economy_cpi.basket[m_key] * self.price_wedges["materials_mult"]), 1)
 
         # Zero-G semiconductors & orbital AI compute accelerate CombinatorialTechEngine research
         if self.compute_heat.zero_g_semiconductor_bonus > 0.01:

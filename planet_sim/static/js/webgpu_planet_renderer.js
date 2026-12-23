@@ -727,18 +727,18 @@ class WebGPUPlanetLOD {
             this.activeMeshes.clear();
         }
 
-        // Atmosphere & cloud positions relative to floatingOrigin
-        const pres = bodyParams.bodyId === 'homeworld'
-            ? Math.max(0.75, bodyParams.pressureAtm || 0.75)
-            : (bodyParams.pressureAtm || 0.0);
-        this.atmoMesh.visible = pres > 0.04;
+        // Atmosphere & cloud positions relative to floatingOrigin (uses actual pressureAtm — F-05)
+        const pres = Math.max(0.0, Number(bodyParams.pressureAtm || 0.0));
+        this.atmoMesh.visible = pres > 0.02;
         this.atmoMesh.position.set(-floatingOrigin.x, -floatingOrigin.y, -floatingOrigin.z);
 
         const cloudFade = Math.max(0.0, Math.min(1.0, (altitude - 0.14) / 0.18));
         const hasClouds = pres >= 0.03 && bodyParams.bodyId !== 'vulcan_forge';
         this.cloudMesh.visible = hasClouds && cloudFade > 0.02;
         this.cloudMesh.position.set(-floatingOrigin.x, -floatingOrigin.y, -floatingOrigin.z);
-        this.cloudMesh.rotation.y += 0.00055;
+        if (simState && simState.running && !(window.matchMedia && window.matchMedia('(prefers-reduced-motion: reduce)').matches)) {
+            this.cloudMesh.rotation.y += 0.00055;
+        }
 
         // Quadtree LOD selection
         const selected = [];
@@ -1711,7 +1711,15 @@ export class WebGPUPlanetRenderer {
         this._updateTelemetryHUD(bodyParams, surfInfo, lodStats, propStats);
     }
 
+    dispose() {
+        if (this._weatherPollTimer) {
+            clearInterval(this._weatherPollTimer);
+            this._weatherPollTimer = null;
+        }
+    }
+
     async _refreshWeatherTexture() {
+        if (window.app && (window.app.activeView !== '3d' || this.activeBodyId !== 'homeworld')) return;
         if (!this.weatherTex || !this.weatherTex.image || !this.weatherTex.image.data) return;
         try {
             const res = await fetch('/api/weather');

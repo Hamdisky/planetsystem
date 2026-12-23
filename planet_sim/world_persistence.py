@@ -53,15 +53,9 @@ DEFAULT_CHECKPOINTS_DIR = os.path.join(DEFAULT_SAVES_DIR, "checkpoints")
 # In-memory cache: full_path -> (mtime, size_bytes, manifest_dict)
 _MANIFEST_CACHE: dict[str, tuple[float, int, dict[str, Any]]] = {}
 
-CHECKPOINT_EVENT_TYPES: dict[str, str] = {
-    "constitutional_moment": "Constitutional Moment",
-    "constitutional_rupture": "Constitutional Moment",
-    "schism": "Great Schism",
-    "org_schism": "Organizational Schism",
-    "paradigm_shift": "Paradigm Shift",
-    "genius_breakthrough": "Paradigm Shift",
-    "colonial_independence": "Colonial Independence",
-}
+from config import CHECKPOINT_EVENT_MAP
+
+CHECKPOINT_EVENT_TYPES: dict[str, str] = dict(CHECKPOINT_EVENT_MAP)
 
 
 def _ensure_dirs() -> None:
@@ -91,7 +85,17 @@ def build_unified_networkx_graph(sim: Any) -> nx.DiGraph:
         ("space_law_citations", getattr(sim.space_law, "citation_graph", None)),
         ("space_economy_supply", getattr(getattr(sim, "space_economy", None), "supply_graph", None)),
         ("settlement_arbitrage_trade", getattr(getattr(sim, "macro", None), "trade_graph", None)),
+        ("spatial_trade", getattr(getattr(sim, "spatial_network", None), "trade_graph", None)),
+        ("spatial_alliances", getattr(getattr(sim, "spatial_network", None), "alliance_graph", None)),
     ]
+    # Add per-state judicial precedent citation DAGs
+    inst_mgr = getattr(sim, "institutions", None)
+    if inst_mgr is not None and getattr(inst_mgr, "systems", None):
+        for sid, sys_s in inst_mgr.systems.items():
+            court = getattr(sys_s, "court", None)
+            cg = getattr(court, "citation_graph", None) if court is not None else None
+            if cg is not None:
+                layers.append((f"judicial_citations_{sid}", cg))
 
     for layer_name, g in layers:
         if g is None:
