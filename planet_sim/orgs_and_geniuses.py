@@ -22,6 +22,7 @@ Features:
 
 from __future__ import annotations
 
+import re
 from dataclasses import dataclass, field
 from typing import Any
 
@@ -386,8 +387,19 @@ class GeniusAgent:
     unlocked_mechanism: str | None = None
     disciples_orgs: list[str] = field(default_factory=list)
     resisted_orgs: list[str] = field(default_factory=list)
+    work_content: dict[str, Any] = field(default_factory=dict)
 
     def to_dict(self) -> dict[str, Any]:
+        wc = dict(self.work_content) if self.work_content else {}
+        if not wc:
+            insp = self.corpus_inspiration or {}
+            wc = {
+                "thesis": str(insp.get("excerpt", ""))[:260],
+                "corpus_source": str(insp.get("source_file", "")),
+                "axis_shifts": {k: round(float(v), 2) for k, v in (self.axis_shifts or {}).items()},
+                "mechanism": self.unlocked_mechanism or "",
+                "world_effect": f"Shifts {', '.join(k.split('_')[0] for k in (self.axis_shifts or {}).keys())}" if self.axis_shifts else "Epistemic synthesis",
+            }
         return {
             "agent_id": self.agent_id,
             "name": self.name,
@@ -405,6 +417,7 @@ class GeniusAgent:
             "disciples_orgs": list(self.disciples_orgs),
             "resisted_orgs": list(self.resisted_orgs),
             "corpus_inspiration": self.corpus_inspiration,
+            "work_content": wc,
         }
 
 
@@ -552,6 +565,13 @@ class OrgsAndGeniusesEngine:
             active=True,
             breakthrough_triggered=True,
             breakthrough_year=round(float(year), 1),
+            work_content={
+                "thesis": ruling_excerpt[:260] or f"Synthesizes {phil} constitutional methodology into binding precedent.",
+                "corpus_source": corpus_source or "judicial_doctrine",
+                "axis_shifts": {"institutional_order_vs_critical_rupture": -0.25, "orthodoxy_vs_syncretism": +0.20},
+                "mechanism": "landmark_precedent_synthesis",
+                "world_effect": f"Strengthens judicial doctrine ({phil}) & shifts order/syncretism axes",
+            },
         )
         self.geniuses[gen_id] = agent
         return {
@@ -629,6 +649,40 @@ class OrgsAndGeniusesEngine:
             self.org_graph.add_edge(parent_org_id, oid, relation="schismFrom")
         return org
 
+    def _compose_treatise_title(self, domain: str, d_spec: dict[str, Any], inspiration: dict[str, Any], state_obj: Any, year: float) -> str:
+        """Generates varied, grounded treatise titles from the genius's corpus inspiration rather than 1 stock string."""
+        raw_src = str(inspiration.get("source_file", "") or "")
+        # Strip leading theme tag (1_-6_), author bracket tags, Dewey/call numbers, parenthetical metadata, and extension
+        clean_src = re.sub(r"^[1-6]_", "", raw_src)
+        clean_src = re.sub(r"\.txt$", "", clean_src, flags=re.IGNORECASE)
+        clean_src = re.sub(r"\[[^\]]*\]", "", clean_src)
+        clean_src = re.sub(r"\([^)]*\)", "", clean_src)
+        clean_src = re.sub(r"^\s*\d+(?:\.\d+)?\.?\s*", "", clean_src)
+        clean_src = re.sub(r"[_]+", " ", clean_src)
+        # Keep main title before subtitle colon if clean, and normalize spacing
+        clean_src = re.sub(r"\s+", " ", clean_src).strip(" -_:,.")
+        # Keep concise thematic cue (up to 6 words) without trailing stopwords or unclosed parens
+        stopwords = {"of", "in", "on", "at", "to", "for", "by", "from", "with", "and", "or", "the", "a", "an", "as", "vs"}
+        words = [w.strip("()[]") for w in clean_src.split() if len(w.strip("()[]")) > 1][:6]
+        while words and (words[-1].lower().strip(",.;:") in stopwords or words[-1].isdigit()):
+            words.pop()
+        if words:
+            words[-1] = words[-1].rstrip(",.;:")
+        cue = " ".join(words) if words else d_spec.get("treatise_prefix", domain)
+        frames = (
+            "On {cue}",
+            "Treatise on {cue}",
+            "Critique of {cue}",
+            "Toward a Synthesis of {cue}",
+            "Foundations of {cue}",
+            "An Inquiry into {cue}",
+            "Principles of {cue}",
+            "Dialectics of {cue}",
+        )
+        frame = str(self.rng.choice(frames))
+        short_state = state_obj.name.split()[0] if state_obj and state_obj.name else "Qamar"
+        return f"{frame.format(cue=cue)} ({short_state}, Y{int(year)})"
+
     def _spawn_genius(self, state_obj: Any, year: float) -> GeniusAgent:
         gid = f"gen_{self._next_genius_num}"
         self._next_genius_num += 1
@@ -641,7 +695,17 @@ class OrgsAndGeniusesEngine:
         first = str(self.rng.choice(GENIUS_FIRST_NAMES))
         last = str(self.rng.choice(GENIUS_SURNAMES))
         full_name = f"{first} {last}"
-        treatise = f"{d_spec['treatise_prefix']} ({state_obj.name.split()[0]}, Y{int(year)})"
+        treatise = self._compose_treatise_title(domain, d_spec, inspiration, state_obj, year)
+
+        statute_desc = str((d_spec.get("mechanism_statute") or {}).get("formula_desc", "") or "epistemic synthesis")
+        axis_desc = ", ".join(f"{k.split('_')[0]} {v:+.2f}" for k, v in (d_spec.get("axis_shifts") or {}).items())
+        work_content = {
+            "thesis": str(inspiration.get("excerpt", ""))[:280],
+            "corpus_source": str(inspiration.get("source_file", "")),
+            "axis_shifts": dict(d_spec["axis_shifts"]),
+            "mechanism": str(d_spec.get("mechanism_id", "")),
+            "world_effect": f"Statute: {statute_desc} | Axes: {axis_desc}",
+        }
 
         genius = GeniusAgent(
             agent_id=gid,
@@ -656,6 +720,7 @@ class OrgsAndGeniusesEngine:
             corpus_inspiration=inspiration,
             age=float(self.rng.uniform(24.0, 36.0)),
             lifespan=float(self.rng.uniform(72.0, 92.0)),
+            work_content=work_content,
         )
         self.geniuses[gid] = genius
         self.intellectual_graph.add_node(gid, name=full_name, kind="genius", domain=domain)

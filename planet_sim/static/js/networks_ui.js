@@ -20,15 +20,18 @@ class RefinementsUI {
 
     _bindEvents() {
         const stateSel = document.getElementById('inst-state-select');
-        if (stateSel) {
-            stateSel.addEventListener('change', (e) => {
-                this.selectedStateId = parseInt(e.target.value, 10) || 0;
-                if (window.app && window.app.currentState) {
-                    this.updateParliamentTab(window.app.currentState);
-                    this.updateCourtsTab(window.app.currentState);
-                }
-            });
-        }
+        const courtSel = document.getElementById('court-state-select');
+        const onPolityChange = (e) => {
+            this.selectedStateId = parseInt(e.target.value, 10) || 0;
+            if (stateSel) stateSel.value = String(this.selectedStateId);
+            if (courtSel) courtSel.value = String(this.selectedStateId);
+            if (window.app && window.app.currentState) {
+                this.updateParliamentTab(window.app.currentState);
+                this.updateCourtsTab(window.app.currentState);
+            }
+        };
+        if (stateSel) stateSel.addEventListener('change', onPolityChange);
+        if (courtSel) courtSel.addEventListener('change', onPolityChange);
 
         const ideoSel = document.getElementById('ideo-state-select');
         if (ideoSel) {
@@ -108,17 +111,28 @@ class RefinementsUI {
 
     _syncStateSelector(states) {
         if (!states) return;
-        ['inst-state-select', 'ideo-state-select'].forEach((elId, idx) => {
-            const sel = document.getElementById(elId);
-            if (!sel || sel.options.length === states.length) return;
-            sel.innerHTML = '';
-            states.forEach(s => {
-                const opt = document.createElement('option');
-                opt.value = s.id;
-                opt.textContent = s.name;
-                sel.appendChild(opt);
-            });
-            sel.value = String(idx === 0 ? this.selectedStateId : this.selectedIdeoStateId);
+        const targets = [
+            { id: 'inst-state-select', val: this.selectedStateId },
+            { id: 'court-state-select', val: this.selectedStateId },
+            { id: 'ideo-state-select', val: this.selectedIdeoStateId },
+        ];
+        targets.forEach(({ id, val }) => {
+            const sel = document.getElementById(id);
+            if (!sel) return;
+            const needsRebuild = (
+                sel.options.length !== states.length ||
+                (states.length > 0 && sel.options[0].textContent !== states[0].name)
+            );
+            if (needsRebuild) {
+                sel.innerHTML = '';
+                states.forEach(s => {
+                    const opt = document.createElement('option');
+                    opt.value = s.id;
+                    opt.textContent = s.name;
+                    sel.appendChild(opt);
+                });
+            }
+            sel.value = String(val);
         });
     }
 
@@ -293,8 +307,10 @@ class RefinementsUI {
         // Batch 14B: Apex Court Bench Profile & Notable Justices (Bobbitt 6 Modalities + Entropy)
         const cp = inst.court_profile || {};
         const benchSum = document.getElementById('court-bench-summary');
+        const polityLabel = inst.state_name || (state.states && state.states.find(s => s.id === this.selectedStateId)?.name) || `Polity ${this.selectedStateId}`;
         if (benchSum && cp.dominant_philosophy) {
             benchSum.innerHTML =
+                `<span style="color:#fbbf24;">${polityLabel}</span> · ` +
                 `Bench: <b style="color:#c084fc">${cp.dominant_philosophy}</b> | ` +
                 `H(w): <b style="color:#38bdf8">${cp.entropy ?? 0}</b> | ` +
                 `Nondelegation: <b>${cp.nondelegation_gate ?? 0}</b>` +
@@ -794,6 +810,13 @@ class RefinementsUI {
                             <div style="font-size:9px;color:#8fa2bd;margin-top:2px;">
                                 ${g.domain_title} | Disciples: ${g.disciples_orgs.length} orgs | Resisted: ${g.resisted_orgs.length}
                             </div>
+                            ${(g.work_content && (g.work_content.thesis || g.work_content.world_effect)) ? `
+                            <details style="margin-top:4px;background:#050811;border:1px solid #1e293b;border-radius:4px;padding:3px 6px;font-size:8.6px;color:#cbd5e1;">
+                                <summary style="cursor:pointer;color:#38bdf8;font-weight:600;">Read Treatise Excerpt &amp; World Effect</summary>
+                                ${g.work_content.thesis ? `<div style="margin-top:3px;line-height:1.4;color:#e2e8f0;">"${g.work_content.thesis}…"</div>` : ''}
+                                ${g.work_content.corpus_source ? `<div style="margin-top:2px;color:#94a3b8;font-style:italic;">Source: ${g.work_content.corpus_source}</div>` : ''}
+                                ${g.work_content.world_effect ? `<div style="margin-top:2px;color:#34d399;font-family:Consolas,monospace;">Effect: ${g.work_content.world_effect}</div>` : ''}
+                            </details>` : ''}
                         `;
                         genBox.appendChild(d);
                     });

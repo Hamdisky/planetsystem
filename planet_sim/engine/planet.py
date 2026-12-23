@@ -133,22 +133,23 @@ class ProceduralWorld:
     - States and cities
     """
 
-    STATE_NAMES = [
-        "Aethelgard Dominion",
-        "Solaria Syndicate",
-        "Korelia Commonwealth",
-        "Verdantia Republic",
-        "Hyperion Directorate",
-        "Onyx Federation"
-    ]
+    # Phonaesthetic one-word sovereign state pool grouped by regional linguistic family:
+    # (no apostrophes, clear pronunciation, natural demonyms)
+    STATE_NAME_FAMILIES = {
+        "maritime_classical": ["Meros", "Savalos", "Caloria", "Tarsis", "Velora", "Naris"],
+        "northern_border":    ["Ostmark", "Nordland", "Karden", "Bralt", "Alden", "Vester"],
+        "steppe_highland":    ["Samandar", "Khorstan", "Baktar", "Almor", "Qadar", "Zandar"],
+        "archipelagic":       ["Malaka", "Toruva", "Lanora", "Samaris", "Marola", "Talava"],
+    }
+    STATE_NAMES = [n for fam in STATE_NAME_FAMILIES.values() for n in fam]
 
     STATE_COLORS = [
-        (65, 145, 245),   # Solaria Azure
-        (240, 110, 60),   # Hyperion Amber
-        (60, 205, 130),   # Verdantia Emerald
-        (180, 85, 235),   # Korelia Violet
-        (245, 205, 55),   # Aethelgard Gold
-        (230, 65, 105)    # Onyx Crimson
+        (65, 145, 245),   # Azure
+        (240, 110, 60),   # Amber
+        (60, 205, 130),   # Emerald
+        (180, 85, 235),   # Violet
+        (245, 205, 55),   # Gold
+        (230, 65, 105)    # Crimson
     ]
 
     CITY_PREFIXES = ["Neo-", "Port ", "Fort ", "Mount ", "Upper ", "New ", "Cape ", "San "]
@@ -253,8 +254,13 @@ class ProceduralWorld:
         cz = np.cos(lat) * np.cos(theta)
         centers_3d = np.stack([cx, cy, cz], axis=1)
 
+        chosen_names = list(
+            self.rng.choice(self.STATE_NAMES, size=N_STATES, replace=False)
+            if N_STATES <= len(self.STATE_NAMES)
+            else [self.STATE_NAMES[i % len(self.STATE_NAMES)] for i in range(N_STATES)]
+        )
         for i in range(N_STATES):
-            name = self.STATE_NAMES[i % len(self.STATE_NAMES)]
+            name = str(chosen_names[i])
             color = self.STATE_COLORS[i % len(self.STATE_COLORS)]
             self.states.append(StateFaction(i, name, color, (float(u[i]), float(lat[i]))))
 
