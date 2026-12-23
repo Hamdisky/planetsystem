@@ -16,5 +16,5 @@
 
 ## Verification & Maintenance
 - Run `python planet_sim\tests_founders_sdt.py` after backend changes and `node --check` on `planet_sim\static\js\*.js` after frontend changes.
-- Update [LOG.md](LOG.md) on meaningful module/invariant/batch changes. Keep `README.md`, `ARCHITECTURE.md`, `AGENTS.md`, and `LOG.md` focused on their own roles without duplicating status across files.
+- Update [LOG.md](LOG.md) on meaningful module/invariant/batch changes, AND update the relevant domain docs ([master_project_details/MASTER_PROJECT_DETAILS.md](master_project_details/MASTER_PROJECT_DETAILS.md), [ARCHITECTURE.md](ARCHITECTURE.md), [README.md](README.md)) whenever substantive edits touch their domain—even if not explicitly requested. Keep each `.md` focused on its own role without duplicating status across files.
 - See `.agents/skills/` for domain-specific procedures (`terraform-sim-invariants`, `prior-embeddings-substrate`, `offline-multi-scale-ui`).

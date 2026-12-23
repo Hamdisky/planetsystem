@@ -362,3 +362,20 @@ python -u <scratch>/verify_econ_upgrade.py
 - `JS_SYNTAX_OK`: All `.js` files in `planet_sim/static/js/` passed `node --check`.
 - `EMERGENT_POD_TESTS_PASSED!`: `Year=220.0 Phase=chartered_settlement N=780 K_hab=6114.6 r_avg=1.67%/yr max_W=2.413 max_dW=0.0675 legends=7 rules=29`.
 - `ECON_UPGRADE_VERIFICATION_OK!`: `Year=152.0 Pop=102,585 CPI=109.62 (Base Y100, chain=2.3978) Sectors=11/16 r_disc=5.25% r-g=-18.08% LP_Trade=0.556M SimworldBytes=622,388 Torch=False LLMCalls=0 OfflineAudit=OK`, with all Flask routes (`/`, `/api/tick`, `/api/macro`, `/api/central_banks`, `/api/fx`, `/api/equations`, `/api/economy`, `/api/space_economy`) returning `200 OK` and strict ZLB ($i_t \ge 0$) + $r_{\text{disc}} \in [1.5\%, 28\%]$ + `.simworld` round-trip verified.
+
+---
+
+## Batch 12: Pillar 2 Economic Theory Polish (2026-12-24)
+
+- **`planet_sim/macro_economy.py`:**
+  - **Conditional Convergence ("Miracle Growth"):** Added Solow/Barro frontier tech-diffusion catch-up (`convergence_boost`) proportional to $(A_{\text{frontier}} - A_s) / A_{\text{frontier}}$, gated by `education_index`, trade openness `(X+M)/Y`, and local stress $\psi$.
+  - **Soft-Bounded Endogenous Discount Rate:** Converted `compute_bounded_discount_rate()` from a hard `[1.5%, 28.0%]` clip into an *ideal* operating band with smooth `tanh` saturation above/below (allowing extreme crisis overshoot up to ~`42%` or post-scarcity floor down to ~`0.5%` without `NaN`/`inf`), tracking `discount_band_status` (`ideal` | `below_ideal` | `crisis_overshoot`).
+  - **Optimal Population Density ($\rho^*$):** Added `land_area_km2`, `pop_density`, `ideal_density`, `density_mult`, and `density_psi_drag` per settlement — giving agglomeration gains below $\rho^*$ and crowding/stress penalties above $\rho^*$, with vertical construction/real-estate unlocks raising $\rho^*$.
+
+## Batch 12B: Pillar 3 High-Res (`128×64`) Coriolis Atmospheric GCM & HD Clouds (2026-12-24)
+
+- **`.gitignore`:** Added `planet_sim/saves/checkpoints/*.simworld` to exclude auto-saved checkpoint archives from Git.
+- **`planet_sim/atmosphere_gcm.py`:** New pure-`numpy` (torch-free, zero-LLM) **`128×64`** Coriolis atmospheric solver modeling exact $f(\phi)=2\Omega\sin\phi$, 3-cell Hadley/Ferrel/Polar winds, subtropical deserts, ITCZ rainforest band, Rossby waves, and rotating spiral typhoons (CCW NH / CW SH) with eyewalls and convective lightning — packed as a 32 KB RGBA base64 texture.
+- **`planet_sim/engine/simulator.py`, `planet_sim/server.py`:** Wired `sim.atmosphere_gcm` into `PlanetSimulator.update(dt)`, exposed `'weather'` in `get_tick_state()`, and added `GET /api/weather` (under `sim_lock`).
+- **`planet_sim/static/js/webgpu_planet_renderer.js`:** Upgraded cloud sphere to `128×64`, added live `THREE.DataTexture` weather polling, and enhanced `_createCloudTSLMaterial()` with multi-octave HD detail, dark storm anvils, and convective lightning flashes (fixed missing `uv` import from `'three/tsl'`; lowered cloud visibility gate to `pres >= 0.03`, balanced opacity to `0.22–0.44` with max `0.46` and clear-sky patches so surface terrain remains clearly visible, added slow Coriolis drift rotation, and raised early-atmosphere `weather_energy` baseline in `atmosphere_gcm.py`).
+- **Time-Skip Speed Optimization (`simulator.py`, `macro_economy.py`):** Skipped `atmosphere_gcm.step()` during `fast_skip=True` (runs once on final step of `fast_forward`), and throttled `macro.step()` and `_solve_settlement_arbitrage_lp()` to **10-year intervals** during `fast_skip=True`.

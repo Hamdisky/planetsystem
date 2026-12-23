@@ -28,7 +28,7 @@ When adding or modifying a subsystem in `planet_sim/engine/simulator.py`:
    - Log milestone events via `self.geopolitics.log_event(...)` with `causes` registered in `knowledge_graph.py`.
 3. Expose summary telemetry in `PlanetSimulator.get_tick_state()`.
 4. If the module holds a `PriorEmbeddingSpace` reference, implement `__getstate__`/`__setstate__` to detach/re-attach `corpus_prior` for `.simworld` pickling (`world_persistence.py`), and register any `networkx` graph in `build_unified_networkx_graph(sim)`.
-5. **Always Update `LOG.md` Per Prompt:** Whenever any code or configuration edit is made in `planet_sim/`, append/update `LOG.md` in the same prompt even if the user does not explicitly ask for it.
+5. **Always Update `LOG.md` & Relevant Domain Docs Per Prompt:** Whenever any substantive edit is made in `planet_sim/`, update `LOG.md` AND the matching domain docs (`master_project_details/MASTER_PROJECT_DETAILS.md`, `ARCHITECTURE.md`, `README.md`) in the same prompt even if the user does not explicitly ask for it.
 
 ## Verification
 ```powershell

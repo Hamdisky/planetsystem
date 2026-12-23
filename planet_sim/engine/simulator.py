@@ -42,6 +42,7 @@ from era_progression import EraProgressionEngine
 from economy_cpi import EconomyCPIEngine
 from space_economy import SpaceEconomyEngine
 from macro_economy import MacroEconomyEngine
+from atmosphere_gcm import AtmosphericGCM
 
 
 class PlanetSimulator:
@@ -125,6 +126,7 @@ class PlanetSimulator:
         self.lineages = FoundingLineageEngine(seed=self.seed, kg=self.kg)
         self.economy = EconomyCPIEngine()
         self.macro = MacroEconomyEngine(seed=self.seed)
+        self.atmosphere_gcm = AtmosphericGCM(lon_res=128, lat_res=64, seed=self.seed)
         self.space_economy = SpaceEconomyEngine(
             seed=self.seed,
             prior_space=self.space_prior,
@@ -672,6 +674,17 @@ class PlanetSimulator:
             # 10. Representative Agents & Firms
             self.agents.update(dt, self.world.cities, self.world.states, self.atmosphere.habitability)
 
+        # 10B. High-Resolution (128x64) Coriolis Atmospheric GCM & Spiral Cyclones
+        # Skipped during fast_skip substeps; runs once on the final step of fast_forward.
+        if not fast_skip:
+            self.atmosphere_gcm.step(
+                dt,
+                temperature_c=float(self.atmosphere.temperature) - 273.15,
+                pressure_atm=float(self.atmosphere.pressure),
+                habitability=float(self.atmosphere.habitability),
+                fast_skip=False,
+            )
+
         # 11. Geopolitics, Alliances, Wars & Milestones (+ Ecumenopolis settlement-to-district unification)
         self.geopolitics.update(dt, self.year, self.atmosphere, self.tech, self.sdt)
         if (
@@ -811,13 +824,20 @@ class PlanetSimulator:
             tick_events.extend(lineage_events)
 
         # 14C. Microfounded Multi-Settlement Macro, 16-Sector GDP, 13-CPI (100yr Rebase), Sovereign Debt, FX & NK Central Banks
+        # Throttled to 10-year intervals during fast_skip substeps; runs every tick in normal play and on final step.
         one_world_active = bool(self.institutions.one_world_gov.get('active', False))
-        macro_events = self.macro.step(
-            dt, self.year, self.world, self.atmosphere, self.sdt,
-            self.tech, self.era, self.solar_system, self.celss,
-            self.institutions, self.orgs_geniuses, self.space_economy,
-            fast_skip=fast_skip, one_world_gov_active=one_world_active,
-        )
+        last_macro_yr = getattr(self, '_last_macro_step_year', -100.0)
+        if (not fast_skip) or ((self.year - last_macro_yr) >= 10.0):
+            macro_dt = dt if not fast_skip else max(dt, self.year - last_macro_yr if last_macro_yr > -50.0 else dt)
+            self._last_macro_step_year = self.year
+            macro_events = self.macro.step(
+                macro_dt, self.year, self.world, self.atmosphere, self.sdt,
+                self.tech, self.era, self.solar_system, self.celss,
+                self.institutions, self.orgs_geniuses, self.space_economy,
+                fast_skip=fast_skip, one_world_gov_active=one_world_active,
+            )
+        else:
+            macro_events = []
         for ev in macro_events:
             self.geopolitics.log_event(
                 self.year, ev['type'], ev['severity'], ev['msg'],
@@ -1022,6 +1042,7 @@ class PlanetSimulator:
             'economy': self.economy.summary_dict(),
             'macro': self.macro.summary_dict(),
             'space_economy': self.space_economy.summary_dict(),
+            'weather': self.atmosphere_gcm.summary_dict(),
             'ecumenopolis': self.world.ecumenopolis_summary(self.sdt.N),
             'chart_history': self.chart_history,
         }

@@ -22,7 +22,7 @@ Load, switch, and query deterministic SVD semantic embedding bundles (`prior_emb
    - `top_matching_concepts(q_vec, top_k=5, tradition_filter=...)` for fast `numpy` cosine similarity retrieval of grounded corpus excerpts.
 3. **Persistence Safety:**
    - Never serialize the full `PriorEmbeddingSpace` numpy arrays inside `.simworld` `engine_snapshot.pkl`; detach in `__getstate__` and re-attach via `get_prior_space(run_tag=...)` in `__setstate__`.
-4. **Always Update `LOG.md` Per Prompt:** Whenever `prior_embeddings/` bundles or `prior_loader.py` are modified, update `LOG.md` in the same prompt even if not explicitly requested.
+4. **Always Update `LOG.md` & Relevant Domain Docs Per Prompt:** Whenever `prior_embeddings/` bundles or `prior_loader.py` are substantively modified, update `LOG.md` AND the matching domain docs (`master_project_details/MASTER_PROJECT_DETAILS.md`, `ARCHITECTURE.md`, `README.md`) in the same prompt even if not explicitly requested.
 
 ## Verification
 ```powershell

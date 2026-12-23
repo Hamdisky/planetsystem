@@ -18,7 +18,7 @@ Keep the entire web interface in `planet_sim/templates/index.html` and `planet_s
    - Sidebar navigation uses `BranchedMenu` (`#sidebar-branched-menu` in `index.html`, wired in `controls.js`).
    - Format large populations/GDPs cleanly across `K`, `M`, `B` (Billion), and `T` (Trillion).
    - Do **not** add header event pop-up banners.
-4. **Always Update `LOG.md` Per Prompt:** Whenever frontend JS/CSS/HTML or Flask UI routes are modified, update `LOG.md` in the same prompt even if the user does not explicitly ask for it.
+4. **Always Update `LOG.md` & Relevant Domain Docs Per Prompt:** Whenever frontend JS/CSS/HTML or Flask UI routes are substantively modified, update `LOG.md` AND the matching domain docs (`master_project_details/MASTER_PROJECT_DETAILS.md`, `ARCHITECTURE.md`, `README.md`) in the same prompt even if the user does not explicitly ask for it.
 
 ## Verification
 ```powershell

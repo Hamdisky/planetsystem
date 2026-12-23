@@ -71,13 +71,14 @@ Qamar starts uninhabitable so the player and Autopilot must actively terraform o
 - **Founding Population:** `20` founders (`10M / 10F`) inside `36` starter pod berths
 - **Initial Crustal Mineral Stock:** `6.0e11` tons
 
-### 2.2 Coupled Atmospheric & Biogeochemical ODEs (`PlanetaryAtmosphere`)
-Each tick integrates coupled physical fluxes driving planetary habitability $\text{Hab}(t) \in [0, 1]$:
+### 2.2 Coupled Atmospheric & Biogeochemical ODEs (`PlanetaryAtmosphere` & `AtmosphericGCM`)
+Each tick integrates coupled physical fluxes driving planetary habitability $\text{Hab}(t) \in [0, 1]$, paired with a pure-`numpy` **`128×64` Coriolis Atmospheric GCM** (`planet_sim/atmosphere_gcm.py`):
 - **Radiative Energy Balance:** Effective surface temperature depends on stellar insolation, planetary albedo (coupled to polar ice coverage and cloud fraction), and greenhouse forcing from $\text{CO}_2$, $\text{CH}_4$, and water vapor.
 - **Carbonate–Silicate Weathering Thermostat:** Negative geological feedback draws down excess $\text{CO}_2$ at high temperatures while allowing volcanic outgassing to restore equilibrium at low temperatures, preventing runaway Venusian or snowball collapse.
 - **Oxygen & Oxidation Sink:** Photosynthetic/bio-engineered $\text{O}_2$ production balances against surface mineral oxidation and metabolic respiration sinks.
 - **Finite Polar-Ice Melt Saturation:** Sea level rises smoothly as polar ice melts up to a finite physical reservoir cap (no infinite ocean expansion).
 - **Biomass & Soil Maturation:** Primary ecological productivity responds to liquid water availability, ambient temperature, atmospheric $\text{O}_2/\text{CO}_2$, and surface radiation shielding.
+- **Coriolis Circulation & Spiral Cyclones (`atmosphere_gcm.py`):** Exact spherical Coriolis parameter $f(\phi) = 2\Omega\sin\phi$ drives 3-cell Hadley/Ferrel/Polar winds (trade winds, westerlies, polar easterlies), equatorial ITCZ rain belt, ~25° subtropical desert belts, Rossby waves, and dynamic spiral typhoons (CCW in NH, CW in SH) with eyewalls, storm anvils, and convective lightning. Packs `(cloud, storm, lightning, wind_speed)` into a 32 KB `128×64` RGBA base64 texture served at `GET /api/weather`.
 
 ### 2.3 Resource Ceilings & 2-Trillion (`2.0e12`) Carrying Capacity
 `PlanetaryAtmosphere.compute_resource_ceilings()` couples demography directly to hard planetary resources:
@@ -144,8 +145,10 @@ $$A_{\text{endog}, s, t} = \frac{\ln(1 + \text{EROI}_{s,t})}{\ln(6)} \cdot \left
   - $\text{Deficit}_{s,t} = (G_{s,t} + \text{Debt}_{s,t} \cdot y^{\text{bond}}_{s,t}) - \text{Tax}_{s,t}$.
   - Creditor lending appetite caps sustainable `Debt/GDP` in `[0.30, 1.55]`.
   - Heterogeneous `elite_prudence` $\in [0.16, 0.92]$ means ~22% of elites are fiscally reckless (`< 0.35`): they over-borrow until breaching the cap, triggering a **Sovereign Debt Default** (clean **48% debt haircut**, banking panic, bounded `+12%` currency depreciation, `pegged_restructured` FX stabilization).
-- **Bounded Endogenous Discount Rate ($r_{\text{disc}}$):**
-  $$r_{\text{disc}} = \text{clip}\!\left(0.025 + \phi_\psi \psi + \phi_\tau \tau + \phi_{\text{debt}} \frac{\text{Debt}}{Y} + 0.028\left(\frac{\text{Debt}}{Y}\right)^2 + \phi_{\text{pol}} \text{PolRisk},\; 0.015,\; 0.28\right)$$
+- **Conditional Convergence ("Miracle Growth") & Optimal Population Density ($\rho^*$):** Lagging settlements receive a Solow/Barro frontier tech-diffusion boost (`convergence_boost`) proportional to $(A_{\text{frontier}} - A_s) / A_{\text{frontier}}$, gated by education, trade openness `(X+M)/Y`, and local stress $\psi$. Each settlement also tracks `land_area_km2`, `pop_density`, and era/tech-scaled `ideal_density` ($\rho^*$), giving agglomeration boosts below $\rho^*$ (`density_mult`) and crowding/stress penalties above $\rho^*$ (`density_psi_drag`).
+- **Soft-Bounded Endogenous Discount Rate ($r_{\text{disc}}$):**
+  Uses `[1.5%, 28.0%]` as the **ideal operating band** with smooth `tanh` saturation outside it (allowing extreme sovereign-default overshoot up to ~`42%` or ultra-low-risk post-scarcity floors down to ~`0.5%` without `NaN`/`inf`), tracking `discount_band_status` (`ideal` | `below_ideal` | `crisis_overshoot`):
+  $$r_{\text{raw}} = 0.025 + \phi_\psi \psi + \phi_\tau \tau + \phi_{\text{debt}} \frac{\text{Debt}}{Y} + 0.028\left(\frac{\text{Debt}}{Y}\right)^2 + \phi_{\text{pol}} \text{PolRisk}$$
 
 ### 3.5 Progressive 16-Sector Value-Added GDP
 All 16 sectors unlock progressively across era, development, and tech prerequisites:
@@ -358,6 +361,8 @@ Exports/imports self-contained `.simworld` zip archives containing:
 All Flask routes in `planet_sim/server.py` guard `server.sim` access with `with sim_lock:`:
 - `GET /` — Offline web dashboard
 - `GET /api/tick` — Live tick telemetry snapshot (`get_tick_state()`)
+- `GET /api/weather` — Live `128×64` Coriolis GCM weather snapshot + 32 KB RGBA base64 cloud/storm/lightning/wind texture (`sim_lock`-protected).
+- `GET /phase_space_map` / `GET /api/phase_space_data` — Interactive offline 3D phase-space explorer (`planet_sim/templates/phase_space_map.html`) & live marker telemetry.
 - `GET /api/macro` — Disaggregated 16-sector GDP, $C+I+G+NX$, 13-CPI, debt, FX, CBs, equations
 - `GET /api/central_banks` — Per-settlement CBs & Monetary Union status
 - `GET /api/fx` — Bilateral FX rates & sparse `linprog` trade flows

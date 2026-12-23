@@ -16,3 +16,6 @@ Thumbs.db
 *.tmp
 *.bak
 *.log
+
+# Auto-saved simulation checkpoints
+planet_sim/saves/checkpoints/*.simworld

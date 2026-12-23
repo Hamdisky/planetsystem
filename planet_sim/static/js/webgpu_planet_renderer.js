@@ -37,6 +37,7 @@ import {
     texture,
     triplanarTexture,
     uniform,
+    uv,
     vec3,
 } from 'three/tsl';
 
@@ -295,7 +296,7 @@ function _createAtmosphereTSLMaterial(uLightDir, uAtmoColor, uOpacity) {
     return mat;
 }
 
-function _createCloudTSLMaterial(uLightDir, uCloudColor, uOpacity, uTime) {
+function _createCloudTSLMaterial(uLightDir, uCloudColor, uOpacity, uTime, weatherTex = null) {
     const mat = new THREE.MeshBasicNodeMaterial({
         transparent: true,
         depthWrite: false,
@@ -303,14 +304,34 @@ function _createCloudTSLMaterial(uLightDir, uCloudColor, uOpacity, uTime) {
     });
 
     const p = normalLocal;
+    // Multi-octave HD procedural cloud micro-detail
+    const detail = sin(p.x.mul(14.0).add(uTime.mul(0.08))).mul(cos(p.z.mul(14.0).sub(uTime.mul(0.07))))
+        .add(sin(p.y.mul(22.0).add(p.x.mul(16.0)).add(uTime.mul(0.11))).mul(0.45))
+        .add(cos(p.z.mul(29.0).sub(p.y.mul(18.0))).mul(0.28));
+
     const swirl = sin(p.x.mul(5.2).add(uTime.mul(0.06))).mul(cos(p.z.mul(5.2).sub(uTime.mul(0.05))))
         .add(sin(p.y.mul(9.0).add(p.x.mul(6.5)).add(uTime.mul(0.09))).mul(0.55))
-        .add(cos(p.z.mul(13.0).sub(p.y.mul(8.0))).mul(0.35));
-    const cloudMask = smoothstep(float(0.18), float(1.15), swirl);
-    const lit = float(0.18).add(max(float(0.0), dot(normalWorld, uLightDir)).mul(0.88));
+        .add(detail.mul(0.22));
+    let cloudMask = smoothstep(float(0.32), float(1.12), swirl);
+    let stormAmt = float(0.0);
+    let lightningAmt = float(0.0);
 
-    mat.colorNode = uCloudColor.mul(lit);
-    mat.opacityNode = clamp(cloudMask.mul(uOpacity), float(0.0), float(0.58));
+    if (weatherTex) {
+        const wSample = texture(weatherTex, uv());
+        // R = Coriolis cloud cover, G = storm anvil intensity, B = convective lightning
+        const gcmCloud = wSample.r;
+        stormAmt = wSample.g;
+        lightningAmt = wSample.b;
+        cloudMask = clamp(gcmCloud.mul(0.72).add(cloudMask.mul(0.14)), float(0.0), float(1.0));
+    }
+
+    const lit = float(0.28).add(max(float(0.0), dot(normalWorld, uLightDir)).mul(0.85));
+    // Subtle dark storm anvils and localized blue-white lightning flashes
+    const anvilShade = mix(uCloudColor, vec3(0.30, 0.35, 0.44), clamp(stormAmt.mul(0.72), float(0.0), float(0.72)));
+    const flashCol = vec3(0.82, 0.93, 1.0).mul(lightningAmt.mul(1.8));
+
+    mat.colorNode = anvilShade.mul(lit).add(flashCol);
+    mat.opacityNode = clamp(cloudMask.mul(uOpacity).add(stormAmt.mul(0.10)).add(lightningAmt.mul(0.35)), float(0.0), float(0.46));
     return mat;
 }
 
@@ -402,7 +423,7 @@ class WebGPUPlanetLOD {
         this.atmoMesh = new THREE.Mesh(atmoGeom, this.atmoMat);
         this.atmoMesh.frustumCulled = false;
 
-        const cloudGeom = new THREE.SphereGeometry(1.044, 40, 28);
+        const cloudGeom = new THREE.SphereGeometry(1.044, 128, 64);
         this.cloudMesh = new THREE.Mesh(cloudGeom, this.cloudMat);
         this.cloudMesh.frustumCulled = false;
 
@@ -714,9 +735,10 @@ class WebGPUPlanetLOD {
         this.atmoMesh.position.set(-floatingOrigin.x, -floatingOrigin.y, -floatingOrigin.z);
 
         const cloudFade = Math.max(0.0, Math.min(1.0, (altitude - 0.14) / 0.18));
-        const hasClouds = pres >= 0.15 && bodyParams.bodyId !== 'vulcan_forge';
+        const hasClouds = pres >= 0.03 && bodyParams.bodyId !== 'vulcan_forge';
         this.cloudMesh.visible = hasClouds && cloudFade > 0.02;
         this.cloudMesh.position.set(-floatingOrigin.x, -floatingOrigin.y, -floatingOrigin.z);
+        this.cloudMesh.rotation.y += 0.00055;
 
         // Quadtree LOD selection
         const selected = [];
@@ -1201,13 +1223,24 @@ export class WebGPUPlanetRenderer {
             this.pbrTotalSlots = 0;
             await this._loadLocalPBRMaps();
 
+            // Live 128x64 Coriolis Weather DataTexture (R=cloud, G=storm, B=lightning, A=wind)
+            const initWeatherData = new Uint8Array(128 * 64 * 4);
+            this.weatherTex = new THREE.DataTexture(initWeatherData, 128, 64, THREE.RGBAFormat);
+            this.weatherTex.wrapS = THREE.RepeatWrapping;
+            this.weatherTex.wrapT = THREE.ClampToEdgeWrapping;
+            this.weatherTex.magFilter = THREE.LinearFilter;
+            this.weatherTex.minFilter = THREE.LinearFilter;
+            this.weatherTex.needsUpdate = true;
+            this._weatherPollTimer = setInterval(() => this._refreshWeatherTexture(), 3000);
+            this._refreshWeatherTexture();
+
             // Build TSL Node Materials using loaded PBR slots (falls back cleanly to procedural TSL when empty)
             this.terrainMat = _createTerrainTSLMaterial(
                 this.uLightDir, this.uFloatingOrigin, this.uTime, this.uCityLightColor,
                 this.uIsGold, this.uUseRock, this.pbrSlots
             );
             this.atmoMat = _createAtmosphereTSLMaterial(this.uLightDir, this.uAtmoColor, this.uAtmoOpacity);
-            this.cloudMat = _createCloudTSLMaterial(this.uLightDir, this.uCloudColor, this.uCloudOpacity, this.uTime);
+            this.cloudMat = _createCloudTSLMaterial(this.uLightDir, this.uCloudColor, this.uCloudOpacity, this.uTime, this.weatherTex);
             this.facadeMat = _createBuildingTSLMaterial(
                 this.uLightDir, this.uFloatingOrigin, true, this.pbrSlots.metal || null, 1800.0, false
             );
@@ -1629,7 +1662,7 @@ export class WebGPUPlanetRenderer {
 
         const lodStats = this.lod.update(camWorldPos, floatingOrigin, bodyParams, state, this.altitude);
         this.uAtmoOpacity.value = Math.min(0.68, lodStats.pres * 0.48);
-        this.uCloudOpacity.value = Math.min(0.40, 0.16 + lodStats.pres * 0.18) * lodStats.cloudFade;
+        this.uCloudOpacity.value = Math.min(0.44, 0.22 + lodStats.pres * 0.18) * lodStats.cloudFade;
 
         const propStats = this.props.update(state, this.focusLat, this.focusLon, this.altitude, floatingOrigin, bodyParams);
 
@@ -1676,6 +1709,26 @@ export class WebGPUPlanetRenderer {
         this.renderer.setSize(w, h, false);
         this.renderer.render(this.scene, this.camera);
         this._updateTelemetryHUD(bodyParams, surfInfo, lodStats, propStats);
+    }
+
+    async _refreshWeatherTexture() {
+        if (!this.weatherTex || !this.weatherTex.image || !this.weatherTex.image.data) return;
+        try {
+            const res = await fetch('/api/weather');
+            if (!res.ok) return;
+            const data = await res.json();
+            if (!data.rgba_b64) return;
+            const bin = atob(data.rgba_b64);
+            const buf = this.weatherTex.image.data;
+            const n = Math.min(buf.length, bin.length);
+            for (let i = 0; i < n; i++) {
+                buf[i] = bin.charCodeAt(i);
+            }
+            this.weatherTex.needsUpdate = true;
+            this.weatherSummary = data;
+        } catch (_err) {
+            // Silent fallback to procedural TSL clouds
+        }
     }
 
     _updateTelemetryHUD(bodyParams, surfInfo, lodStats, propStats) {

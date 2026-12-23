@@ -596,6 +596,13 @@ def reset_simulation():
     })
 
 
+@app.route('/api/weather')
+def api_weather():
+    with sim_lock:
+        payload = sim.atmosphere_gcm.get_weather_payload()
+    return jsonify(payload)
+
+
 @app.route('/phase_space_map')
 def phase_space_map():
     return render_template('phase_space_map.html')

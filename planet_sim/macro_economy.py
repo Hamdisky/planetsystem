@@ -250,6 +250,15 @@ class SettlementMacroState:
     category_prices: dict[str, float] = field(default_factory=dict)
     category_weights: dict[str, float] = field(default_factory=dict)
 
+    # Optimal Population Density & Conditional Convergence (Miracle Growth)
+    land_area_km2: float = 25.0
+    pop_density: float = 1.0           # people / km^2
+    ideal_density: float = 400.0       # rho* (rises with era/arcology/construction tech)
+    density_mult: float = 1.0          # agglomeration boost below rho*, crowding drag above
+    density_psi_drag: float = 0.0      # crowding stress above rho*
+    convergence_boost: float = 0.0     # Barro/Solow frontier tech-diffusion catch-up
+    discount_band_status: str = "ideal"  # ideal | below_ideal | crisis_overshoot
+
     # 16-Sector Value-Added GDP & Ricardian Comparative Advantage
     sector_gdps: dict[str, float] = field(default_factory=dict)
     unlocked_sectors: list[str] = field(default_factory=list)
@@ -300,8 +309,17 @@ class SettlementMacroState:
                 "credit_limit_ratio": round(self.credit_limit_ratio, 2),
                 "bond_yield_pct": round(self.bond_yield * 100.0, 2),
                 "discount_rate_pct": round(self.discount_rate * 100.0, 2),
+                "discount_band_status": self.discount_band_status,
                 "default_count": self.default_count,
                 "in_debt_crisis": self.in_debt_crisis,
+            },
+            "spatial": {
+                "land_area_km2": round(self.land_area_km2, 1),
+                "pop_density": round(self.pop_density, 1),
+                "ideal_density": round(self.ideal_density, 1),
+                "density_mult": round(self.density_mult, 3),
+                "density_psi_drag": round(self.density_psi_drag, 4),
+                "convergence_boost": round(self.convergence_boost, 3),
             },
             "central_bank": {
                 "active": self.cb_active,
@@ -442,9 +460,11 @@ class MacroEconomyEngine:
         r_base: float = 0.025,
     ) -> float:
         """
-        Bounded endogenous discount rate (1.5% to 28.0%):
-          r_disc = clip(r_base + phi_psi*psi + phi_tau*tau + phi_debt*(Debt/Y) + phi_pol*PolRisk, 0.015, 0.28)
-        Uses convex quadratic debt-risk penalty at high leverage.
+        Soft-bounded endogenous discount rate:
+          - Ideal operating band: [1.5%, 28.0%] (R_DISC_MIN .. R_DISC_MAX)
+          - Under extreme distress (defaults, hyper-leverage, high psi) or
+            ultra-low-risk post-scarcity regimes, smoothly breaches the ideal
+            band via tanh saturation (hard numerical safety envelope [0.5%, 42%]).
         """
         phi_psi = 0.075
         phi_tau = 0.0012
@@ -452,7 +472,13 @@ class MacroEconomyEngine:
         phi_pol = 0.055
         debt_term = phi_debt * max(0.0, debt_to_gdp) + 0.028 * (max(0.0, debt_to_gdp) ** 2)
         raw = r_base + phi_psi * max(0.0, psi) + phi_tau * max(0.0, light_lag_min) + debt_term + phi_pol * max(0.0, pol_risk)
-        return float(np.clip(raw, MacroEconomyEngine.R_DISC_MIN, MacroEconomyEngine.R_DISC_MAX))
+        if raw > MacroEconomyEngine.R_DISC_MAX:
+            excess = raw - MacroEconomyEngine.R_DISC_MAX
+            return float(MacroEconomyEngine.R_DISC_MAX + 0.14 * math.tanh(excess / 0.14))
+        if raw < MacroEconomyEngine.R_DISC_MIN:
+            deficit = MacroEconomyEngine.R_DISC_MIN - raw
+            return float(MacroEconomyEngine.R_DISC_MIN - 0.010 * math.tanh(deficit / 0.020))
+        return float(raw)
 
     def _recompute_category_weights(self, unlocked_sectors: list[str]) -> dict[str, float]:
         """Derives 13 CPI category weights from heterogeneous class utility functions + unlocked production."""
@@ -816,6 +842,9 @@ class MacroEconomyEngine:
         choke_reg = getattr(space_economy, "chokepoint_regime", "unregulated_first_degree_pd")
         global_markup = 1.05 if choke_reg == "one_world_regulated" else (1.04 + 0.42 * choke_idx)
 
+        # Global productivity frontier for Solow/Barro conditional convergence ("miracle growth")
+        frontier_a = max([s.productivity_a for s in active_settlements] + [1.0])
+
         # 3. Step Each Settlement: Endogenous Productivity, 16-Sector GDP, Expenditure, Debt, CB/NK, FX, 13-CPI
         for s in active_settlements:
             dev = getattr(s, "_dev_local", 0.15)
@@ -833,7 +862,24 @@ class MacroEconomyEngine:
             s.unlocked_sectors = unlocked_s
             s.category_weights = self._recompute_category_weights(unlocked_s)
 
-            # 3B. Endogenous Productivity Beyond-TFP: EROI + Education + Tech/Variety (N^(1-alpha)) + Geniuses
+            # 3A-bis. Optimal Population Density (rho*): agglomeration below rho*, crowding above
+            base_area = 28.0 if s.body_id == "homeworld" else 12.0
+            s.land_area_km2 = float(base_area * (1.0 + 4.0 * dev + 0.6 * math.log1p(max(0.0, s.population) / 5000.0)))
+            s.pop_density = float(max(0.1, s.population / max(1.0, s.land_area_km2)))
+            vertical_mult = 1.0 + (0.65 if "ind_construction" in unlocked_s else 0.0) + (0.85 if "srv_real_estate" in unlocked_s else 0.0)
+            s.ideal_density = float(np.clip(350.0 * (1.0 + 3.2 * dev + 1.8 * t_lvl) * vertical_mult, 200.0, 28000.0))
+            dens_ratio = s.pop_density / max(1.0, s.ideal_density)
+            if dens_ratio <= 1.0:
+                # Agglomeration boost approaching ideal density
+                s.density_mult = float(0.94 + 0.16 * (dens_ratio ** 0.55))
+                s.density_psi_drag = 0.0
+            else:
+                # Crowding drag above ideal density (raises stress & tempers productivity)
+                over = math.log1p(dens_ratio - 1.0)
+                s.density_mult = float(max(0.76, 1.10 - 0.13 * over))
+                s.density_psi_drag = float(min(0.22, 0.06 * over))
+
+            # 3B. Endogenous Productivity Beyond-TFP: EROI + Education + Tech/Variety + Convergence Catch-Up
             edu_target = float(np.clip(
                 0.10 + 0.45 * min(1.0, t_lvl / 3.5) + (0.18 if "srv_education" in unlocked_s else 0.0) + 0.22 * dev,
                 0.08, 1.25,
@@ -845,7 +891,14 @@ class MacroEconomyEngine:
             edu_factor = 0.65 + 0.95 * s.education_index
             variety_factor = math.pow(s.variety_n / 4.0, 1.0 - self.ALPHA)
             endow_mean = sum(s.resource_endowment.values()) / 4.0
-            s.productivity_a = float(max(0.35, eroi_factor * edu_factor * variety_factor * (0.75 + 0.35 * endow_mean)))
+            base_a = eroi_factor * edu_factor * variety_factor * (0.75 + 0.35 * endow_mean) * s.density_mult
+
+            # Solow/Barro conditional convergence ("miracle growth" catch-up toward frontier)
+            trade_open = float(np.clip((s.X + s.M) / max(1e-3, s.gdp_real), 0.0, 0.8))
+            a_gap = max(0.0, (frontier_a - s.productivity_a) / max(0.5, frontier_a))
+            absorb_cap = float(np.clip(0.25 + 0.55 * s.education_index + 0.40 * trade_open, 0.1, 1.0)) * max(0.2, 1.0 - 0.65 * min(1.2, l_psi))
+            s.convergence_boost = float(0.28 * a_gap * absorb_cap)
+            s.productivity_a = float(max(0.35, base_a * (1.0 + s.convergence_boost)))
 
             # 3C. Per-Capita Cobb-Douglas Production & Capital Accumulation
             # Calibrated work hours theta from intratemporal labor supply (concave utility vs convex disutility)
@@ -892,11 +945,17 @@ class MacroEconomyEngine:
             # Normalize MPL smoothly around 1.0 baseline scale for SDT coupling
             s.mpl_real_wage = float(np.clip((mpl / max(1.0, s.markup_mu)) * 0.42, 0.15, 3.80))
 
-            # 3E. Bounded Endogenous Discount Rate & Sovereign Debt / Fiscal Deficits
-            pol_risk = float(np.clip(0.35 * l_psi + 0.45 * (1.0 - s.elite_prudence) + (0.20 if s.in_debt_crisis else 0.0), 0.0, 1.0))
+            # 3E. Soft-Bounded Endogenous Discount Rate & Sovereign Debt / Fiscal Deficits
+            pol_risk = float(np.clip(0.35 * (l_psi + s.density_psi_drag) + 0.45 * (1.0 - s.elite_prudence) + (0.20 if s.in_debt_crisis else 0.0), 0.0, 1.2))
             s.discount_rate = self.compute_bounded_discount_rate(
-                psi=l_psi, light_lag_min=tau, debt_to_gdp=s.debt_to_gdp, pol_risk=pol_risk,
+                psi=l_psi + s.density_psi_drag, light_lag_min=tau, debt_to_gdp=s.debt_to_gdp, pol_risk=pol_risk,
             )
+            if s.discount_rate > self.R_DISC_MAX:
+                s.discount_band_status = "crisis_overshoot"
+            elif s.discount_rate < self.R_DISC_MIN:
+                s.discount_band_status = "below_ideal"
+            else:
+                s.discount_band_status = "ideal"
 
             eff_tax_rate = float(np.clip(0.10 + 0.18 * float(sdt.elite_tax) + 0.08 * dev, 0.08, 0.42))
             s.tax_revenue = new_gdp * eff_tax_rate
@@ -1062,8 +1121,8 @@ class MacroEconomyEngine:
             s.composite_utility = float(u_sum)
 
         # 4. Sparse Settlement-to-Settlement Comparative-Advantage LP Arbitrage
-        # Runs EVERY tick in normal play; runs year-by-year during fast_skip!
-        should_run_trade = (not fast_skip) or ((year - self._last_trade_year) >= 1.0)
+        # Runs EVERY tick in normal play; throttled to 10-year skips during fast_skip!
+        should_run_trade = (not fast_skip) or ((year - self._last_trade_year) >= 10.0)
         if should_run_trade:
             self._last_trade_year = year
             self._solve_settlement_arbitrage_lp(active_settlements, solar_system, space_economy)
