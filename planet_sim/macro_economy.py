@@ -94,7 +94,7 @@ CPI_CATEGORIES_13: list[dict[str, Any]] = [
 # Heterogeneous Class Profiles (Concave Utility Parameters & Category Preferences)
 DEFAULT_CLASS_PROFILES: dict[str, dict[str, Any]] = {
     "subsistence_commons": {
-        "label": "Subsistence & Commons",
+        "label": "Agrarian & Low-Income Households",
         "pop_share": 0.42,
         "sigma": 1.65,       # Strong concavity / sufficiency ("I only produce what I need")
         "varphi": 1.45,      # Higher convex leisure/work-disutility curvature
@@ -111,7 +111,7 @@ DEFAULT_CLASS_PROFILES: dict[str, dict[str, Any]] = {
         },
     },
     "spacer_labor": {
-        "label": "Spacer & Industrial Labor",
+        "label": "Industrial & Service Workers",
         "pop_share": 0.32,
         "sigma": 1.35,
         "varphi": 1.20,
@@ -128,7 +128,7 @@ DEFAULT_CLASS_PROFILES: dict[str, dict[str, Any]] = {
         },
     },
     "capitalist_syndicate": {
-        "label": "Capitalist Syndicate",
+        "label": "Capital Owners & Corporate Investors",
         "pop_share": 0.12,
         "sigma": 0.85,       # Lower risk aversion, higher consumption/accumulation appetite
         "varphi": 0.85,
@@ -145,7 +145,7 @@ DEFAULT_CLASS_PROFILES: dict[str, dict[str, Any]] = {
         },
     },
     "state_epistemic": {
-        "label": "State & Epistemic Academy",
+        "label": "Public Sector & Professionals",
         "pop_share": 0.14,
         "sigma": 1.25,
         "varphi": 1.10,

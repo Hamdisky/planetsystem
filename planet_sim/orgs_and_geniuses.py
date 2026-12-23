@@ -61,7 +61,7 @@ SCALES: tuple[str, ...] = ("sub_planetary", "planetary", "orbital", "interplanet
 
 ORG_ARCHETYPES: dict[str, dict[str, Any]] = {
     "religious_order": {
-        "label": "Religious / Waqf Order",
+        "label": "Religious / Endowment Trust",
         "tradition_weights": {"islamic_thought": 0.80, "general_intellectual": 0.20},
         "axis_profile": {
             "commons_vs_enclosure": -0.55,
@@ -72,14 +72,14 @@ ORG_ARCHETYPES: dict[str, dict[str, Any]] = {
             "institutional_order_vs_critical_rupture": -0.25,
         },
         "name_templates": [
-            "Order of the Cosmic Amanah",
-            "Trans-Meridian Waqf Endowment",
-            "Brethren of Sacred Stewardship",
-            "Conclave of the Living Covenant",
+            "Municipal Waqf Board",
+            "Trans-Meridian Endowment Trust",
+            "Regional Charitable Foundation",
+            "Interfaith Stewardship Council",
         ],
     },
     "capitalist_syndicate": {
-        "label": "Capitalist / Extractive Syndicate",
+        "label": "Chartered Corporation",
         "tradition_weights": {"liberal_republican_statecraft": 0.75, "science_cosmos_paradigms": 0.25},
         "axis_profile": {
             "commons_vs_enclosure": +0.78,
@@ -90,14 +90,14 @@ ORG_ARCHETYPES: dict[str, dict[str, Any]] = {
             "institutional_order_vs_critical_rupture": -0.35,
         },
         "name_templates": [
-            "Helios Volatile & Mineral Consortium",
-            "Aegis Chartered Extraction Syndicate",
-            "Zenith Orbital Logistics Combine",
-            "Sovereign Patent & Venture Cartel",
+            "Helios Mining Corporation",
+            "Aegis Resource Development Co.",
+            "Orbital Freight Holdings",
+            "Venture & Industrial Group",
         ],
     },
     "imperial_hegemon": {
-        "label": "Imperial / Hegemonic Formation",
+        "label": "State / Colonial Authority",
         "tradition_weights": {"constitutional_law": 0.65, "liberal_republican_statecraft": 0.35},
         "axis_profile": {
             "commons_vs_enclosure": +0.35,
@@ -108,14 +108,14 @@ ORG_ARCHETYPES: dict[str, dict[str, Any]] = {
             "institutional_order_vs_critical_rupture": -0.78,
         },
         "name_templates": [
-            "Grand Directorate of Unified Spheres",
-            "Aethelgard Tributary Compact",
-            "Pan-Continental Hegemonic League",
-            "Supreme Maritime & Orbital Mandate",
+            "Colonial Administration Board",
+            "Maritime & Trade Authority",
+            "Ministry of Outer Territories",
+            "Customs & Transit Directorate",
         ],
     },
     "commons_league": {
-        "label": "Decolonial / Commons League",
+        "label": "Cooperative / Commons League",
         "tradition_weights": {"postcolonial_decolonial": 0.55, "political_economy_inequality": 0.45},
         "axis_profile": {
             "commons_vs_enclosure": -0.80,
@@ -133,7 +133,7 @@ ORG_ARCHETYPES: dict[str, dict[str, Any]] = {
         ],
     },
     "epistemic_academy": {
-        "label": "Epistemic / Systems Academy",
+        "label": "Research Institute / Academy",
         "tradition_weights": {"science_cosmos_paradigms": 0.70, "critical_surveillance_tech": 0.30},
         "axis_profile": {
             "commons_vs_enclosure": -0.15,

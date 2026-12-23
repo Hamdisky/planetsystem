@@ -32,7 +32,7 @@ EMERGENT_PHASES: tuple[dict[str, str], ...] = (
     },
     {
         "id": "terraforming_commonwealth",
-        "label": "Terraforming Commonwealth",
+        "label": "Industrial Terraforming Era",
         "desc": "Industrial-scale atmospheric engineering, expanding open-air habitability, and planetary networks.",
     },
     {

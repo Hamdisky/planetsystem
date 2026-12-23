@@ -134,12 +134,12 @@ COLONY_SETTLEMENT_TEMPLATES: dict[str, list[tuple[str, str]]] = {
 }
 
 ASTEROID_NAMES: tuple[str, ...] = (
-    "16-Psyche Auric", "Bennu-Qaf", "Ryugu-Volatile", "Icarus-PGM",
-    "Nereus-Iron", "Kawkab-7", "24-Themis Ice", "Eros-Sidero",
-    "Davida-Carbon", "4-Vesta Core", "2-Pallas Ridge", "10-Hygiea Brine",
-    "433-aten", "99942-Apophis", "101955-Djazair", "3200-Phaethon",
-    "21-Lutetia", "253-Mathilde", "25143-Itokawa", "65-Cybele",
-    "87-Sylvia", "511-Interamnia", "704-Patientia", "52-Europa Minor",
+    "16 Psyche", "101955 Bennu", "162173 Ryugu", "1566 Icarus",
+    "4660 Nereus", "2024 QK-7", "24 Themis", "433 Eros",
+    "511 Davida", "4 Vesta", "2 Pallas", "10 Hygiea",
+    "2062 Aten", "99942 Apophis", "101955 Bennu-B", "3200 Phaethon",
+    "21 Lutetia", "253 Mathilde", "25143 Itokawa", "65 Cybele",
+    "87 Sylvia", "511 Interamnia", "704 Patientia", "52 Europa",
 )
 
 

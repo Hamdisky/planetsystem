@@ -194,10 +194,10 @@ All 16 sectors unlock progressively across era, development, and tech prerequisi
 ### 3.7 Heterogeneous Agent Classes & Utility
 | Class | Share | CRRA $\sigma$ | Work $\chi, \varphi$ | Greed | Eco $\theta_H$ | Stress $\theta_\psi$ |
 | :--- | :---: | :---: | :---: | :---: | :---: | :---: |
-| **Subsistence & Commons** | `42%` | `1.65` | `1.25, 1.45` | `0.25` | `0.32` | `0.35` |
-| **Spacer & Industrial Labor** | `32%` | `1.35` | `0.95, 1.20` | `0.50` | `0.24` | `0.30` |
-| **Capitalist Syndicate** | `12%` | `0.85` | `0.55, 0.85` | `0.92` | `0.12` | `0.20` |
-| **State & Epistemic Academy** | `14%` | `1.25` | `0.80, 1.10` | `0.45` | `0.36` | `0.40` |
+| **Agrarian & Low-Income Households** | `42%` | `1.65` | `1.25, 1.45` | `0.25` | `0.32` | `0.35` |
+| **Industrial & Service Workers** | `32%` | `1.35` | `0.95, 1.20` | `0.50` | `0.24` | `0.30` |
+| **Capital Owners & Corporate Investors** | `12%` | `0.85` | `0.55, 0.85` | `0.92` | `0.12` | `0.20` |
+| **Public Sector & Professionals** | `14%` | `1.25` | `0.80, 1.10` | `0.45` | `0.36` | `0.40` |
 
 $$U_{i,t} = \frac{c_{i,t}^{1-\sigma_i} - 1}{1 - \sigma_i} - \chi_i \frac{\vartheta_t^{1+\varphi_i}}{1+\varphi_i} + \theta_{i,H} \ln(\text{Hab}_t + 0.1) - \theta_{i,\psi} \psi_t$$
 

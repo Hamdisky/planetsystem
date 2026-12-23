@@ -76,7 +76,7 @@ except Exception:
 
 TRADITION_ARCHETYPES: dict[str, dict[str, Any]] = {
     "marxist": {
-        "display_name": "Marxist Materialist Front",
+        "display_name": "Marxist / Socialist",
         "short_tag": "Marxist",
         "centroid_weights": {"political_economy_inequality": 0.75, "critical_surveillance_tech": 0.25},
         "axis_offsets": {
@@ -96,7 +96,7 @@ TRADITION_ARCHETYPES: dict[str, dict[str, Any]] = {
         "color": "#ef4444",
     },
     "postcolonial": {
-        "display_name": "Postcolonial Plurinational Bloc",
+        "display_name": "Postcolonial Nationalist",
         "short_tag": "Postcolonial",
         "centroid_weights": {"postcolonial_decolonial": 0.70, "constitutional_law": 0.30},
         "axis_offsets": {
@@ -116,7 +116,7 @@ TRADITION_ARCHETYPES: dict[str, dict[str, Any]] = {
         "color": "#f59e0b",
     },
     "decolonial": {
-        "display_name": "Decolonial Pluriversal Assembly",
+        "display_name": "Indigenous & Ecological",
         "short_tag": "Decolonial",
         "centroid_weights": {"postcolonial_decolonial": 0.80, "general_intellectual": 0.20},
         "axis_offsets": {
@@ -136,7 +136,7 @@ TRADITION_ARCHETYPES: dict[str, dict[str, Any]] = {
         "color": "#10b981",
     },
     "islamic_maqasid": {
-        "display_name": "Maqasid & Waqf Stewardship Movement",
+        "display_name": "Islamic Jurisprudence & Waqf",
         "short_tag": "Islamic Maqasid",
         "centroid_weights": {"islamic_thought": 0.78, "constitutional_law": 0.22},
         "axis_offsets": {
@@ -156,7 +156,7 @@ TRADITION_ARCHETYPES: dict[str, dict[str, Any]] = {
         "color": "#22c55e",
     },
     "liberal_republican": {
-        "display_name": "Liberal Constitutional Union",
+        "display_name": "Liberal Constitutional",
         "short_tag": "Liberal-Republican",
         "centroid_weights": {"liberal_republican_statecraft": 0.65, "constitutional_law": 0.35},
         "axis_offsets": {
@@ -176,7 +176,7 @@ TRADITION_ARCHETYPES: dict[str, dict[str, Any]] = {
         "color": "#38bdf8",
     },
     "humanist": {
-        "display_name": "Cosmopolitan Humanist League",
+        "display_name": "Civic Humanist",
         "short_tag": "Humanist",
         "centroid_weights": {"general_intellectual": 0.65, "liberal_republican_statecraft": 0.35},
         "axis_offsets": {
@@ -196,7 +196,7 @@ TRADITION_ARCHETYPES: dict[str, dict[str, Any]] = {
         "color": "#a855f7",
     },
     "critical_theory": {
-        "display_name": "Critical & Anti-Surveillance Caucus",
+        "display_name": "Labor & Social Democratic",
         "short_tag": "Critical Theory",
         "centroid_weights": {"critical_surveillance_tech": 0.75, "political_economy_inequality": 0.25},
         "axis_offsets": {
@@ -216,7 +216,7 @@ TRADITION_ARCHETYPES: dict[str, dict[str, Any]] = {
         "color": "#ec4899",
     },
     "science_cosmos": {
-        "display_name": "Cosmic Systems & Epistemic Vanguard",
+        "display_name": "Technocratic / Scientific",
         "short_tag": "Science-Cosmos",
         "centroid_weights": {"science_cosmos_paradigms": 0.85, "general_intellectual": 0.15},
         "axis_offsets": {
