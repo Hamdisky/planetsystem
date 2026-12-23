@@ -78,6 +78,12 @@ class PlanetaryKnowledgeGraph:
             ("resource_curse_rent", "Unearned Resource Windfall & Kleptocratic Rent Capture"),
             ("cohabitation_crisis", "Dual-Executive Cohabitation / Divided-Government Deadlock"),
             ("imperial_extraction", "Core-Periphery Biophysical Extraction & Colonial Expansion"),
+            ("overton_shift", "Overton Window Discourse Expansion or Contraction"),
+            ("landmark_supersession", "Apex Court Landmark Precedent Supersession"),
+            ("executive_constitutionalism", "Executive Legal Legitimacy Drag on Judicial Review"),
+            ("crisis_ratchet", "Sticky Emergency Aggrandizement Ratchet (Rossiter)"),
+            ("intergenerational_standing", "Intergenerational & Ecosystem Legal Standing (Stone/Oposa)"),
+            ("global_market_federalism", "Monetary Union vs. Planetary Fiscal Redistribution Gap"),
         ]:
             uri = SIM[f"Factor_{root_key}"]
             self.graph.add((uri, RDF.type, SIM.CausalFactor))

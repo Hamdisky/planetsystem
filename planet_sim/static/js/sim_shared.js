@@ -230,6 +230,50 @@
             `<div style="width:${jPct}%;background:#34d399;" title="Judicial Power: ${jPct}%"></div></div>`;
     }
 
+    function renderBobbittBars(bobbitt) {
+        const b = bobbitt || {};
+        const modes = [
+            ['hist', 'historical', '#f59e0b'],
+            ['text', 'textual', '#38bdf8'],
+            ['struct', 'structural', '#a855f7'],
+            ['doct', 'doctrinal', '#64748b'],
+            ['eth', 'ethical', '#34d399'],
+            ['prud', 'prudential', '#fb7185'],
+        ];
+        return `<div style="display:grid;grid-template-columns:repeat(3,1fr);gap:2px 6px;margin-top:4px;font-size:8px;font-family:Consolas,monospace;">` +
+            modes.map(([lbl, key, col]) => {
+                const pct = Math.round(Number(b[key] || 0) * 100);
+                return `<div><div style="display:flex;justify-content:space-between;color:#94a3b8;"><span>${lbl}</span><b style="color:${col}">${pct}%</b></div>` +
+                    `<div style="height:3px;background:#050811;border-radius:2px;overflow:hidden;"><div style="width:${Math.min(100, pct * 2)}%;height:100%;background:${col};"></div></div></div>`;
+            }).join('') + `</div>`;
+    }
+
+    function renderOvertonBars(ovWin) {
+        if (!ovWin || !Object.keys(ovWin).length) {
+            return '<div style="font-size:9px;color:#576982;">Awaiting Overton window data...</div>';
+        }
+        const labels = {
+            commons_vs_enclosure: 'Commons ↔ Encl.',
+            autonomy_vs_centralism: 'Auton. ↔ Centr.',
+            social_solidarity_vs_individualism: 'Solid. ↔ Indiv.',
+            orthodoxy_vs_syncretism: 'Orth. ↔ Syncr.',
+            precaution_vs_acceleration: 'Prec. ↔ Accel.',
+            institutional_order_vs_critical_rupture: 'Order ↔ Rupt.',
+        };
+        return Object.entries(ovWin).map(([ax, info]) => {
+            const loPct = ((Number(info.lo ?? -0.2) + 1) / 2) * 100;
+            const hiPct = ((Number(info.hi ?? 0.2) + 1) / 2) * 100;
+            const cPct = ((Number(info.center ?? 0) + 1) / 2) * 100;
+            const wPct = Math.max(2, hiPct - loPct);
+            return `<div style="margin-bottom:4px;font-size:8.4px;font-family:Consolas,monospace;">` +
+                `<div style="display:flex;justify-content:space-between;color:#94a3b8;"><span>${labels[ax] || ax}</span><span>[${Number(info.lo).toFixed(2)}, ${Number(info.hi).toFixed(2)}]</span></div>` +
+                `<div style="position:relative;height:6px;background:#050811;border:1px solid #1e293b;border-radius:3px;margin-top:1px;">` +
+                `<div style="position:absolute;left:${loPct.toFixed(1)}%;width:${wPct.toFixed(1)}%;top:0;bottom:0;background:rgba(56,189,248,0.42);border-radius:2px;"></div>` +
+                `<div style="position:absolute;left:${cPct.toFixed(1)}%;width:2px;top:-1px;bottom:-1px;background:#fbbf24;"></div>` +
+                `</div></div>`;
+        }).join('');
+    }
+
     window.SimShared = {
         PARTY_COLORS,
         factionColor,
@@ -239,5 +283,7 @@
         renderSeatBar,
         renderLeaderPortrait,
         renderELJBar,
+        renderBobbittBars,
+        renderOvertonBars,
     };
 })();

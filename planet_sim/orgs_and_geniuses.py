@@ -511,6 +511,58 @@ class OrgsAndGeniusesEngine:
             except Exception:
                 self.prior = None
 
+    def register_paradigm_justice(
+        self,
+        justice: dict[str, Any],
+        state_obj: Any,
+        year: float,
+        ruling_excerpt: str = "",
+        corpus_source: str = "",
+    ) -> dict[str, Any] | None:
+        """
+        Promotes a notable paradigm-shifting Apex Court Justice into the Geniuses window
+        (deduplicated by justice_id so a justice never spawns duplicate GeniusAgent rows).
+        """
+        jid = str(justice.get("justice_id", ""))
+        if not jid:
+            return None
+        gen_id = f"GEN-JUR-{jid}"
+        if gen_id in self.geniuses:
+            return None
+        vec_raw = justice.get("vec")
+        if vec_raw is not None and len(vec_raw) == self.prior.dimensions:
+            vec = normalize_vec(np.array(vec_raw, dtype=np.float32))
+        else:
+            vec = self.prior.get_tradition_centroid("constitutional_law")
+        phil = str(justice.get("philosophy_label", "Structuralist"))
+        name = f"Justice {justice.get('name', 'Magistrate')}"
+        treatise = f"{phil} Doctrine — Landmark Synthesis ({state_obj.name}, Yr {int(year)})"
+        agent = GeniusAgent(
+            agent_id=gen_id,
+            name=name,
+            state_id=int(state_obj.id),
+            body_id="homeworld",
+            domain="constitutional_jurist",
+            treatise_title=treatise,
+            vec=vec,
+            axis_shifts={"institutional_order_vs_critical_rupture": -0.25, "orthodoxy_vs_syncretism": +0.20},
+            breakthrough_power=round(min(1.0, 0.55 + 0.12 * int(justice.get("landmarks_authored", 1))), 3),
+            corpus_inspiration={"source_file": corpus_source or "judicial_doctrine", "excerpt": ruling_excerpt[:240]},
+            age=float(justice.get("age", 58.0)),
+            active=True,
+            breakthrough_triggered=True,
+            breakthrough_year=round(float(year), 1),
+        )
+        self.geniuses[gen_id] = agent
+        return {
+            "type": "genius_breakthrough",
+            "severity": "major",
+            "state_id": int(state_obj.id),
+            "state_name": state_obj.name,
+            "causes": ["landmark_supersession", "kuhnian_paradigm_shift"],
+            "msg": f"PARADIGM JURIST: {name} ({phil}, {justice.get('lineage_name', '')}) inducted into Geniuses after landmark rulings in {state_obj.name}.",
+        }
+
     def _seed_initial_organizations(self, states: list[Any]) -> None:
         archetype_keys = list(ORG_ARCHETYPES.keys())
         for idx, arch_key in enumerate(archetype_keys):

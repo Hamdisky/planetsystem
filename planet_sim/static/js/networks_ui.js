@@ -168,10 +168,10 @@ class RefinementsUI {
                 `</div>` +
                 eljBar +
                 `<div style="display:flex;justify-content:space-between;align-items:center;font-size:8.5px;color:#94a3b8;margin-top:5px;font-family:Consolas,monospace;">` +
-                `<span>sel_W <b style="color:#34d399">${sel.sel_W ?? 0.5}</b> / sel_S <b>${sel.sel_S ?? 0.8}</b> · Slack <b>${Math.round((sel.slack_ratio || 0) * 100)}%</b></span>${lockBadge}` +
+                `<span>sel_W <b style="color:#34d399">${sel.sel_W ?? 0.5}</b> (eff <b style="color:#38bdf8">${sel.sel_W_eff ?? sel.sel_W ?? 0.5}</b>) / sel_S <b>${sel.sel_S ?? 0.8}</b></span>${lockBadge}` +
                 `</div>` +
                 `<div style="font-size:8.4px;color:#94a3b8;margin-top:2px;font-family:Consolas,monospace;">` +
-                `Public (x) <b style="color:#38bdf8">${Math.round((sel.public_goods_share_x || 0.65) * 100)}%</b> · Private (g) <b style="color:#fbbf24">${Math.round((sel.private_goods_share_g || 0.35) * 100)}%</b> · Rent <b>${Math.round((sel.unearned_rent_ratio || 0) * 100)}%</b>` +
+                `Public (x) <b style="color:#38bdf8">${Math.round((sel.public_goods_share_x || 0.65) * 100)}%</b> · Private (g) <b style="color:#fbbf24">${Math.round((sel.private_goods_share_g || 0.35) * 100)}%</b> · H_crisis <b>${Number(inst.crisis_hysteresis || 0).toFixed(2)}</b> · Drag <b>${Number(inst.exec_const_drag || 0).toFixed(2)}</b>` +
                 `</div></div>`;
         }
         // Prefer live evolving Ideology doctrinal factions in the Law panel (fallback to 4-bloc party_seats)
@@ -260,13 +260,20 @@ class RefinementsUI {
                 const kindBadge = r.constitutional
                     ? '<span class="badge-pill badge-purple">CONSTITUTION</span>'
                     : `<span class="badge-pill badge-blue">${r.kind}</span>`;
+                const ovBadge = r.overton_status && r.overton_status !== 'acceptable'
+                    ? `<span class="badge-pill badge-amber" style="font-size:7.5px;">${r.overton_status.toUpperCase()}</span>`
+                    : '';
+                const citeLine = r.corpus_source
+                    ? `<div style="font-size:8.2px;color:#94a3b8;margin-top:2px;font-style:italic;">Ref: ${r.corpus_source}</div>`
+                    : '';
                 card.innerHTML = `
                     <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:3px;">
                         <span style="font-weight:700;color:#fff">${r.statute_code}</span>
-                        <div>${kindBadge} ${smtBadge}</div>
+                        <div>${ovBadge} ${kindBadge} ${smtBadge}</div>
                     </div>
                     <div style="color:#cbd5e1;font-size:10px;">${r.source_text}</div>
-                    <div class="statute-formula">${r.formula_desc} (Enacted Y${r.enacted_year})</div>
+                    <div class="statute-formula">${r.formula_desc} (Enacted Y${r.enacted_year} · ${r.proposer || 'Assembly'})</div>
+                    ${citeLine}
                 `;
                 rulesEl.appendChild(card);
             });
@@ -283,6 +290,40 @@ class RefinementsUI {
             stanceEl.textContent = `${inst.court_stance >= 0 ? '+' : ''}${inst.court_stance}`;
         }
 
+        // Batch 14B: Apex Court Bench Profile & Notable Justices (Bobbitt 6 Modalities + Entropy)
+        const cp = inst.court_profile || {};
+        const benchSum = document.getElementById('court-bench-summary');
+        if (benchSum && cp.dominant_philosophy) {
+            benchSum.innerHTML =
+                `Bench: <b style="color:#c084fc">${cp.dominant_philosophy}</b> | ` +
+                `H(w): <b style="color:#38bdf8">${cp.entropy ?? 0}</b> | ` +
+                `Nondelegation: <b>${cp.nondelegation_gate ?? 0}</b>` +
+                (window.SimShared && window.SimShared.renderBobbittBars ? window.SimShared.renderBobbittBars(cp.mean_bobbitt) : '');
+        }
+        const benchBox = document.getElementById('court-bench-box');
+        if (benchBox && Array.isArray(cp.justices)) {
+            benchBox.innerHTML = '';
+            cp.justices.forEach(j => {
+                const card = document.createElement('div');
+                card.style.cssText = 'background:#090e17;border:1px solid #1e293b;border-radius:5px;padding:6px 7px;font-size:8.6px;color:#cbd5e1;';
+                const port = (window.SimShared && window.SimShared.renderLeaderPortrait)
+                    ? window.SimShared.renderLeaderPortrait({ leader_id: j.justice_id, lineage_id: j.lineage_id, name: j.name, faction_name: j.philosophy_label, approval: 0.72 })
+                    : '';
+                const lmBadge = j.landmarks_authored > 0
+                    ? `<span class="badge-pill badge-purple" style="font-size:7.5px;">${j.landmarks_authored} Landmark</span>`
+                    : '';
+                card.innerHTML =
+                    `<div style="display:flex;gap:7px;align-items:center;">${port}` +
+                    `<div style="min-width:0;flex:1;">` +
+                    `<div style="display:flex;justify-content:space-between;align-items:center;"><b style="color:#fff;font-size:9.6px;">Justice ${j.name}</b> ${lmBadge}</div>` +
+                    `<div style="color:#c084fc;">${j.philosophy_label} · H=${j.entropy}</div>` +
+                    `<div style="color:#94a3b8;">Lineage: <b style="color:#fbbf24">${j.lineage_name}</b> · Age ${j.age}</div>` +
+                    `</div></div>` +
+                    (window.SimShared && window.SimShared.renderBobbittBars ? window.SimShared.renderBobbittBars(j.bobbitt) : '');
+                benchBox.appendChild(card);
+            });
+        }
+
         const precList = document.getElementById('court-precedents-list');
         if (precList && inst.precedents) {
             precList.innerHTML = '';
@@ -293,12 +334,16 @@ class RefinementsUI {
                     const div = document.createElement('div');
                     div.className = 'statute-card';
                     const outColor = p.outcome === 'ALLOWED' ? 'badge-green' : (p.outcome === 'STRUCK_DOWN' ? 'badge-rose' : 'badge-amber');
+                    const relTag = p.relation_type ? ` · ${p.relation_type}` : '';
+                    const authTag = p.author_justice ? ` · ${p.author_justice}` : '';
+                    const citeHtml = p.corpus_source ? `<div style="font-size:8.2px;color:#94a3b8;font-style:italic;margin-top:2px;">Ref: ${p.corpus_source}</div>` : '';
                     div.innerHTML = `
                         <div style="display:flex;justify-content:space-between;align-items:center;">
-                            <span><b>Case #${p.pid}</b> (Rule #${p.rule_id} • ${p.point})</span>
+                            <span><b>Case #${p.pid}</b> (Rule #${p.rule_id} • ${p.point}${relTag})</span>
                             <span class="badge-pill ${outColor}">${p.outcome} (×${p.authority})</span>
                         </div>
-                        <div style="font-size:10px;color:#8fa2bd;margin-top:2px;">${p.rationale} [Y${p.year}]</div>
+                        <div style="font-size:10px;color:#8fa2bd;margin-top:2px;">${p.rationale} [Y${p.year}${authTag}]</div>
+                        ${citeHtml}
                     `;
                     precList.appendChild(div);
                 });
@@ -590,6 +635,11 @@ class RefinementsUI {
 
         const bfBadge = document.getElementById('ideo-bedfellows-badge');
         if (bfBadge) bfBadge.style.display = pData.strange_bedfellows ? 'inline-block' : 'none';
+
+        const ovBox = document.getElementById('ideo-overton-box');
+        if (ovBox && window.SimShared && window.SimShared.renderOvertonBars) {
+            ovBox.innerHTML = window.SimShared.renderOvertonBars(pData.overton_window);
+        }
 
         const invEl = document.getElementById('ideo-invariants');
         if (invEl) {

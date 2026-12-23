@@ -1,71 +1,5 @@
 [
   {
-    "active_run_tag": "Law_Section_20261213_000042",
-    "source_dir": "C:\\Users\\Hamdi\\Desktop\\Law Section",
-    "simulator_root": "C:\\Users\\Hamdi\\Desktop\\Projects\\Terraform",
-    "created_at": "2026-12-13T00:03:12.036882",
-    "txt_only": true,
-    "balanced_sampling": true,
-    "num_files_discovered": 48279,
-    "num_files_sampled": 5000,
-    "num_concepts": 21000,
-    "max_chunks_cap": 21000,
-    "dimensions": 128,
-    "chunk_words": 750,
-    "structural_axes": [
-      "commons_vs_enclosure",
-      "autonomy_vs_centralism",
-      "social_solidarity_vs_individualism",
-      "orthodoxy_vs_syncretism",
-      "precaution_vs_acceleration",
-      "institutional_order_vs_critical_rupture"
-    ],
-    "tradition_counts": {
-      "constitutional_law": 6841,
-      "political_economy_inequality": 7135,
-      "critical_surveillance_tech": 1898,
-      "general_intellectual": 2889,
-      "islamic_thought": 3516,
-      "liberal_republican_statecraft": 5493,
-      "postcolonial_decolonial": 4299,
-      "science_cosmos_paradigms": 5396
-    },
-    "archive_path": "C:\\Users\\Hamdi\\Desktop\\Projects\\Terraform\\prior_embeddings\\runs\\Law_Section_20261213_000042"
-  },
-  {
-    "active_run_tag": "READING_COLLECTION_20261213_001107",
-    "source_dir": "C:\\Users\\Hamdi\\Desktop\\READING COLLECTION",
-    "simulator_root": "C:\\Users\\Hamdi\\Desktop\\Projects\\Terraform",
-    "created_at": "2026-12-13T00:15:21.127226",
-    "txt_only": true,
-    "balanced_sampling": true,
-    "num_files_discovered": 140,
-    "num_files_sampled": 140,
-    "num_concepts": 21000,
-    "max_chunks_cap": 21000,
-    "dimensions": 128,
-    "chunk_words": 750,
-    "structural_axes": [
-      "commons_vs_enclosure",
-      "autonomy_vs_centralism",
-      "social_solidarity_vs_individualism",
-      "orthodoxy_vs_syncretism",
-      "precaution_vs_acceleration",
-      "institutional_order_vs_critical_rupture"
-    ],
-    "tradition_counts": {
-      "constitutional_law": 10043,
-      "science_cosmos_paradigms": 4168,
-      "political_economy_inequality": 5956,
-      "critical_surveillance_tech": 1769,
-      "general_intellectual": 3199,
-      "islamic_thought": 4963,
-      "liberal_republican_statecraft": 4883,
-      "postcolonial_decolonial": 1850
-    },
-    "archive_path": "C:\\Users\\Hamdi\\Desktop\\Projects\\Terraform\\prior_embeddings\\runs\\READING_COLLECTION_20261213_001107"
-  },
-  {
     "active_run_tag": "isaac_arthur_space_economies_20261214_222932",
     "source_dir": "C:\\Users\\Hamdi\\Desktop\\Projects\\Terraform\\isaac_arthur_space_economies",
     "simulator_root": "C:\\Users\\Hamdi\\Desktop\\Projects\\Terraform",
@@ -97,5 +31,38 @@
       "general_intellectual": 4
     },
     "archive_path": "C:\\Users\\Hamdi\\Desktop\\Projects\\Terraform\\prior_embeddings\\runs\\isaac_arthur_space_economies_20261214_222932"
+  },
+  {
+    "active_run_tag": "temp_20261224_062026",
+    "source_dir": "C:\\Users\\Hamdi\\Desktop\\Projects\\Terraform\\temp",
+    "simulator_root": "C:\\Users\\Hamdi\\Desktop\\Projects\\Terraform",
+    "created_at": "2026-12-24T06:23:32.696374",
+    "txt_only": true,
+    "balanced_sampling": true,
+    "num_files_discovered": 531,
+    "num_files_sampled": 531,
+    "num_concepts": 21000,
+    "max_chunks_cap": 21000,
+    "dimensions": 128,
+    "chunk_words": 750,
+    "structural_axes": [
+      "commons_vs_enclosure",
+      "autonomy_vs_centralism",
+      "social_solidarity_vs_individualism",
+      "orthodoxy_vs_syncretism",
+      "precaution_vs_acceleration",
+      "institutional_order_vs_critical_rupture"
+    ],
+    "tradition_counts": {
+      "constitutional_law": 7903,
+      "critical_surveillance_tech": 2577,
+      "general_intellectual": 3060,
+      "islamic_thought": 2131,
+      "postcolonial_decolonial": 4536,
+      "political_economy_inequality": 7782,
+      "liberal_republican_statecraft": 7292,
+      "science_cosmos_paradigms": 5384
+    },
+    "archive_path": "C:\\Users\\Hamdi\\Desktop\\Projects\\Terraform\\prior_embeddings\\runs\\temp_20261224_062026"
   }
 ]

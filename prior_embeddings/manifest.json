@@ -1,13 +1,13 @@
 {
-  "active_run_tag": "isaac_arthur_space_economies_20261214_222932",
-  "source_dir": "C:\\Users\\Hamdi\\Desktop\\Projects\\Terraform\\isaac_arthur_space_economies",
+  "active_run_tag": "temp_20261224_062026",
+  "source_dir": "C:\\Users\\Hamdi\\Desktop\\Projects\\Terraform\\temp",
   "simulator_root": "C:\\Users\\Hamdi\\Desktop\\Projects\\Terraform",
-  "created_at": "2026-12-14T22:29:34.959972",
+  "created_at": "2026-12-24T06:23:32.696374",
   "txt_only": true,
   "balanced_sampling": true,
-  "num_files_discovered": 23,
-  "num_files_sampled": 23,
-  "num_concepts": 227,
+  "num_files_discovered": 531,
+  "num_files_sampled": 531,
+  "num_concepts": 21000,
   "max_chunks_cap": 21000,
   "dimensions": 128,
   "chunk_words": 750,
@@ -20,14 +20,14 @@
     "institutional_order_vs_critical_rupture"
   ],
   "tradition_counts": {
-    "science_cosmos_paradigms": 206,
-    "political_economy_inequality": 106,
-    "liberal_republican_statecraft": 48,
-    "critical_surveillance_tech": 16,
-    "constitutional_law": 24,
-    "postcolonial_decolonial": 20,
-    "islamic_thought": 3,
-    "general_intellectual": 4
+    "constitutional_law": 7903,
+    "critical_surveillance_tech": 2577,
+    "general_intellectual": 3060,
+    "islamic_thought": 2131,
+    "postcolonial_decolonial": 4536,
+    "political_economy_inequality": 7782,
+    "liberal_republican_statecraft": 7292,
+    "science_cosmos_paradigms": 5384
   },
-  "archive_path": "C:\\Users\\Hamdi\\Desktop\\Projects\\Terraform\\prior_embeddings\\runs\\isaac_arthur_space_economies_20261214_222932"
+  "archive_path": "C:\\Users\\Hamdi\\Desktop\\Projects\\Terraform\\prior_embeddings\\runs\\temp_20261224_062026"
 }

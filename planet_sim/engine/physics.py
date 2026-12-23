@@ -358,6 +358,10 @@ class PlanetaryAtmosphere:
         self.habitat_capacity = float(max(20.0, min(2.2e12, old_h + delta_berths)))
         self.last_habitat_growth_rate = (math.log(self.habitat_capacity / old_h) / dt) if self.habitat_capacity > old_h else 0.0
 
+    def overshoot_severity(self) -> float:
+        """Canonical positive overshoot severity in [0.0, 0.45] (lower eco_overshoot_omega = worse overshoot)."""
+        return float(max(0.0, min(1.0, 1.0 - float(getattr(self, "eco_overshoot_omega", 1.0)))))
+
     def home_scarcity_score(self) -> float:
         """Canonical terrestrial life-support + resource scarcity index in [0, 1]."""
         o2_def = max(0.0, (0.209 - float(self.oxygen)) / 0.209)

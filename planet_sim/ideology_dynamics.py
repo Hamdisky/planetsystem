@@ -1219,6 +1219,100 @@ class IdeologyDynamicsEngine:
         }
         return self.articulation_13c
 
+    def get_polity_vec(self, state_id: int) -> list[float] | None:
+        """Returns seat-weighted ideological vector in R^128 as a plain Python list (no numpy ref)."""
+        f_list = self.polity_factions.get(state_id, [])
+        if not f_list:
+            return None
+        w_tot = sum(max(1, f.seats) for f in f_list) or 1
+        acc = np.zeros_like(f_list[0].vec, dtype=np.float64)
+        for f in f_list:
+            acc += f.vec * (max(1, f.seats) / w_tot)
+        nrm = float(np.linalg.norm(acc))
+        if nrm > 1e-8:
+            acc /= nrm
+        return [round(float(x), 6) for x in acc]
+
+    def get_polity_coalition_axes(self, state_id: int) -> dict[str, float]:
+        """Returns seat-weighted 6 structural axes of the polity's governing coalition (or full polity)."""
+        f_list = self.polity_factions.get(state_id, [])
+        if not f_list:
+            return {ax: 0.0 for ax in STRUCTURAL_AXES_KEYS} if "STRUCTURAL_AXES_KEYS" in globals() else {}
+        coal_ids = set(self.polity_coalitions.get(state_id, []))
+        grp = [f for f in f_list if f.faction_id in coal_ids] or f_list
+        w_tot = sum(max(1, f.seats) for f in grp) or 1
+        axes_keys = list(grp[0].axes.keys())
+        return {
+            ax: round(float(sum(f.axes.get(ax, 0.0) * (max(1, f.seats) / w_tot) for f in grp)), 4)
+            for ax in axes_keys
+        }
+
+    def compute_overton_windows(
+        self,
+        states: list[Any],
+        psi_global: float = 0.1,
+        overshoot_sev: float = 0.0,
+        flood_evac_share: float = 0.0,
+        habitability: float = 0.5,
+        one_party_by_state: dict[int, bool] | None = None,
+        genius_boost: float = 0.0,
+        dt: float = 1.0,
+    ) -> dict[int, dict[str, dict[str, float]]]:
+        """
+        Single owner of 6-axis Overton Windows derived directly from existing Ideology factions
+        with climate/flood/overshoot shifts (Batch 14B Section 2.3).
+        """
+        if not hasattr(self, "overton_windows"):
+            self.overton_windows = {}
+        op_map = one_party_by_state or {}
+        art_mode = str((getattr(self, "articulation_13c", {}) or {}).get("hegemony_mode", "war_of_position"))
+        pop_rupture = 1.0 if art_mode == "populist_rupture" else 0.0
+        climate_mag = 0.45 * float(overshoot_sev) + 0.35 * float(flood_evac_share) + 0.20 * max(0.0, 1.0 - float(habitability))
+        alpha_ov = min(1.0, max(0.05, float(dt) / 8.0))
+
+        # Direction of ecological shift: pushes toward commons, solidarity, precaution under climate stress
+        delta_signs = {
+            "commons_vs_enclosure": -0.60,
+            "autonomy_vs_centralism": +0.15,
+            "social_solidarity_vs_individualism": -0.45,
+            "orthodoxy_vs_syncretism": +0.25,
+            "precaution_vs_acceleration": -0.70,
+            "institutional_order_vs_critical_rupture": +0.30,
+        }
+
+        for s in states:
+            f_list = self.polity_factions.get(s.id, [])
+            if not f_list:
+                continue
+            w_tot = sum(max(1, f.seats) for f in f_list) or 1
+            axes_keys = list(f_list[0].axes.keys())
+            prev_win = self.overton_windows.get(s.id, {})
+            avg_orth = float(sum(f.orthodoxy_rigidity * (max(1, f.seats) / w_tot) for f in f_list))
+            is_one_party = 1.0 if op_map.get(s.id, False) else 0.0
+            psi_s = float(getattr(s, "instability", psi_global))
+            base_w = 0.22 + 0.22 * min(1.0, psi_s) + 0.14 * pop_rupture + 0.08 * min(1.0, genius_boost) + 0.18 * float(overshoot_sev) - 0.10 * is_one_party - 0.12 * avg_orth
+            half_w = float(np.clip(base_w, 0.08, 0.85))
+            cur_win = {}
+            for ax in axes_keys:
+                raw_c = float(sum(f.axes.get(ax, 0.0) * (max(1, f.seats) / w_tot) for f in f_list))
+                prev_c = float((prev_win.get(ax) or {}).get("center", raw_c))
+                ema_c = (1.0 - alpha_ov) * prev_c + alpha_ov * raw_c
+                clim_shift = delta_signs.get(ax, 0.0) * climate_mag * 0.25
+                center = float(np.clip(ema_c + clim_shift, -1.0, 1.0))
+                lo = float(np.clip(center - half_w, -1.0, 0.92))
+                hi = float(np.clip(center + half_w, max(lo + 0.08, -0.92), 1.0))
+                cur_win[ax] = {
+                    "center": round(center, 3),
+                    "width": round(half_w, 3),
+                    "lo": round(lo, 3),
+                    "hi": round(hi, 3),
+                }
+            self.overton_windows[s.id] = cur_win
+        return self.overton_windows
+
+    def get_polity_overton(self, state_id: int) -> dict[str, dict[str, float]]:
+        return dict((getattr(self, "overton_windows", {}) or {}).get(state_id, {}))
+
     def summary_dict(self) -> dict[str, Any]:
         polity_summaries: dict[str, Any] = {}
         for pid, f_list in self.polity_factions.items():
@@ -1235,6 +1329,7 @@ class IdeologyDynamicsEngine:
                     for k, (op, val) in self.basic_structure_invariants.get(pid, {}).items()
                 },
                 "factions": [f.to_dict(self.prior) for f in f_list],
+                "overton_window": self.get_polity_overton(pid),
             }
 
         genealogy_edges = [

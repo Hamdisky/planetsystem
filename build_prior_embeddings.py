@@ -638,14 +638,16 @@ class PriorEmbeddingApp:
             total_bytes = sum(file_sizes)
             processed_bytes = 0
 
-            # In balanced mode, collect up to ~2.5x max_chunks across shuffled files so traditions can be balanced
+            # In balanced mode, collect up to ~3x max_chunks across ALL sampled files using an evenly-spaced per-file cap
             candidate_pool_cap = max_chunks * (3 if balanced_sampling else 1)
+            per_file_cap = max(25, (candidate_pool_cap // max(1, num_to_read)) + 8)
             self.log(
                 f"Discovered {total_discovered} files; sampling up to {num_to_read} files "
-                f"(pool cap: {candidate_pool_cap}, final cap: {max_chunks}, balanced={balanced_sampling})."
+                f"(pool cap: {candidate_pool_cap}, per-file cap: {per_file_cap}, final cap: {max_chunks}, balanced={balanced_sampling})."
             )
 
             candidates: list[dict] = []
+            files_contributed = 0
             hit_pool_cap = False
 
             for idx, (fpath, fsize) in enumerate(zip(files, file_sizes), start=1):
@@ -666,7 +668,18 @@ class PriorEmbeddingApp:
                     continue
 
                 chunks = chunk_text(raw_text, chunk_words=chunk_words, overlap_words=min(75, chunk_words // 10))
-                for c_idx, ch in enumerate(chunks):
+                if not chunks:
+                    continue
+                files_contributed += 1
+                if len(chunks) > per_file_cap:
+                    # Evenly spaced across the entire book (start -> middle -> end)
+                    step = (len(chunks) - 1) / max(1, per_file_cap - 1)
+                    sampled_indices = sorted({int(round(i * step)) for i in range(per_file_cap)})
+                    chosen_chunks = [(ci, chunks[ci]) for ci in sampled_indices]
+                else:
+                    chosen_chunks = list(enumerate(chunks))
+
+                for c_idx, ch in chosen_chunks:
                     if len(candidates) >= candidate_pool_cap:
                         hit_pool_cap = True
                         break
@@ -688,11 +701,11 @@ class PriorEmbeddingApp:
                     )
 
                 if hit_pool_cap:
-                    self.log(f"Reached candidate pool cap ({candidate_pool_cap}); proceeding to selection.")
+                    self.log(f"Reached candidate pool cap ({candidate_pool_cap}) after {files_contributed}/{num_to_read} readable files; proceeding to selection.")
                     break
 
                 if idx % 50 == 0 or idx == num_to_read:
-                    self.log(f"Processed {idx}/{num_to_read} sampled files ({len(candidates)} candidate chunks).")
+                    self.log(f"Processed {idx}/{num_to_read} sampled files ({len(candidates)} candidate chunks, {files_contributed} books contributed).")
 
             if not candidates:
                 self.log("No text could be extracted.")

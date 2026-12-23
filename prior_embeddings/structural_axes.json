@@ -140,69 +140,69 @@
     }
   },
   "tradition_structural_profiles": {
-    "science_cosmos_paradigms": {
-      "commons_vs_enclosure": 0.1796,
-      "autonomy_vs_centralism": -0.1003,
-      "social_solidarity_vs_individualism": -0.0825,
-      "orthodoxy_vs_syncretism": -0.0146,
-      "precaution_vs_acceleration": 0.2087,
-      "institutional_order_vs_critical_rupture": -0.0825
-    },
-    "political_economy_inequality": {
-      "commons_vs_enclosure": 0.283,
-      "autonomy_vs_centralism": -0.1384,
-      "social_solidarity_vs_individualism": -0.1604,
-      "orthodoxy_vs_syncretism": -0.0283,
-      "precaution_vs_acceleration": 0.2547,
-      "institutional_order_vs_critical_rupture": -0.0943
-    },
-    "liberal_republican_statecraft": {
-      "commons_vs_enclosure": 0.3333,
-      "autonomy_vs_centralism": -0.1458,
-      "social_solidarity_vs_individualism": -0.0625,
-      "orthodoxy_vs_syncretism": 0.0208,
-      "precaution_vs_acceleration": 0.2292,
-      "institutional_order_vs_critical_rupture": -0.125
+    "constitutional_law": {
+      "commons_vs_enclosure": 0.0534,
+      "autonomy_vs_centralism": 0.0991,
+      "social_solidarity_vs_individualism": 0.0886,
+      "orthodoxy_vs_syncretism": 0.004,
+      "precaution_vs_acceleration": -0.0579,
+      "institutional_order_vs_critical_rupture": -0.3076
     },
     "critical_surveillance_tech": {
-      "commons_vs_enclosure": 0.3125,
-      "autonomy_vs_centralism": -0.1875,
-      "social_solidarity_vs_individualism": 0.25,
-      "orthodoxy_vs_syncretism": 0.0,
-      "precaution_vs_acceleration": 0.1354,
-      "institutional_order_vs_critical_rupture": -0.25
-    },
-    "constitutional_law": {
-      "commons_vs_enclosure": 0.2083,
-      "autonomy_vs_centralism": 0.0,
-      "social_solidarity_vs_individualism": -0.0417,
-      "orthodoxy_vs_syncretism": -0.125,
-      "precaution_vs_acceleration": 0.1667,
-      "institutional_order_vs_critical_rupture": -0.0417
-    },
-    "postcolonial_decolonial": {
-      "commons_vs_enclosure": 0.4,
-      "autonomy_vs_centralism": -0.0833,
-      "social_solidarity_vs_individualism": -0.15,
-      "orthodoxy_vs_syncretism": 0.0,
-      "precaution_vs_acceleration": 0.3667,
-      "institutional_order_vs_critical_rupture": -0.25
-    },
-    "islamic_thought": {
-      "commons_vs_enclosure": 0.6667,
-      "autonomy_vs_centralism": 0.0,
-      "social_solidarity_vs_individualism": 0.6667,
-      "orthodoxy_vs_syncretism": 0.0,
-      "precaution_vs_acceleration": -0.3333,
-      "institutional_order_vs_critical_rupture": -0.3333
+      "commons_vs_enclosure": 0.117,
+      "autonomy_vs_centralism": 0.0074,
+      "social_solidarity_vs_individualism": 0.0932,
+      "orthodoxy_vs_syncretism": -0.0334,
+      "precaution_vs_acceleration": 0.0123,
+      "institutional_order_vs_critical_rupture": -0.1907
     },
     "general_intellectual": {
-      "commons_vs_enclosure": -0.25,
-      "autonomy_vs_centralism": 0.0,
-      "social_solidarity_vs_individualism": 0.0,
-      "orthodoxy_vs_syncretism": 0.0,
-      "precaution_vs_acceleration": 0.0,
-      "institutional_order_vs_critical_rupture": 0.0
+      "commons_vs_enclosure": 0.0216,
+      "autonomy_vs_centralism": 0.0269,
+      "social_solidarity_vs_individualism": 0.07,
+      "orthodoxy_vs_syncretism": -0.1016,
+      "precaution_vs_acceleration": -0.0303,
+      "institutional_order_vs_critical_rupture": -0.1613
+    },
+    "islamic_thought": {
+      "commons_vs_enclosure": 0.0219,
+      "autonomy_vs_centralism": -0.0268,
+      "social_solidarity_vs_individualism": -0.0427,
+      "orthodoxy_vs_syncretism": 0.0597,
+      "precaution_vs_acceleration": -0.0166,
+      "institutional_order_vs_critical_rupture": -0.2725
+    },
+    "postcolonial_decolonial": {
+      "commons_vs_enclosure": 0.1229,
+      "autonomy_vs_centralism": -0.1548,
+      "social_solidarity_vs_individualism": 0.0919,
+      "orthodoxy_vs_syncretism": 0.0978,
+      "precaution_vs_acceleration": 0.0218,
+      "institutional_order_vs_critical_rupture": -0.2681
+    },
+    "political_economy_inequality": {
+      "commons_vs_enclosure": 0.1468,
+      "autonomy_vs_centralism": -0.0171,
+      "social_solidarity_vs_individualism": -0.1134,
+      "orthodoxy_vs_syncretism": 0.092,
+      "precaution_vs_acceleration": 0.0238,
+      "institutional_order_vs_critical_rupture": -0.2259
+    },
+    "liberal_republican_statecraft": {
+      "commons_vs_enclosure": 0.1795,
+      "autonomy_vs_centralism": 0.0532,
+      "social_solidarity_vs_individualism": 0.122,
+      "orthodoxy_vs_syncretism": 0.0373,
+      "precaution_vs_acceleration": -0.0372,
+      "institutional_order_vs_critical_rupture": -0.2962
+    },
+    "science_cosmos_paradigms": {
+      "commons_vs_enclosure": 0.0686,
+      "autonomy_vs_centralism": 0.0076,
+      "social_solidarity_vs_individualism": 0.0403,
+      "orthodoxy_vs_syncretism": 0.1992,
+      "precaution_vs_acceleration": -0.0066,
+      "institutional_order_vs_critical_rupture": -0.0789
     }
   }
 }

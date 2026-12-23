@@ -16,6 +16,76 @@ from collections import defaultdict
 import math
 import random
 
+BOBBITT_MODALITIES = ("historical", "textual", "structural", "doctrinal", "ethical", "prudential")
+
+# Canonical 6D prototype vectors over BOBBITT_MODALITIES (strictly summing to 1.0)
+JUDICIAL_PROTOTYPES = {
+    "Originalist (Historicist)":   (0.48, 0.24, 0.12, 0.10, 0.03, 0.03),
+    "Textualist / Neo-Formalist":  (0.14, 0.50, 0.16, 0.14, 0.03, 0.03),
+    "Common-Law Precedentialist":  (0.10, 0.12, 0.12, 0.50, 0.08, 0.08),
+    "Structuralist":               (0.12, 0.14, 0.48, 0.12, 0.07, 0.07),
+    "Principled Interpretivist":   (0.06, 0.08, 0.12, 0.26, 0.40, 0.08),
+    "Legal Pragmatist":            (0.05, 0.07, 0.12, 0.16, 0.12, 0.48),
+}
+
+_PHILOSOPHY_AXES = {
+    "Originalist (Historicist)":              ("static", "rule_bound", "conventionalist"),
+    "Textualist / Neo-Formalist":             ("static", "rule_bound", "conventionalist"),
+    "Common-Law Precedentialist":             ("dynamic", "rule_bound", "conventionalist"),
+    "Structuralist":                          ("dynamic", "principle_balancing", "integrity"),
+    "Principled Interpretivist":              ("dynamic", "principle_balancing", "integrity"),
+    "Legal Pragmatist":                       ("dynamic", "principle_balancing", "pragmatic"),
+    "Proportionality / Multi-Valenced Balancer": ("dynamic", "principle_balancing", "integrity"),
+}
+
+
+def _cos_dist(u, v) -> float:
+    if not u or not v or len(u) != len(v):
+        return 0.0
+    dot = sum(a * b for a, b in zip(u, v))
+    nu = math.sqrt(sum(a * a for a in u))
+    nv = math.sqrt(sum(b * b for b in v))
+    if nu < 1e-8 or nv < 1e-8:
+        return 0.0
+    return max(0.0, min(2.0, 1.0 - (dot / (nu * nv))))
+
+
+def _blend_vec(v_old, v_new, alpha: float):
+    if not v_new:
+        return list(v_old) if v_old else None
+    if not v_old or len(v_old) != len(v_new):
+        return [round(float(x), 6) for x in v_new]
+    a = max(0.0, min(1.0, float(alpha)))
+    out = [(1.0 - a) * float(x) + a * float(y) for x, y in zip(v_old, v_new)]
+    nrm = math.sqrt(sum(x * x for x in out))
+    if nrm > 1e-8:
+        out = [x / nrm for x in out]
+    return [round(x, 6) for x in out]
+
+
+def classify_judicial_philosophy(weights: dict[str, float]) -> tuple[str, float, tuple[str, str, str]]:
+    """
+    Non-arbitrary 7-type judicial classifier:
+      1. Computes normalized Shannon entropy H(w) in [0, 1]; if H > 0.90 -> Proportionality / Multi-Valenced Balancer.
+      2. Otherwise assigns nearest 6D Euclidean prototype across the 6 specialized philosophies.
+    """
+    vals = [max(0.0, float(weights.get(m, 0.0))) for m in BOBBITT_MODALITIES]
+    s = sum(vals) or 1.0
+    probs = [v / s for v in vals]
+    ent = -sum(p * math.log(p + 1e-12) for p in probs) / math.log(6.0)
+    ent = max(0.0, min(1.0, ent))
+    if ent > 0.90:
+        label = "Proportionality / Multi-Valenced Balancer"
+    else:
+        best_lbl, best_d = "Structuralist", 1e9
+        for lbl, proto in JUDICIAL_PROTOTYPES.items():
+            d = math.sqrt(sum((a - b) ** 2 for a, b in zip(probs, proto)))
+            if d < best_d:
+                best_d = d
+                best_lbl = lbl
+        label = best_lbl
+    return label, round(ent, 3), _PHILOSOPHY_AXES.get(label, ("dynamic", "principle_balancing", "integrity"))
+
 from engine.repo_loader import init_refinement_repos
 
 init_refinement_repos()
@@ -99,7 +169,7 @@ _LEADER_TITLES = {
 class StatutoryRule:
     """
     A computable statutory rule carrying legislative citation metadata,
-    amendment history, and named simulation modifiers.
+    amendment history, dual-channel corpus citations, Overton status, and named modifiers.
     """
     def __init__(
         self,
@@ -113,6 +183,9 @@ class StatutoryRule:
         constitutional=False,
         enacted_year=0.0,
         formula_desc="",
+        corpus_source="",
+        corpus_excerpt="",
+        overton_status="acceptable",
     ):
         assert kind in RULE_KINDS
         self.rid = None
@@ -129,6 +202,9 @@ class StatutoryRule:
         self.repealed = False
         self.amendment_history = []
         self.smt_verified = True
+        self.corpus_source = corpus_source
+        self.corpus_excerpt = corpus_excerpt
+        self.overton_status = overton_status
 
     def compute_fiscal_env_effect(self, state_pop, instability):
         """OpenFisca-style computable statutory evaluation over current state metrics."""
@@ -153,6 +229,9 @@ class StatutoryRule:
             "smt_verified": self.smt_verified,
             "effect": self.effect,
             "amendments": len(self.amendment_history),
+            "corpus_source": getattr(self, "corpus_source", ""),
+            "corpus_excerpt": getattr(self, "corpus_excerpt", ""),
+            "overton_status": getattr(self, "overton_status", "acceptable"),
         }
 
 
@@ -367,7 +446,11 @@ RULE_LIBRARY = {
 # =============================================================================
 
 class Precedent:
-    def __init__(self, pid, rule_id, point, outcome, rationale, year, cited_pids=None):
+    def __init__(
+        self, pid, rule_id, point, outcome, rationale, year,
+        cited_pids=None, relation_type="cites", doctrine_vec=None,
+        corpus_source="", corpus_excerpt="", author_justice="",
+    ):
         self.pid = pid
         self.rule_id = rule_id
         self.point = point          # 'scope', 'remedy', 'unconstitutionality'
@@ -376,6 +459,11 @@ class Precedent:
         self.year = round(float(year), 1)
         self.authority = 1
         self.cited_pids = list(cited_pids or [])
+        self.relation_type = relation_type  # cites | distinguishes | narrows | overrules
+        self.doctrine_vec = list(doctrine_vec) if doctrine_vec else None
+        self.corpus_source = corpus_source
+        self.corpus_excerpt = corpus_excerpt
+        self.author_justice = author_justice
 
     def to_dict(self):
         return {
@@ -387,34 +475,193 @@ class Precedent:
             "year": self.year,
             "authority": self.authority,
             "cited_pids": self.cited_pids,
+            "relation_type": getattr(self, "relation_type", "cites"),
+            "corpus_source": getattr(self, "corpus_source", ""),
+            "corpus_excerpt": getattr(self, "corpus_excerpt", ""),
+            "author_justice": getattr(self, "author_justice", ""),
         }
 
 
 class Court:
-    def __init__(self, judges_stances, verifier):
+    def __init__(self, judges_stances, verifier, state_id=0, rng=None):
         self.judges_stances = list(judges_stances)
         self.verifier = verifier
+        self.state_id = state_id
+        self.rng = rng or random.Random(42 + state_id)
         self.precedents = {}  # (rule_id, point) -> Precedent
         self.precedents_by_pid = {}
         self.citation_graph = nx.DiGraph()
         self.next_pid = 1
+        self._justice_seq = 1
+        self.founding_vec = None
+        self.justices = []
+        self._init_justices(year=0.0)
+
+    def _make_justice(self, year=0.0, formative_vec=None, lineages_engine=None, appointed_by="Founding Charter"):
+        seq = getattr(self, "_justice_seq", 1)
+        self._justice_seq = seq + 1
+        jid = f"J-{self.state_id}-{seq}"
+        fname = _LEADER_FIRST_NAMES[(self.state_id * 11 + seq * 5) % len(_LEADER_FIRST_NAMES)]
+        lin_id, lin_name = "LIN-0", "Founding Commons"
+        if lineages_engine is not None and getattr(lineages_engine, "lineages", None):
+            pool = list(lineages_engine.lineages)
+            chosen = self.rng.choices(pool, weights=[max(0.01, float(l.share)) for l in pool], k=1)[0]
+            lin_id, lin_name = chosen.id, chosen.founder_name
+            fname = f"{fname} {chosen.founder_name.split()[-1]}"
+        # Generate Bobbitt 6-modality weights (occasionally balanced comparative jurists, otherwise specialized)
+        if seq % 5 == 0:
+            raw = [self.rng.uniform(0.85, 1.15) for _ in range(6)]
+        else:
+            pick = (self.state_id + seq) % 6
+            lbl = list(JUDICIAL_PROTOTYPES.keys())[pick]
+            proto = JUDICIAL_PROTOTYPES[lbl]
+            raw = [max(0.01, p + self.rng.uniform(-0.04, 0.04)) for p in proto]
+        tot = sum(raw) or 1.0
+        b_weights = {m: round(v / tot, 3) for m, v in zip(BOBBITT_MODALITIES, raw)}
+        phil, ent, axes3 = classify_judicial_philosophy(b_weights)
+        vec_list = list(formative_vec) if formative_vec else None
+        return {
+            "justice_id": jid,
+            "name": fname,
+            "lineage_id": lin_id,
+            "lineage_name": lin_name,
+            "appointed_year": round(float(year), 1),
+            "appointed_by": appointed_by,
+            "age": round(float(self.rng.uniform(44.0, 62.0)), 1),
+            "bobbitt": b_weights,
+            "philosophy_label": phil,
+            "entropy": ent,
+            "axes3": list(axes3),
+            "formative_vec": vec_list,
+            "vec": list(vec_list) if vec_list else None,
+            "landmarks_authored": 0,
+            "notability_score": 0.1,
+        }
+
+    def _init_justices(self, year=0.0):
+        n_j = max(5, len(self.judges_stances) or 5)
+        self.justices = [self._make_justice(year=year) for _ in range(n_j)]
+
+    def _ensure_batch14b_defaults(self):
+        if not hasattr(self, "state_id"):
+            self.state_id = 0
+        if not hasattr(self, "rng"):
+            self.rng = random.Random(42 + self.state_id)
+        if not hasattr(self, "_justice_seq"):
+            self._justice_seq = 1
+        if not hasattr(self, "founding_vec"):
+            self.founding_vec = None
+        if not hasattr(self, "justices") or not self.justices:
+            self._init_justices(year=0.0)
+
+    def bench_mean_bobbitt(self) -> dict[str, float]:
+        self._ensure_batch14b_defaults()
+        n = max(1, len(self.justices))
+        return {
+            m: round(sum(float(j["bobbitt"].get(m, 0.0)) for j in self.justices) / n, 3)
+            for m in BOBBITT_MODALITIES
+        }
+
+    def bench_dominant_philosophy(self) -> tuple[str, float]:
+        mean_w = self.bench_mean_bobbitt()
+        lbl, ent, _ = classify_judicial_philosophy(mean_w)
+        return lbl, ent
+
+    def nondelegation_gate(self) -> float:
+        """Strength of Structuralist/Textualist specificity enforcement resisting L -> E delegation."""
+        self._ensure_batch14b_defaults()
+        bw = self.bench_mean_bobbitt()
+        return max(0.05, min(0.95, 1.15 * (bw["structural"] + bw["textual"])))
+
+    def bench_doctrine_vec(self):
+        self._ensure_batch14b_defaults()
+        vecs = [j.get("vec") for j in self.justices if j.get("vec")]
+        if not vecs:
+            return None
+        dim = len(vecs[0])
+        acc = [sum(float(v[i]) for v in vecs) / len(vecs) for i in range(dim)]
+        nrm = math.sqrt(sum(x * x for x in acc))
+        return [round(x / nrm, 6) for x in acc] if nrm > 1e-8 else None
+
+    def step_bench(self, dt, year, leg_vec=None, psi=0.1, lineages_engine=None, appointed_by="Executive"):
+        """Ages justices, applies Ackerman intra-tenure realignment on PSI > 0.70, and handles retirements."""
+        self._ensure_batch14b_defaults()
+        if self.founding_vec is None and leg_vec:
+            self.founding_vec = list(leg_vec)
+        mandate_persist = 1.0 if psi > 0.70 else 0.0
+        for idx, j in enumerate(self.justices):
+            j["age"] = round(float(j.get("age", 50.0)) + dt, 1)
+            if j.get("vec") is None and leg_vec:
+                j["formative_vec"] = list(leg_vec)
+                j["vec"] = list(leg_vec)
+            elif leg_vec and j.get("vec"):
+                bw = j["bobbitt"]
+                drift_rate = (0.005 * (bw["ethical"] + bw["prudential"]) + 0.06 * mandate_persist) * min(3.0, dt)
+                if drift_rate > 1e-5:
+                    j["vec"] = _blend_vec(j["vec"], leg_vec, drift_rate)
+            # Retirement / turnover (~78–86 yrs)
+            if j["age"] >= 82.0 or (j["age"] >= 74.0 and self.rng.random() < 0.14 * min(3.0, dt)):
+                self.justices[idx] = self._make_justice(
+                    year=year, formative_vec=leg_vec, lineages_engine=lineages_engine, appointed_by=appointed_by,
+                )
 
     def majority_stance(self):
         if not self.judges_stances:
             return 0.0
         return sum(self.judges_stances) / len(self.judges_stances)
 
-    def adjudicate(self, rule, point, active_rules, year):
+    def adjudicate(
+        self, rule, point, active_rules, year,
+        psi=0.1, debt_to_gdp=0.0, exec_const_drag=0.0,
+        overshoot_sev=0.0, flood_evac_share=0.0, habitability=0.5,
+        corpus_source="", corpus_excerpt="",
+    ):
+        self._ensure_batch14b_defaults()
         key = (rule.rid, point)
-        if key in self.precedents:
+        bw = self.bench_mean_bobbitt()
+        bench_phil, _ = self.bench_dominant_philosophy()
+        bench_v = self.bench_doctrine_vec()
+        is_orig = bench_phil.startswith("Originalist")
+        is_prec = bench_phil.startswith("Common-Law")
+        lead_j = max(self.justices, key=lambda x: x.get("notability_score", 0.0)) if self.justices else None
+        author_name = lead_j["name"] if lead_j else "Apex Bench"
+
+        # Find prior related precedents to determine non-binary DAG relation
+        prior_precs = [p for (_, p_pt), p in self.precedents.items() if p_pt == point][-2:]
+        prior_pids = [p.pid for p in prior_precs]
+        relation_type = "cites"
+        is_landmark = False
+        d_eff = 0.0
+        theta_overrule = max(
+            0.12,
+            0.38 * (1.0 + 0.60 * bw["doctrinal"] - 0.35 * bw["prudential"] * min(1.5, psi + debt_to_gdp * 0.5) - (0.30 if is_orig else 0.0))
+            + 0.25 * exec_const_drag,
+        )
+        if prior_precs:
+            ref_p = prior_precs[-1]
+            ref_vec = self.founding_vec if is_orig else bench_v
+            if ref_vec and getattr(ref_p, "doctrine_vec", None):
+                d_eff = _cos_dist(ref_vec, ref_p.doctrine_vec)
+            else:
+                d_eff = 0.0
+            if d_eff > theta_overrule and not (is_prec and d_eff < 1.35 * theta_overrule):
+                relation_type = "overrules"
+                is_landmark = True
+            elif d_eff > 0.65 * theta_overrule or (is_prec and d_eff > 0.45 * theta_overrule):
+                relation_type = "narrows"
+            elif d_eff > 0.35 * theta_overrule:
+                relation_type = "distinguishes"
+            else:
+                relation_type = "cites"
+
+        # If exact precedent exists and is NOT overruled, follow stare decisis
+        if key in self.precedents and relation_type != "overrules":
             prec = self.precedents[key]
             prec.authority += 1
-            return prec.outcome, prec, "stare_decisis"
+            return prec.outcome, prec, "stare_decisis", False, None
 
-        # Find prior related precedents to cite
-        prior_pids = [
-            p.pid for (_, p_pt), p in self.precedents.items() if p_pt == point
-        ][-2:]
+        # Intergenerational standing pressure (Stone / Oposa v. Factoran)
+        p_intergen = min(1.0, bw["ethical"] * (0.4 * overshoot_sev + 0.4 * flood_evac_share + 0.2 * max(0.0, 1.0 - habitability)))
 
         stance = self.majority_stance()
         if point == "unconstitutionality":
@@ -424,31 +671,48 @@ class Court:
                 rule.repealed = True
                 rule.smt_verified = False
                 rationale = f"{backend}: {conflict}"
-            elif stance < -0.45 and not rule.constitutional:
+            elif is_landmark and exec_const_drag < 0.25:
+                outcome = "STRUCK_DOWN" if getattr(rule, "overton_status", "acceptable") == "radical" else "ALLOWED"
+                rationale = f"Landmark {bench_phil} ruling (d_eff={d_eff:.2f} > θ={theta_overrule:.2f})"
+            elif p_intergen > 0.22 and "enclosure" in rule.action_tags:
+                outcome = "STRUCK_DOWN"
+                rule.repealed = True
+                rationale = f"Intergenerational/Ecosystem Standing ({p_intergen:.2f})"
+            elif stance < -0.45 and not rule.constitutional and exec_const_drag < 0.20:
                 outcome = "BLOCKED"
-                rationale = f"Judicial conservatism (bench stance {stance:+.2f})"
+                rationale = f"Judicial restraint ({bench_phil}, stance {stance:+.2f})"
             else:
                 outcome = "ALLOWED"
-                rationale = f"Upheld via {backend} (bench stance {stance:+.2f})"
+                rationale = f"Upheld ({bench_phil}, drag={exec_const_drag:.2f})"
         elif point == "scope":
             outcome = "ALLOWED" if stance >= -0.15 else "BLOCKED"
-            rationale = f"Statutory scope interpretation (stance {stance:+.2f})"
-        else:  # 'remedy'
+            rationale = f"Statutory scope ({bench_phil}, {relation_type})"
+        else:
             outcome = "ALLOWED" if stance >= 0.0 else "BLOCKED"
-            rationale = f"Remedial enforcement ruling (stance {stance:+.2f})"
+            rationale = f"Remedial order ({bench_phil}, {relation_type})"
 
         prec = Precedent(
-            self.next_pid, rule.rid, point, outcome, rationale, year, cited_pids=prior_pids
+            self.next_pid, rule.rid, point, outcome, rationale, year,
+            cited_pids=prior_pids, relation_type=relation_type, doctrine_vec=bench_v,
+            corpus_source=corpus_source, corpus_excerpt=corpus_excerpt, author_justice=author_name,
         )
         self.precedents[key] = prec
         self.precedents_by_pid[prec.pid] = prec
         self.citation_graph.add_node(
-            prec.pid, label=f"Case #{prec.pid} ({point})", outcome=outcome, year=prec.year
+            prec.pid, label=f"Case #{prec.pid} ({point})", outcome=outcome, year=prec.year, relation=relation_type
         )
         for cited in prior_pids:
-            self.citation_graph.add_edge(prec.pid, cited)
+            self.citation_graph.add_edge(prec.pid, cited, relation=relation_type)
         self.next_pid += 1
-        return outcome, prec, "new_precedent"
+
+        promoted_justice = None
+        if is_landmark and lead_j is not None:
+            lead_j["landmarks_authored"] = int(lead_j.get("landmarks_authored", 0)) + 1
+            lead_j["notability_score"] = round(min(1.0, float(lead_j.get("notability_score", 0.1)) + 0.35), 3)
+            if lead_j["landmarks_authored"] >= 2 or d_eff >= 1.45 * theta_overrule:
+                promoted_justice = dict(lead_j)
+
+        return outcome, prec, ("landmark_overrule" if is_landmark else "new_precedent"), is_landmark, promoted_justice
 
 
 # =============================================================================
@@ -566,7 +830,7 @@ class StateInstitutionalSystem:
         self.next_rid = 1
         self.amendment_history = []
         judges_stances = [round(self.rng.uniform(-0.4, 0.6), 2) for _ in range(5)]
-        self.court = Court(judges_stances, self.verifier)
+        self.court = Court(judges_stances, self.verifier, state_id=state_faction.id, rng=self.rng)
 
         if self.formal_active:
             self._init_abm_legislature(seed=rng_seed)
@@ -595,6 +859,11 @@ class StateInstitutionalSystem:
         self._leader_seq = 1
         self.former_leaders = []
         self.executive_leader = self._spawn_executive_leader(year=0.0, reason="founding")
+        # Batch 14B: Rossiter crisis hysteresis, exec_const_drag, lagged legislative doctrine vector
+        self.crisis_hysteresis = 0.0
+        self.exec_const_drag = 0.0
+        self.leg_doctrine_vec = None
+        self.last_overton_status = "acceptable"
 
         # Recent events emitted during tick
         self.just_enacted = []
@@ -632,6 +901,16 @@ class StateInstitutionalSystem:
             self.executive_leader = self._spawn_executive_leader(year=0.0, reason="restored")
         if not hasattr(self, "just_leader_event"):
             self.just_leader_event = None
+        if not hasattr(self, "crisis_hysteresis"):
+            self.crisis_hysteresis = 0.0
+        if not hasattr(self, "exec_const_drag"):
+            self.exec_const_drag = 0.0
+        if not hasattr(self, "leg_doctrine_vec"):
+            self.leg_doctrine_vec = None
+        if not hasattr(self, "last_overton_status"):
+            self.last_overton_status = "acceptable"
+        if hasattr(self.court, "_ensure_batch14b_defaults"):
+            self.court._ensure_batch14b_defaults()
 
     def _spawn_executive_leader(self, year=0.0, reason="election", lineages_engine=None, keep_lineage=None):
         seq = getattr(self, "_leader_seq", 1)
@@ -679,75 +958,102 @@ class StateInstitutionalSystem:
             "entry_reason": reason,
         }
 
-    def _update_elj_and_selectorate(self, dt, year, debt_to_gdp=0.0, r_minus_g=0.0, unearned_rent_ratio=0.0, active_war=False, lineages_engine=None):
+    def _update_elj_and_selectorate(
+        self, dt, year, debt_to_gdp=0.0, r_minus_g=0.0, unearned_rent_ratio=0.0,
+        active_war=False, lineages_engine=None, top1_share=0.22,
+        one_world_reg=False, metal_price_chg=0.0,
+    ):
         """
-        Batch 14 core update:
-          1. Evolves quantitative (E, L, J) strictly summing to 1.0
-          2. Computes Selectorate (sel_W, sel_S, sel_ratio, loyalty_norm, R - M slack, x vs g mix)
-          3. Updates Executive Leader age/illness/approval/cohabitation/survival hazard & succession
+        Batch 14A/14B core update (Sections 2.1–2.2):
+          1. Rossiter crisis hysteresis H_crisis, technocratic delegation gated by nondelegation_gate, & exec_const_drag
+          2. Effective winning coalition sel_W_eff (Top 1% & lineage HHI capture), space PSNR/common-heritage rents, & Δhazard_glut
+          3. Executive Leader age/illness/approval/cohabitation/survival hazard & succession
         """
         self._ensure_batch14_defaults()
         self.just_leader_event = None
         base_reg = self.regime_type if self.regime_type in ELJ_BASELINES else self._target_regime_type
         t_e, t_l, t_j = ELJ_BASELINES.get(base_reg, (0.34, 0.44, 0.22))
         psi = float(self.state.instability)
-        # War, high PSI, & unearned rents pull power toward Executive E and compress J
-        war_e = 0.08 if active_war else 0.0
-        rent_e = 0.10 * max(0.0, min(1.0, float(unearned_rent_ratio)))
-        crisis_e = 0.09 * max(0.0, psi - 0.45)
-        e_raw = max(0.08, t_e + war_e + rent_e + crisis_e)
-        l_raw = max(0.06, t_l - 0.55 * (war_e + crisis_e) + (0.06 if self.vertical_structure in ("federal", "municipalist_council") else 0.0))
-        j_raw = max(0.06, t_j - 0.45 * (war_e + rent_e) + 0.06 * (self.rule_of_law_index() - 0.5))
-        tot_elj = e_raw + l_raw + j_raw
-        alpha = min(1.0, 0.18 * max(0.25, dt))
-        e_new = (1.0 - alpha) * self.elj_balance["E"] + alpha * (e_raw / tot_elj)
-        l_new = (1.0 - alpha) * self.elj_balance["L"] + alpha * (l_raw / tot_elj)
-        j_new = (1.0 - alpha) * self.elj_balance["J"] + alpha * (j_raw / tot_elj)
-        norm_elj = e_new + l_new + j_new
-        self.elj_balance = {
-            "E": round(e_new / norm_elj, 3),
-            "L": round(l_new / norm_elj, 3),
-            "J": round(max(0.0, 1.0 - round(e_new / norm_elj, 3) - round(l_new / norm_elj, 3)), 3),
-        }
 
-        # Selectorate Theory (sel_W, sel_S) with orthogonal modifiers
+        # Lineage HHI concentration (C_lineage in [0, 1])
+        c_lineage = 0.15
+        if lineages_engine is not None and getattr(lineages_engine, "lineages", None):
+            shares = [max(0.0, float(l.share)) for l in lineages_engine.lineages]
+            sh_sum = sum(shares) or 1.0
+            c_lineage = sum((s / sh_sum) ** 2 for s in shares)
+
+        # Terrestrial PSNR vs outer-space common-heritage rents (one_world_reg=1 removes unilateral space rent!)
+        r_terr = min(0.55, float(unearned_rent_ratio) * 0.55)
+        r_space = float(unearned_rent_ratio) * 0.45
+        unearned_eff = max(0.0, min(1.0, r_terr + (0.0 if one_world_reg else r_space)))
+
+        # Rossiter sticky crisis hysteresis H_crisis (τ_decay = 55 yr)
+        gamma_term = 1.0 if self.elj_balance["L"] >= self.elj_balance["E"] else 0.10
+        h_decay = self.crisis_hysteresis * math.exp(-max(0.0, dt) / 55.0)
+        h_add = 0.015 * max(0.0, psi - 0.65) * (1.0 - gamma_term) * min(5.0, dt)
+        self.crisis_hysteresis = round(max(0.0, min(0.35, h_decay + h_add)), 4)
+
+        # Executive Constitutionalism legitimacy drag & Judicial nondelegation gate
+        self.exec_const_drag = round(max(0.0, self.elj_balance["E"] - 0.48) * (1.0 - self.elj_balance["J"]), 4)
+        nd_gate = self.court.nondelegation_gate() if hasattr(self.court, "nondelegation_gate") else 0.35
+        del_erosion = 0.14 * self.technocracy_index * (1.0 - nd_gate)
+
+        # Selectorate Theory with Oligarchic Capture (sel_W_eff)
         sw_base, ss_base = SELECTORATE_BASELINES.get(base_reg, (0.50, 0.80))
         if self.party_system == "one_party":
             sw_base = max(0.08, sw_base * 0.42)
             ss_base = max(sw_base + 0.08, ss_base * 0.85)
         elif self.vertical_structure in ("federal", "municipalist_council"):
             sw_base = min(0.92, sw_base + 0.08)
-        # Resource curse: unearned rents let autocratic regimes shrink effective sel_W further
         if sw_base < 0.50:
-            sw_base = max(0.06, sw_base - 0.08 * max(0.0, min(1.0, float(unearned_rent_ratio))))
+            sw_base = max(0.06, sw_base - 0.08 * unearned_eff)
         sel_w = float(max(0.05, min(0.95, sw_base)))
         sel_s = float(max(sel_w + 0.02, min(1.0, ss_base)))
-        sel_ratio = sel_w / sel_s
+        sel_w_eff = float(max(0.04, min(1.0, sel_w * (1.0 - 0.45 * max(0.0, min(1.0, top1_share))) * (1.0 - 0.30 * c_lineage))))
+        sel_ratio = sel_w_eff / sel_s
         loyalty_norm = 1.0 - sel_ratio
-        # Public vs private goods allocation (rising sel_W makes private transfers prohibitively expensive)
-        x_share = float(max(0.10, min(0.96, sel_w ** 0.72 * (0.85 + 0.25 * self.technocracy_index))))
-        g_share = float(max(0.04, 1.0 - x_share))
-        # Discretionary kleptocratic slack R - M (maximized in small sel_W, large sel_S + unearned rents)
-        slack = float(max(0.0, min(0.65, 0.42 * loyalty_norm * (1.0 - sel_w) + 0.28 * float(unearned_rent_ratio) * (1.0 - sel_w))))
-        # Equilibrium tax rate falls as sel_W and sel_ratio rise
-        opt_tax = float(max(0.08, min(0.55, 0.14 + 0.28 * (1.0 - sel_w) + 0.10 * loyalty_norm)))
-        lock_in = bool(sel_w >= 0.62 and sel_ratio >= 0.68)
+        x_share = float(max(0.05, min(0.95, sel_w_eff / (sel_w_eff + (1.0 - sel_w_eff) * (1.0 + loyalty_norm)))))
+        g_share = float(1.0 - x_share)
+        slack = float(max(0.0, min(0.65, (1.0 - x_share) * loyalty_norm * (0.65 + 0.35 * unearned_eff))))
+        opt_tax = float(max(0.08, min(0.55, 0.14 + 0.28 * (1.0 - sel_w_eff) + 0.10 * loyalty_norm - 0.08 * unearned_eff)))
+        eta_war = float(0.35 + 0.65 * sel_w_eff)
+        lock_in = bool(sel_w_eff >= 0.52 and sel_ratio >= 0.55)
         self.selectorate = {
             "sel_W": round(sel_w, 3),
+            "sel_W_eff": round(sel_w_eff, 3),
             "sel_S": round(sel_s, 3),
             "sel_ratio": round(sel_ratio, 3),
             "loyalty_norm": round(loyalty_norm, 3),
             "slack_ratio": round(slack, 3),
             "public_goods_share_x": round(x_share, 3),
             "private_goods_share_g": round(g_share, 3),
-            "unearned_rent_ratio": round(float(max(0.0, min(1.0, unearned_rent_ratio))), 3),
+            "unearned_rent_ratio": round(unearned_eff, 3),
             "democratic_lock_in": lock_in,
             "optimal_tax_rate": round(opt_tax, 3),
+            "war_efficiency_eta": round(eta_war, 3),
+            "lineage_hhi": round(c_lineage, 3),
         }
-        # Technocracy drifts gently with state development & capacity
+
+        # Raw (E, L, J) targets with crisis hysteresis, technocratic delegation, & exec_const_drag
+        war_e = 0.08 if active_war else 0.0
+        rent_e = 0.10 * unearned_eff
+        crisis_e = 0.09 * max(0.0, psi - 0.45)
+        e_raw = max(0.05, t_e + war_e + rent_e + crisis_e + del_erosion + self.crisis_hysteresis)
+        l_raw = max(0.05, t_l + 0.08 * sel_w_eff - del_erosion - 0.50 * self.crisis_hysteresis)
+        j_raw = max(0.05, t_j + 0.08 * (self.rule_of_law_index() - 0.5) + (0.04 if self.vertical_structure == "federal" else 0.0) - 0.25 * self.exec_const_drag)
+        tot_elj = e_raw + l_raw + j_raw
+        alpha = min(1.0, 0.18 * max(0.25, dt))
+        e_new = (1.0 - alpha) * self.elj_balance["E"] + alpha * (e_raw / tot_elj)
+        l_new = (1.0 - alpha) * self.elj_balance["L"] + alpha * (l_raw / tot_elj)
+        j_new = (1.0 - alpha) * self.elj_balance["J"] + alpha * (j_raw / tot_elj)
+        norm_elj = e_new + l_new + j_new
+        e_r = round(e_new / norm_elj, 3)
+        l_r = round(l_new / norm_elj, 3)
+        self.elj_balance = {"E": e_r, "L": l_r, "J": round(max(0.0, 1.0 - e_r - l_r), 3)}
+
         self.technocracy_index = round(float(max(0.10, min(0.95, 0.25 + 0.55 * float(self.state.development) + 0.12 * self.elj_balance["J"]))), 3)
 
-        # Executive Leader dynamics (age, illness, cohabitation, survival hazard, succession)
+        # Executive Leader dynamics (+ asteroid market-glut shock Δhazard_glut)
         ld = self.executive_leader
         ld["age"] = round(float(ld["age"]) + dt, 1)
         ld["illness_risk"] = round(float(max(0.01, min(0.98, 0.02 + max(0.0, (ld["age"] - 62.0) / 38.0) ** 1.6))), 3)
@@ -756,10 +1062,9 @@ class StateInstitutionalSystem:
         wage_ok = float(getattr(self.state, "real_wages", 1.0))
         ld["approval"] = round(float(max(0.05, min(0.98, 0.58 + 0.20 * (wage_ok - 1.0) - 0.35 * psi - 0.12 * max(0.0, float(debt_to_gdp) - 0.6) - (0.08 if ld["cohabitation"] else 0.0)))), 3)
 
-        # Policy-Survival Paradox: large sel_W leaders have low slack & higher sensitivity to downturns;
-        # small sel_W leaders hoard slack unless terminal illness breaks the loyalty norm!
-        base_haz = 0.03 + 0.08 * sel_w * max(0.0, 1.0 - wage_ok) + 0.05 * psi
-        if sel_w < 0.35:
+        glut_haz = 0.45 * unearned_eff * max(0.0, -float(metal_price_chg))
+        base_haz = 0.03 + 0.08 * sel_w_eff * max(0.0, 1.0 - wage_ok) + 0.05 * psi + glut_haz
+        if sel_w_eff < 0.35:
             base_haz = max(0.01, base_haz - 0.06 * slack) + 0.14 * ld["illness_risk"]
         elif ld["cohabitation"]:
             base_haz += 0.04
@@ -1019,11 +1324,11 @@ class StateInstitutionalSystem:
             # Use ABM legislator Euclidean evaluation + parliamentary/republican discipline
             dist = ((leg.ideology[0] - bill.ideology[0]) ** 2 + (leg.ideology[1] - bill.ideology[1]) ** 2) ** 0.5
             personal_yes = dist < 1.25
-            if self.regime_type == "parliamentary":
-                # Strong party discipline in parliamentary systems
+            if self.regime_type in ("parliamentary", "directorial"):
+                # Strong party discipline in parliamentary/directorial systems
                 vote_yes = personal_yes if not in_coalition else (dist < 1.55)
-            elif self.regime_type == "republican":
-                # Individual legislator autonomy
+            elif self.regime_type == "presidential":
+                # Individual legislator autonomy in presidential systems
                 vote_yes = personal_yes
             else:
                 vote_yes = dist < 1.38
@@ -1034,13 +1339,13 @@ class StateInstitutionalSystem:
             else:
                 no_votes += 1
 
-        # Executive veto check for Republican / Semi-Presidential
+        # Executive veto check for Presidential / Semi-Presidential
         vetoed = False
-        if self.regime_type in ("republican", "semi_presidential") and yes_votes > no_votes:
+        if self.regime_type in ("presidential", "semi_presidential") and yes_votes > no_votes:
             pres = getattr(self.abm_model, "president", None)
             if pres:
                 p_dist = ((pres.ideology[0] - bill.ideology[0]) ** 2 + (pres.ideology[1] - bill.ideology[1]) ** 2) ** 0.5
-                if p_dist > 1.65 and yes_votes < 14:  # Vetoed unless 2/3 override (14/21)
+                if p_dist > 1.50 and yes_votes < 14:  # Vetoed unless 2/3 override (14/21)
                     vetoed = True
 
         passed = (yes_votes > no_votes) and not vetoed
@@ -1055,21 +1360,61 @@ class StateInstitutionalSystem:
         }
         return passed, yes_votes / 21.0
 
+    def _lookup_dual_citation(self, dim: str, query_vec, dual_prior=None) -> tuple[str, str]:
+        """Dual-channel corpus citation lookup (never blends space & doctrinal embeddings)."""
+        if dual_prior is None or not query_vec:
+            return "", ""
+        try:
+            import numpy as _np
+            is_space = (dim == "expansion")
+            channel = getattr(dual_prior, "space_economy", None) if is_space else getattr(dual_prior, "doctrinal", None)
+            if channel is None:
+                channel = getattr(dual_prior, "doctrinal", None)
+            if channel is None or len(query_vec) != channel.dimensions:
+                return "", ""
+            q = _np.array(query_vec, dtype=_np.float32)
+            hits = channel.top_matching_concepts(q, top_k=1)
+            if hits:
+                h = hits[0]
+                return str(h.get("source_file", "")), str(h.get("excerpt", h.get("text", "")))[:180]
+        except Exception:
+            pass
+        return "", ""
+
     def step(
         self, dt, year, meme_landscape, era_id="outpost_pods",
         debt_to_gdp=0.0, r_minus_g=0.0, pd=None, ecumenopolis_active=False,
         unearned_rent_ratio=0.0, active_war=False, lineages_engine=None,
+        ideology_engine=None, dual_prior=None, orgs_geniuses=None,
+        top1_share=0.22, one_world_reg=False, metal_price_chg=0.0,
+        overshoot_sev=0.0, flood_evac_share=0.0, habitability=0.5,
     ):
         self._ensure_batch14_defaults()
         self.just_enacted = []
         self.just_decided = []
         self.just_constitutional_moment = None
         self.just_leader_event = None
+        self.just_landmark_event = None
+        self.just_promoted_genius = None
 
         self._update_elj_and_selectorate(
             dt, year, debt_to_gdp=debt_to_gdp, r_minus_g=r_minus_g,
             unearned_rent_ratio=unearned_rent_ratio, active_war=active_war,
-            lineages_engine=lineages_engine,
+            lineages_engine=lineages_engine, top1_share=top1_share,
+            one_world_reg=one_world_reg, metal_price_chg=metal_price_chg,
+        )
+
+        # Lagged legislative zeitgeist & Apex Court bench update (always safe when doctrine vec exists)
+        pol_vec = ideology_engine.get_polity_vec(self.state.id) if (ideology_engine and hasattr(ideology_engine, "get_polity_vec")) else None
+        if pol_vec:
+            veto_heavy = 1.0 if (pd or {}).get("constitutional_speed_mode") == "veto_heavy" else 0.0
+            accel_pol = 1.0 if (pd or {}).get("constitutional_speed_mode") == "accelerated_politics" else 0.0
+            alpha_leg = min(1.0, max(0.04, dt / (18.0 * (1.0 + 0.5 * veto_heavy) * (1.0 - 0.4 * accel_pol))))
+            self.leg_doctrine_vec = _blend_vec(self.leg_doctrine_vec, pol_vec, alpha_leg)
+        self.court.step_bench(
+            dt, year, leg_vec=self.leg_doctrine_vec or pol_vec,
+            psi=float(self.state.instability), lineages_engine=lineages_engine,
+            appointed_by=str(self.executive_leader.get("name", "Executive")),
         )
 
         if not self.formal_active:
@@ -1116,16 +1461,55 @@ class StateInstitutionalSystem:
                 "rule": const_rule,
             }
 
-        # 3. Legislative Proposal & Roll-Call Voting
+        # 3. Legislative Proposal Driven by Ideology Coalition Axes + Selectorate + Overton Window Gate
         if self.rng.random() < 0.14 * dt:
+            coal_axes = ideology_engine.get_polity_coalition_axes(self.state.id) if (ideology_engine and hasattr(ideology_engine, "get_polity_coalition_axes")) else {}
+            ov_win = ideology_engine.get_polity_overton(self.state.id) if (ideology_engine and hasattr(ideology_engine, "get_polity_overton")) else {}
             dim = self.rng.choice(POLICY_DIMS)
-            direction = self.state.environmental_stance if dim == "environment" else self.rng.uniform(-0.8, 0.9)
+            axis_map = {
+                "property": ("commons_vs_enclosure", 1.0),
+                "environment": ("precaution_vs_acceleration", -1.0),
+                "welfare": ("social_solidarity_vs_individualism", -1.0),
+                "tech": ("precaution_vs_acceleration", 1.0),
+                "expansion": ("autonomy_vs_centralism", 1.0),
+            }
+            ax_key, ax_sign = axis_map[dim]
+            if ax_key in coal_axes:
+                direction = float(coal_axes[ax_key]) * ax_sign
+                if dim == "welfare":
+                    direction += 0.35 * (float(self.selectorate.get("public_goods_share_x", 0.6)) - 0.5)
+            else:
+                direction = float(self.state.environmental_stance) if dim == "environment" else (float(self.selectorate.get("public_goods_share_x", 0.55)) - 0.45)
+
+            # Overton Window eligibility gate (with autocratic sel_W_eff < 0.20 & Ackerman PSI > 0.70 bypasses)
+            ov_status = "acceptable"
+            gate_pass = True
+            if ax_key in ov_win:
+                w_info = ov_win[ax_key]
+                d_ov = abs(float(coal_axes.get(ax_key, 0.0)) - float(w_info["center"])) / max(0.08, float(w_info["width"]))
+                if d_ov <= 1.0:
+                    ov_status = "acceptable"
+                elif d_ov <= 1.5:
+                    ov_status = "radical"
+                    gate_pass = (self.rng.random() < 0.72)
+                else:
+                    ov_status = "unthinkable"
+                    autocrat_bypass = (float(self.selectorate.get("sel_W_eff", 0.5)) < 0.20)
+                    ack_bypass = (float(self.state.instability) > 0.70)
+                    gate_pass = autocrat_bypass or ack_bypass
+            self.last_overton_status = ov_status
+
             variant = "expansive" if direction >= 0 else "restrictive"
             tmpl = RULE_LIBRARY[dim][variant]
 
-            passed, share = self._conduct_abm_roll_call(dim, 1.0 if direction >= 0 else -1.0, year)
+            if gate_pass:
+                passed, share = self._conduct_abm_roll_call(dim, 1.0 if direction >= 0 else -1.0, year)
+            else:
+                passed, share = False, 0.0
             if passed:
-                proposer_name = self.state.ideology.name if self.state.ideology else "Assembly"
+                coal_names = getattr(self, "ideological_coalition_names", None) or []
+                proposer_name = coal_names[0] if coal_names else str(self.executive_leader.get("name", "Assembly"))
+                c_src, c_exc = self._lookup_dual_citation(dim, self.leg_doctrine_vec or pol_vec, dual_prior=dual_prior)
                 candidate = StatutoryRule(
                     kind=tmpl["kind"],
                     subject=tmpl["subject"],
@@ -1137,12 +1521,14 @@ class StateInstitutionalSystem:
                     constitutional=False,
                     enacted_year=year,
                     formula_desc=tmpl["formula_desc"],
+                    corpus_source=c_src,
+                    corpus_excerpt=c_exc,
+                    overton_status=ov_status,
                 )
                 # SMT/Z3 Constitutional Verification at enactment gate
                 sat, conflict, backend = self.verifier.verify_bill(self.active_rules(), candidate)
                 candidate.smt_verified = sat
                 if sat:
-                    # Avoid identical duplicate active statute codes
                     if not any(r.statute_code == candidate.statute_code for r in self.active_rules()):
                         self._register_rule(candidate)
                         self.just_enacted.append(candidate)
@@ -1152,13 +1538,35 @@ class StateInstitutionalSystem:
                         "event": f"Blocked by {backend}: {conflict}",
                     })
 
-        # 4. Judicial Dispute Adjudication (Court + Citation DAG)
+        # 4. Judicial Dispute Adjudication (Bobbitt 6-Modality Bench + Non-Binary Citation DAG + Dual-Channel Citations)
         active = self.active_rules()
         if active and self.rng.random() < 0.10 * dt:
             rule = self.rng.choice(active)
             point = self.rng.choice(["scope", "remedy", "unconstitutionality"])
-            verdict, prec, how = self.court.adjudicate(rule, point, active, year)
+            c_src, c_exc = self._lookup_dual_citation("law", self.court.bench_doctrine_vec() or pol_vec, dual_prior=dual_prior)
+            verdict, prec, how, is_landmark, promoted_j = self.court.adjudicate(
+                rule, point, active, year,
+                psi=float(self.state.instability), debt_to_gdp=debt_to_gdp,
+                exec_const_drag=self.exec_const_drag, overshoot_sev=overshoot_sev,
+                flood_evac_share=flood_evac_share, habitability=habitability,
+                corpus_source=c_src, corpus_excerpt=c_exc,
+            )
             self.just_decided.append((rule, point, verdict, prec, how))
+            if is_landmark:
+                self.just_landmark_event = {
+                    "type": "landmark_ruling",
+                    "severity": "critical",
+                    "state_id": self.state.id,
+                    "state_name": self.state.name,
+                    "causes": ["landmark_supersession", "judicial_review"],
+                    "msg": f"[{self.state.name} Apex Court] LANDMARK RULING ({prec.author_justice}): Case #{prec.pid} ({prec.relation_type}) on {rule.statute_code} — {prec.rationale}.",
+                }
+            if promoted_j and orgs_geniuses is not None and hasattr(orgs_geniuses, "register_paradigm_justice"):
+                g_ev = orgs_geniuses.register_paradigm_justice(
+                    promoted_j, self.state, year, ruling_excerpt=c_exc or prec.rationale, corpus_source=c_src,
+                )
+                if g_ev:
+                    self.just_promoted_genius = g_ev
 
     def try_transplant(self, target_system, year):
         """Attempts cross-border legal transplant if ideological alignment is high."""
@@ -1227,8 +1635,10 @@ class StateInstitutionalSystem:
         self._ensure_batch14_defaults()
         mods = self.aggregate_modifiers()
         citations = [
-            {"from": u, "to": v} for u, v in self.court.citation_graph.edges()
+            {"from": u, "to": v, "relation": d.get("relation", "cites")}
+            for u, v, d in self.court.citation_graph.edges(data=True)
         ]
+        bench_phil, bench_ent = self.court.bench_dominant_philosophy()
         return {
             "state_id": self.state.id,
             "state_name": self.state.name,
@@ -1238,9 +1648,24 @@ class StateInstitutionalSystem:
             "technocracy_index": self.technocracy_index,
             "ceremonial_monarch": self.ceremonial_monarch,
             "elj_balance": dict(self.elj_balance),
+            "crisis_hysteresis": self.crisis_hysteresis,
+            "exec_const_drag": self.exec_const_drag,
+            "last_overton_status": self.last_overton_status,
             "selectorate": dict(self.selectorate),
             "executive_leader": dict(self.executive_leader),
             "former_leaders": list(self.former_leaders[-5:]),
+            "court_profile": {
+                "dominant_philosophy": bench_phil,
+                "entropy": bench_ent,
+                "mean_bobbitt": self.court.bench_mean_bobbitt(),
+                "nondelegation_gate": round(self.court.nondelegation_gate(), 3),
+                "has_founding_vec": bool(self.court.founding_vec),
+                "has_leg_vec": bool(self.leg_doctrine_vec),
+                "justices": [
+                    {k: v for k, v in j.items() if k not in ("vec", "formative_vec")}
+                    for j in self.court.justices
+                ],
+            },
             "amendment_procedure": self.amendment_procedure,
             "party_seats": self.party_seats,
             "ideology_faction_seats": dict(getattr(self, "ideology_faction_seats", {}) or {}),
@@ -1402,12 +1827,16 @@ class InstitutionsManager:
         institutional_pillars=None, psi_global=0.1,
         gini_global=0.30, omega_eco=1.0, gdp_growth_g=0.02,
         unearned_rent_ratio=0.0, active_wars=None, lineages_engine=None,
+        ideology_engine=None, dual_prior=None, orgs_geniuses=None,
+        top1_share=0.22, metal_price_chg=0.0, overshoot_sev=0.0,
+        flood_evac_share=0.0, habitability=0.5, max_light_lag_min=0.0,
     ):
         events = []
         debt_map = debt_by_state or {}
         rg_map = r_minus_g_by_state or {}
         war_pairs = active_wars or set()
         warring_states = {sid for pair in war_pairs for sid in pair}
+        one_world_reg = bool(self.one_world_gov.get("active") and self.one_world_gov.get("chokepoint_authority"))
         if formal_active:
             self.activate_formal_institutions(year)
         for s in states:
@@ -1421,9 +1850,22 @@ class InstitutionsManager:
                 unearned_rent_ratio=unearned_rent_ratio,
                 active_war=(s.id in warring_states),
                 lineages_engine=lineages_engine,
+                ideology_engine=ideology_engine,
+                dual_prior=dual_prior,
+                orgs_geniuses=orgs_geniuses,
+                top1_share=top1_share,
+                one_world_reg=one_world_reg,
+                metal_price_chg=metal_price_chg,
+                overshoot_sev=overshoot_sev,
+                flood_evac_share=flood_evac_share,
+                habitability=habitability,
             )
             if getattr(sys_s, "just_leader_event", None):
                 events.append(sys_s.just_leader_event)
+            if getattr(sys_s, "just_landmark_event", None):
+                events.append(sys_s.just_landmark_event)
+            if getattr(sys_s, "just_promoted_genius", None):
+                events.append(sys_s.just_promoted_genius)
             for rule in sys_s.just_enacted:
                 events.append({
                     "type": "law",
@@ -1455,6 +1897,13 @@ class InstitutionsManager:
                     "causes": ["high_psi_crisis", "counter_elite_surge"],
                     "msg": f"CONSTITUTIONAL MOMENT in {s.name}! Regime shifted from {cm['old_regime']} to {cm['new_regime']}.",
                 })
+
+        # Light-lag autonomy requirement A_req(tau) & QMU market-federalism gap (Section 2.6)
+        tau_s = max(0.0, float(max_light_lag_min) * 60.0)
+        self.political_dynamics["light_lag_autonomy_req"] = round(1.0 - math.exp(-tau_s / 120.0), 3)
+        self.political_dynamics["global_market_federalism_gap"] = round(
+            max(0.0, float(gini_global) - 0.18) if one_world_reg else 0.0, 3
+        )
 
         # Periodic cross-border legal transplants (only once formal codified law exists)
         if formal_active and year - self.last_transplant_year >= 12.0 and len(states) >= 2:

@@ -694,6 +694,26 @@ class PlanetSimulator:
             _ue_edges = int(_b_ledger.get('unequal_exchange_edges', 0))
             _exp_frontier = float(min(1.0, 0.14 * len(self.solar_system.colonies) + 0.25 * min(1.0, _metals_in / 1.0e6)))
             _imp_extract = float(min(1.0, 0.30 * len(_active_wars) + 0.08 * _ue_edges + 0.35 * _choke))
+            _over_sev = self.atmosphere.overshoot_severity() if hasattr(self.atmosphere, 'overshoot_severity') else max(0.0, 1.0 - float(getattr(self.atmosphere, 'eco_overshoot_omega', 1.0)))
+            _evac_share = min(1.0, len(flood_events) / max(1, len(self.world.cities)))
+            _top1 = float(_m_diag.get('wealth_top1_share', 0.22))
+            _max_lag = max((self.solar_system.get_light_lag_to_home(bid) for bid in self.solar_system.colonies), default=0.0)
+            _cur_steel = float(getattr(self.space_economy, 'in_space_steel_price_usd_per_ton', 50000.0))
+            _prev_steel = float(getattr(self, '_prev_steel_price', _cur_steel))
+            _metal_chg = ((_cur_steel - _prev_steel) / max(1.0, _prev_steel)) if _prev_steel > 0 else 0.0
+            self._prev_steel_price = _cur_steel
+            # Update 6-axis Overton Windows (single owner: ideology_dynamics.py)
+            _op_map = {sid: (sys_s.party_system == 'one_party') for sid, sys_s in self.institutions.systems.items()}
+            self.ideology.compute_overton_windows(
+                self.world.states,
+                psi_global=float(self.sdt.psi),
+                overshoot_sev=_over_sev,
+                flood_evac_share=_evac_share,
+                habitability=float(self.atmosphere.habitability),
+                one_party_by_state=_op_map,
+                genius_boost=min(1.0, 0.15 * len(getattr(self.orgs_geniuses, 'geniuses', {}))),
+                dt=dt_heavy,
+            )
             inst_events = self.institutions.step(
                 dt_heavy, self.year, self.world.states, self.memetics.memes,
                 era_id=self.era.current_id, formal_active=self.era.institutions_active,
@@ -707,6 +727,15 @@ class PlanetSimulator:
                 unearned_rent_ratio=_unearned_rent,
                 active_wars=_active_wars,
                 lineages_engine=self.lineages,
+                ideology_engine=self.ideology,
+                dual_prior=getattr(self, 'dual_prior', None),
+                orgs_geniuses=self.orgs_geniuses,
+                top1_share=_top1,
+                metal_price_chg=_metal_chg,
+                overshoot_sev=_over_sev,
+                flood_evac_share=_evac_share,
+                habitability=float(self.atmosphere.habitability),
+                max_light_lag_min=_max_lag,
             )
             # Batch 13C/14: Update Stone Ecosystem Standing (cached SAT) & Materialist Hegemonic Articulation
             _pd13 = self.institutions.political_dynamics
