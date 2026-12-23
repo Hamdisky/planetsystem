@@ -1,4 +1,4 @@
-# Qamar–Thurayya Multi-Scale Planet & Solar-System Simulator
+# Hamdi's Planetary Simulator
 
 An **offline-first, deterministic, torch-free** planetary and solar-system civilization simulator combining coupled atmospheric/biospheric physics, Peter Turchin's Structural-Demographic Theory (SDT), multi-body Keplerian astrodynamics, closed-loop CELSS thermodynamics, combinatorial tech emergence, formal Z3/SAT & `python-constraint` governance, `rdflib` causal provenance, and a multi-scale WebGL 3D / 2D / Solar-System Orrery web UI.
 
