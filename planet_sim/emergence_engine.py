@@ -328,7 +328,9 @@ class EmergenceEngine:
         max_effective_stress = 0.0
 
         for s in states:
-            ps = self.polity_states[s.id]
+            ps = self.polity_states.setdefault(
+                s.id, PolitySystemState(polity_id=s.id, perceived_psi=float(s.instability))
+            )
             sc = compute_scale_pressures(float(s.population), self.cfg)
             ps.infra_cost_factor = sc["infra_cost_factor"]
             ps.governance_load_factor = sc["governance_load_factor"]
@@ -506,8 +508,11 @@ class EmergenceEngine:
             atmosphere.oxygen = float(min(0.40, atmosphere.oxygen + 0.018 * severity_val))
         elif swan_key == "constitutional_nullification_wave":
             epicenter.instability = float(min(1.5, epicenter.instability + 0.24 * severity_val))
-            self.polity_states[epicenter.id].emergency_ratchet = float(
-                min(1.0, self.polity_states[epicenter.id].emergency_ratchet + 0.30)
+            epi_ps = self.polity_states.setdefault(
+                epicenter.id, PolitySystemState(polity_id=epicenter.id, perceived_psi=float(epicenter.instability))
+            )
+            epi_ps.emergency_ratchet = float(
+                min(1.0, epi_ps.emergency_ratchet + 0.30)
             )
         elif swan_key == "silent_orthodoxy_collapse":
             if ideology_engine:

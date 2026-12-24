@@ -62,6 +62,9 @@ class MemeticEngine:
         # 1. Awareness grows naturally with literacy/tech and sharply during disasters
         tech_frac = tech_engine.progress_fraction()
         for s in states:
+            # Ensure newly sovereign off-world states have default memes (safe for legacy saves too)
+            if getattr(s, 'religion', None) is None or getattr(s, 'ideology', None) is None:
+                self.init_state_memes([s])
             # Baseline awareness drift from scientific understanding
             s.environmental_awareness = min(1.0, s.environmental_awareness + 0.003 * (1.0 + 2.0 * tech_frac) * dt)
             
@@ -72,7 +75,8 @@ class MemeticEngine:
                 if s.environmental_awareness > 0.60 and s.environmental_stance < 0.2:
                     eco_ideology = next(m for m in self.memes if m.name == "Techno-Ecological Synthesis")
                     s.ideology = eco_ideology
-                    s.environmental_stance = 0.5 * (s.religion.env_stance + s.ideology.env_stance)
+                    rel_stance = s.religion.env_stance if getattr(s, 'religion', None) is not None else 0.0
+                    s.environmental_stance = 0.5 * (rel_stance + s.ideology.env_stance)
                     events.append({
                         'type': 'meme',
                         'severity': 'minor',
@@ -86,10 +90,15 @@ class MemeticEngine:
             target = self.rng.choice(states)
             
             if source.id != target.id and source.development > target.development:
-                # Prestige-biased cultural transmission
-                if self.rng.random() < 0.35:
+                # Prestige-biased cultural transmission (null-safe for newly spawned / legacy states)
+                if getattr(source, 'ideology', None) is None:
+                    self.init_state_memes([source])
+                if getattr(target, 'religion', None) is None:
+                    self.init_state_memes([target])
+                if self.rng.random() < 0.35 and source.ideology is not None:
                     target.ideology = source.ideology
-                    target.environmental_stance = 0.5 * (target.religion.env_stance + target.ideology.env_stance)
+                    rel_stance = target.religion.env_stance if getattr(target, 'religion', None) is not None else 0.0
+                    target.environmental_stance = 0.5 * (rel_stance + target.ideology.env_stance)
                     events.append({
                         'type': 'culture',
                         'severity': 'minor',

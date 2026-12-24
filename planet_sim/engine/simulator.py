@@ -793,8 +793,11 @@ class PlanetSimulator:
                 fast_skip=False,
             )
 
-        # 11. Geopolitics, Alliances, Wars & Milestones (+ Ecumenopolis settlement-to-district unification)
-        self.geopolitics.update(dt, self.year, self.atmosphere, self.tech, self.sdt)
+        # 11. Geopolitics, Alliances, Wars & Milestones (+ Ecumenopolis & Off-World Sovereign States)
+        offworld_pop_now = sum(float(c.population) for c in self.solar_system.colonies.values()) if getattr(self.solar_system, 'colonies', None) else 0.0
+        total_sys_pop_now = float(self.sdt.N) + offworld_pop_now
+        self.geopolitics.update(dt, self.year, self.atmosphere, self.tech, self.sdt, total_system_pop=total_sys_pop_now)
+        self._check_offworld_sovereignty(tick_events)
         if (
             'ecumenopolis' in self.geopolitics.unlocked_milestones
             and not getattr(self.world, 'ecumenopolis_active', False)
@@ -1089,6 +1092,86 @@ class PlanetSimulator:
             'unlocked_milestones': sorted(self.geopolitics.unlocked_milestones),
         }
 
+    def _check_offworld_sovereignty(self, tick_events):
+        """
+        Batch 18A: Lets mature off-world colonies declare independent sovereignty
+        when Pi_sov >= 0.72 (driven by low-g divergence, light-lag tau, doctrine fork,
+        self-sufficiency, and sponsor instability — zero hard-coded year timers!).
+        """
+        colonies = getattr(self.solar_system, 'colonies', None) or {}
+        if not colonies:
+            return
+        existing_origins = {getattr(s, 'origin_colony_id', None) for s in self.world.states}
+        if len(self.world.states) >= 18:
+            return
+        from engine.planet import StateFaction
+        palette = [
+            (56, 189, 248), (168, 85, 247), (52, 211, 153),
+            (251, 191, 36), (251, 113, 133), (129, 140, 248),
+        ]
+        for bid, col in list(colonies.items()):
+            if bid in existing_origins or float(getattr(col, 'population', 0.0)) < 50_000.0:
+                continue
+            tau = float(self.solar_system.get_light_lag_to_home(bid))
+            coh = (getattr(self.spacers, 'cohorts', {}) or {}).get(bid)
+            low_g = float(getattr(coh, 'low_g_adaptation_index', 0.0)) if coh else 0.0
+            hab = (getattr(self.celss, 'habitats', {}) or {}).get(bid)
+            self_suff = max(0.0, 1.0 - float(getattr(hab, 'scarcity_index', 0.6))) if hab else 0.3
+            c_doc = (getattr(self.tech, 'colony_doctrines', {}) or {}).get(bid, [0.0, 0.0])
+            s_doc = (getattr(self.tech, 'polity_doctrines', {}) or {}).get(col.sponsor_polity_id, [0.0, 0.0])
+            d_fork = 0.5 * ((c_doc[0] - s_doc[0]) ** 2 + (c_doc[1] - s_doc[1]) ** 2) ** 0.5
+            sponsor = next((s for s in self.world.states if s.id == col.sponsor_polity_id), self.world.states[0])
+            loyalty = max(0.05, 0.70 - 0.55 * float(getattr(sponsor, 'instability', 0.2)))
+            pi_sov = 0.32 * low_g + 0.30 * math.tanh(tau / 20.0) + 0.25 * d_fork + 0.35 * self_suff - 0.35 * loyalty
+            if pi_sov < 0.72:
+                continue
+
+            new_id = max(s.id for s in self.world.states) + 1
+            used_names = {s.name for s in self.world.states}
+            pool = [n for n in getattr(self.world, 'STATE_NAMES', []) if n not in used_names]
+            new_name = pool[0] if pool else col.name.split()[0].title()
+            rgb = palette[new_id % len(palette)]
+            new_state = StateFaction(
+                state_id=new_id,
+                name=new_name,
+                color_rgb=rgb,
+                capital_coords=(0.5, 0.0),
+                body_id=bid,
+                origin_colony_id=bid,
+                is_offworld_sovereign=True,
+                parent_state_id=sponsor.id,
+            )
+            new_state.population = float(col.population)
+            new_state.development = float(max(0.25, sponsor.development * 0.9))
+            new_state.instability = float(max(0.08, sponsor.instability * 0.65))
+            new_state.environmental_awareness = float(max(0.15, getattr(sponsor, 'environmental_awareness', 0.25)))
+            self.world.states.append(new_state)
+            self.memetics.init_state_memes([new_state])
+            self.institutions.register_sovereign_state(new_state, year=self.year, formal_active=True)
+            self.ideology.register_polity(new_state, parent_state_id=sponsor.id)
+            existing_origins.add(bid)
+            ev = {
+                'type': 'offworld_sovereignty',
+                'severity': 'critical',
+                'state_name': new_name,
+                'causes': ['light_lag_isolation', 'spacer_low_g_divergence'],
+                'msg': f"OFF-WORLD SOVEREIGNTY: {new_name} (on {col.name}) declared independence from {sponsor.name} (τ={tau:.1f}m, Π_sov={pi_sov:.2f})!",
+            }
+            self.geopolitics.log_event(self.year, ev['type'], ev['severity'], ev['msg'], state_name=new_name, causes=ev['causes'])
+            tick_events.append(ev)
+            if hasattr(self, 'kg') and self.kg is not None:
+                try:
+                    from rdflib import Literal
+                    from rdflib.namespace import RDF, RDFS
+                    from engine.knowledge_graph import SIM
+                    su = SIM[f"State_{new_id}"]
+                    self.kg.graph.add((su, RDF.type, SIM.SovereignPolity))
+                    self.kg.graph.add((su, RDFS.label, Literal(new_name)))
+                    self.kg.graph.add((su, SIM.secededFrom, SIM[f"State_{sponsor.id}"]))
+                except Exception:
+                    pass
+            break  # Max 1 new sovereign per tick for stability
+
     def get_city_morphology(self, city_id):
         """Returns momepy street graph + urbansim land-use parcels for Deep City Zoom."""
         city = next((c for c in self.world.cities if c.id == city_id), None)
@@ -1114,6 +1197,11 @@ class PlanetSimulator:
         civ_des['mir'] = round(max(-1.0, min(1.0, civ_des['mir'] * inst_mods.get('env_cap_mir', 1.0))), 3)
 
         K = max(20.0, getattr(self, 'effective_K', self.atmosphere.carrying_capacity(self.tech.total_tech_level, era_index=self.era.era_index, tech_unlocked=self.tech.unlocked)))
+        offworld_pop = sum(float(c.population) for c in self.solar_system.colonies.values()) if getattr(self.solar_system, 'colonies', None) else 0.0
+        offworld_mega_cap = float(self.tech.compute_offworld_megastructure_capacity()) if hasattr(self.tech, 'compute_offworld_megastructure_capacity') else 0.0
+        total_sys_pop = float(self.sdt.N) + offworld_pop
+        system_k = float(K) + offworld_mega_cap
+        offworld_share_pct = round(100.0 * offworld_pop / max(1.0, total_sys_pop), 2)
 
         if not self.macro.live_equations:
             self.macro.live_equations = self.macro.build_live_equations_snapshot(
@@ -1151,12 +1239,18 @@ class PlanetSimulator:
                 'habitability_pct': round(self.atmosphere.habitability * 100, 1),
                 'habitat_capacity': round(self.atmosphere.habitat_capacity, 1),
                 'carrying_capacity': round(K, 0),
+                'homeworld_capacity': round(K, 0),
+                'offworld_capacity': round(offworld_mega_cap, 0),
+                'system_carrying_capacity': round(system_k, 0),
                 'resources': self.atmosphere.resources_dict() if hasattr(self.atmosphere, 'resources_dict') else {},
             },
             'resources': self.atmosphere.resources_dict() if hasattr(self.atmosphere, 'resources_dict') else {},
             'cliodynamics': {
                 'population': round(self.sdt.N, 2),
                 'population_exact': int(round(self.sdt.N)),
+                'offworld_population': int(round(offworld_pop)),
+                'total_system_population': int(round(total_sys_pop)),
+                'offworld_share_pct': offworld_share_pct,
                 'elites': round(self.sdt.E, 1),
                 'real_wages': round(self.sdt.W, 3),
                 'fiscal_health': round(self.sdt.S, 3),

@@ -465,3 +465,11 @@ python run_simulator.py
   - **N4 (Stranded Capital $\Xi_{\text{strand}}$):** Adds incumbent lock-in drag on $\Phi_{\text{comp}}$ and obsolescence write-down on $\delta_K$.
   - **N5 (Dual-Use Proliferation $\Pi_{\text{dual}}$):** Coupled to safeguard `treaty_coverage` from `interplanetary_law.py`.
 - **UI Tree (`#tech-tree-modal`):** 100% offline fullscreen trunk-to-canopy Bézier tree driven solely by `dag_summary_dict()` (`tree_edges` + `bridge_edges`); hardcoded 26-chip HTML and manual `nameToId` retired.
+
+---
+
+## Batch 18 Update — Split Population Caps, Off-World Sovereignty, Diverse Geniuses & Trade Route Inspector
+
+- **Split Capacity & Off-World Sovereignty:** Homeworld `Qamar` stays capped at `~2.0e12–2.2e12` (thermal limit) while `offworld_mega_capacity` scales uncapped (`10^17+`) with megastructure build-out $\eta_{m,t}$. Mature colonies declare sovereignty ($\Pi_{\text{sov}, c} \ge 0.72$), spawning full `StateFaction` polities with independent `(E, L, J)`, Parliament, Apex Court, Selectorate, and Ideology.
+- **Endogenous Caps & Diverse Geniuses:** `MAX_GENIUSES` (`6–24`) and `MAX_ORGS` (`18–48`) scale with $\log_{10}(N_{\text{system}})$; `TAU_MEMORY_YEARS` stretches (`1800–14,400` yr) with archival/computing/DTN/vault techs; `compute_nested_council_tiers()` preserves the `1499`-seat chamber cap. Balanced anti-repetition sampling covers **all 28 tradition pairs**, with deterministic `classify_sub_school()` surfacing **Historical Materialist / Marxist** and other sub-schools.
+- **Trade Route Inspector (`GET /api/trade_routes`):** Unified surface + interplanetary route payload exposing Goods, Energy (MW), Volatiles (t/yr), Metals (t/yr), People (migrants/yr), Data (Gbps), Diffusion, Light-Lag $\tau$, $\Delta v$, Markup $\mu$, and Hornborg Net Transfers.

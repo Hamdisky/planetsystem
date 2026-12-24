@@ -16,6 +16,8 @@ class Batch3UI {
         this.orreryCanvas = document.getElementById('canvas-orrery');
         this.selectedBodyId = null;
         this.bodyScreenCoords = [];
+        this.routeScreenSegs = [];
+        this.selectedRouteKey = null;
         this.lastWorldListRefresh = 0;
 
         // Interactive Orrery Zoom & Pan camera state
@@ -217,6 +219,27 @@ class Batch3UI {
                 }
                 if (best) {
                     this.inspectBody(best.body_id);
+                    return;
+                }
+                // Fall back to hit-testing interplanetary trade corridor curves
+                let bestRoute = null;
+                let bestRouteDist = 14;
+                for (const seg of (this.routeScreenSegs || [])) {
+                    const { pA, mx: cxp, my: cyp, pB, rt } = seg;
+                    for (let k = 1; k <= 19; k++) {
+                        const t = k / 20;
+                        const omt = 1.0 - t;
+                        const qx = omt * omt * pA.x + 2 * omt * t * cxp + t * t * pB.x;
+                        const qy = omt * omt * pA.y + 2 * omt * t * cyp + t * t * pB.y;
+                        const d = Math.hypot(mx - qx, my - qy);
+                        if (d < bestRouteDist) {
+                            bestRouteDist = d;
+                            bestRoute = rt;
+                        }
+                    }
+                }
+                if (bestRoute) {
+                    this.inspectTradeRoute(bestRoute);
                 }
             });
         }
@@ -506,6 +529,11 @@ class Batch3UI {
 
     inspectBody(bodyId) {
         this.selectedBodyId = bodyId;
+        this.selectedRouteKey = null;
+        const sw3 = document.getElementById('btn-switch-homeworld-surface');
+        const sw2 = document.getElementById('btn-switch-body-2d');
+        if (sw3) sw3.style.display = '';
+        if (sw2) sw2.style.display = '';
         fetch(`/api/body_detail/${encodeURIComponent(bodyId)}`)
             .then(r => r.json())
             .then(d => {
@@ -1047,6 +1075,83 @@ class Batch3UI {
         });
     }
 
+    inspectTradeRoute(rt) {
+        const key = `${rt.origin_id}->${rt.dest_id}`;
+        this.selectedRouteKey = key;
+        this.selectedBodyId = null;
+        const dr = document.getElementById('orrery-body-drawer');
+        const title = document.getElementById('orrery-drawer-title');
+        const content = document.getElementById('orrery-drawer-content');
+        const sw3 = document.getElementById('btn-switch-homeworld-surface');
+        const sw2 = document.getElementById('btn-switch-body-2d');
+        if (sw3) sw3.style.display = 'none';
+        if (sw2) sw2.style.display = 'none';
+        if (!dr || !title || !content) return;
+        dr.style.display = 'block';
+        title.textContent = `TRADE CORRIDOR: ${rt.origin_id} → ${rt.dest_id}`;
+        content.innerHTML = `<div style="font-size:9px;color:#94a3b8;">Loading live cargo telemetry...</div>`;
+
+        fetch('/api/trade_routes')
+            .then(r => r.json())
+            .then(res => {
+                const routes = (res && Array.isArray(res.routes)) ? res.routes : [];
+                const match = routes.find(x => x.scope === 'interplanetary' && x.origin_id === rt.origin_id && x.dest_id === rt.dest_id)
+                    || routes.find(x => x.origin_id === rt.origin_id && x.dest_id === rt.dest_id);
+                if (!match) {
+                    content.innerHTML = `<div style="font-size:9.2px;color:#cbd5e1;">
+                        <div><b>Cargo:</b> ${rt.cargo || 'Orbital Freight'}</div>
+                        <div><b>Corridor Volume:</b> ${rt.volume || 0}</div>
+                        <div style="margin-top:4px;color:#94a3b8;">No detailed ledger entry found in /api/trade_routes yet.</div>
+                    </div>`;
+                    return;
+                }
+                title.textContent = `ROUTE: ${match.direction_label}`;
+                content.innerHTML = `
+                    <div style="font-size:8.6px;color:#cbd5e1;margin-bottom:5px;">
+                        Scope: <b style="color:#34d399;">${match.scope}</b> · Primary Cargo: <b>${match.primary_cargo}</b>
+                    </div>
+                    <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px;font-family:Consolas,monospace;font-size:8.6px;">
+                        <div>Goods: <b style="color:#fbbf24;">${match.goods_mcr_yr} M Cr/yr</b></div>
+                        <div>Energy: <b style="color:#38bdf8;">${match.energy_mw} MW</b></div>
+                        <div>Volatiles: <b style="color:#34d399;">${match.volatiles_tons_yr} t/yr</b></div>
+                        <div>Metals/Ore: <b style="color:#e2e8f0;">${match.metals_tons_yr} t/yr</b></div>
+                        <div>People: <b style="color:#f0abfc;">${match.people_migrants_yr} /yr</b></div>
+                        <div>Data/Tech: <b style="color:#7dd3fc;">${match.data_bandwidth_gbps} Gbps</b></div>
+                        <div>Light-Lag τ: <b>${match.light_lag_min} min</b></div>
+                        <div>Delta-v: <b>${match.delta_v_kms} km/s</b></div>
+                        <div>Markup μ: <b>${match.tariff_markup_mu}×</b></div>
+                        <div>Diffusion: <b>${match.tech_diffusion_rate}</b></div>
+                    </div>
+                    <div style="margin-top:6px;padding-top:5px;border-top:1px solid #212f47;font-size:8.3px;color:#fda4af;">
+                        <b>Hornborg Net Transfer</b><br>
+                        Exergy: <b>${match.hornborg_net_exergy}</b> · Land: <b>${match.hornborg_net_land} ha</b> · Labor: <b>${match.hornborg_net_labor} yrs</b>
+                    </div>
+                    <div style="margin-top:6px;display:flex;gap:5px;">
+                        <button id="btn-orrery-open-networks-route" class="tool-btn" type="button" style="flex:1;padding:3px 6px;font-size:8.4px;">Open in Networks Inspector</button>
+                    </div>
+                `;
+                if (window.networksUI) {
+                    window.networksUI._tradeRoutes = routes;
+                    window.networksUI._routeScope = 'interplanetary';
+                    window.networksUI._selectedRouteId = match.route_id;
+                    const scSel = document.getElementById('route-scope-filter');
+                    if (scSel) scSel.value = 'interplanetary';
+                    window.networksUI._renderTradeRoutesList();
+                    window.networksUI._renderTradeRouteCard(match.route_id);
+                }
+                const jumpBtn = document.getElementById('btn-orrery-open-networks-route');
+                if (jumpBtn) {
+                    jumpBtn.addEventListener('click', () => {
+                        const tabBtn = document.querySelector('[data-tab="tab-networks"], .branch-item[data-target="tab-networks"]');
+                        if (tabBtn) tabBtn.click();
+                    });
+                }
+            })
+            .catch(() => {
+                content.innerHTML = `<div style="font-size:9px;color:#f87171;">Failed to fetch /api/trade_routes.</div>`;
+            });
+    }
+
     _drawShadedPlanet(ctx, x, y, r, baseHex, highlightHex, starX, starY, hasRings = false) {
         if (hasRings) {
             ctx.save();
@@ -1316,6 +1421,7 @@ class Batch3UI {
         });
 
         // 9. Animated Interplanetary Trade Corridors & Freighters
+        this.routeScreenSegs = [];
         (solar.active_trade_routes || []).forEach((rt, idx) => {
             const pA = bodyCoords[rt.origin_id];
             const pB = bodyCoords[rt.dest_id];
@@ -1323,12 +1429,14 @@ class Batch3UI {
 
             const mx = (pA.x + pB.x) / 2 + (cy - (pA.y + pB.y) / 2) * 0.14;
             const my = (pA.y + pB.y) / 2 - (cx - (pA.x + pB.x) / 2) * 0.14;
+            this.routeScreenSegs.push({ rt, idx, pA, mx, my, pB });
+            const isSelRoute = this.selectedRouteKey === `${rt.origin_id}->${rt.dest_id}`;
             ctx.beginPath();
             ctx.moveTo(pA.x, pA.y);
             ctx.quadraticCurveTo(mx, my, pB.x, pB.y);
-            ctx.strokeStyle = rt.color || 'rgba(251,191,36,0.55)';
-            ctx.globalAlpha = 0.42;
-            ctx.lineWidth = Math.max(1.0, Math.min(2.8, rt.volume / 10.0));
+            ctx.strokeStyle = isSelRoute ? '#fde047' : (rt.color || 'rgba(251,191,36,0.55)');
+            ctx.globalAlpha = isSelRoute ? 0.92 : 0.42;
+            ctx.lineWidth = isSelRoute ? 3.8 : Math.max(1.0, Math.min(2.8, rt.volume / 10.0));
             ctx.stroke();
             ctx.globalAlpha = 1.0;
 

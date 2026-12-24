@@ -75,11 +75,25 @@ class City:
 
 
 class StateFaction:
-    def __init__(self, state_id, name, color_rgb, capital_coords):
+    def __init__(
+        self,
+        state_id,
+        name,
+        color_rgb,
+        capital_coords,
+        body_id="homeworld",
+        origin_colony_id=None,
+        is_offworld_sovereign=False,
+        parent_state_id=None,
+    ):
         self.id = state_id
         self.name = name
         self.color_rgb = color_rgb  # (r, g, b)
         self.capital_coords = capital_coords  # (lon, lat)
+        self.body_id = body_id
+        self.origin_colony_id = origin_colony_id
+        self.is_offworld_sovereign = bool(is_offworld_sovereign)
+        self.parent_state_id = parent_state_id
         
         # Cliodynamics state variables (Turchin SDT)
         self.population = 1.0e6
@@ -106,6 +120,10 @@ class StateFaction:
         return {
             'id': self.id,
             'name': self.name,
+            'body_id': getattr(self, 'body_id', 'homeworld'),
+            'origin_colony_id': getattr(self, 'origin_colony_id', None),
+            'is_offworld_sovereign': bool(getattr(self, 'is_offworld_sovereign', False)),
+            'parent_state_id': getattr(self, 'parent_state_id', None),
             'color': f"rgb({self.color_rgb[0]},{self.color_rgb[1]},{self.color_rgb[2]})",
             'population': int(self.population),
             'elites': int(self.elites),

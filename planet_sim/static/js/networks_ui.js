@@ -62,15 +62,113 @@ class RefinementsUI {
             showHeat: false,
         };
 
-        // Batch 16: Sub-tab toggle & filter inside Orgs & Systems -> Geniuses & Schools
+        // Batch 16/18: Sub-tab toggle, filter & trade route inspector state
         this._emSubTab = 'orgs';
         this._geniusFilter = 'all';
         this._expandedEssays = {};
+        this._tradeRoutes = [];
+        this._routeScope = 'all';
+        this._routeChannel = 'all';
+        this._selectedRouteId = null;
 
         this._bindEvents();
         this._bindEmergenceSubTabs();
+        this._bindTradeRouteInspector();
         this._bindParadigmTreeEvents();
         this._bindTechTreeEvents();
+    }
+
+    _bindTradeRouteInspector() {
+        const btn = document.getElementById('btn-refresh-routes');
+        const scSel = document.getElementById('route-scope-filter');
+        const chSel = document.getElementById('route-channel-filter');
+        if (btn) btn.addEventListener('click', () => this.fetchTradeRoutes());
+        if (scSel) scSel.addEventListener('change', (e) => { this._routeScope = e.target.value || 'all'; this._renderTradeRoutesList(); });
+        if (chSel) chSel.addEventListener('change', (e) => { this._routeChannel = e.target.value || 'all'; this._renderTradeRoutesList(); if (this._selectedRouteId) this._renderTradeRouteCard(this._selectedRouteId); });
+    }
+
+    fetchTradeRoutes() {
+        fetch('/api/trade_routes')
+            .then(r => r.json())
+            .then(res => {
+                this._tradeRoutes = (res && Array.isArray(res.routes)) ? res.routes : [];
+                this._renderTradeRoutesList();
+                if (this._selectedRouteId) this._renderTradeRouteCard(this._selectedRouteId);
+            })
+            .catch(() => {});
+    }
+
+    _renderTradeRoutesList() {
+        const box = document.getElementById('trade-routes-list');
+        if (!box) return;
+        const routes = (this._tradeRoutes || []).filter(r => this._routeScope === 'all' || r.scope === this._routeScope);
+        if (!routes.length) {
+            box.innerHTML = '<div style="font-size:9.5px;color:#64748b;">No routes match this filter. Click Refresh to load live routes.</div>';
+            return;
+        }
+        const ch = this._routeChannel || 'all';
+        const metricTxt = (r) => {
+            if (ch === 'goods') return `${r.goods_mcr_yr} M Cr/yr`;
+            if (ch === 'energy') return `${r.energy_mw} MW`;
+            if (ch === 'volatiles') return `${r.volatiles_tons_yr} t vol · ${r.metals_tons_yr} t met`;
+            if (ch === 'people') return `${r.people_migrants_yr} migrants/yr`;
+            if (ch === 'data') return `${r.data_bandwidth_gbps} Gbps`;
+            if (ch === 'biophysical') return `Ex ${r.hornborg_net_exergy} · L ${r.hornborg_net_labor}`;
+            return `${r.goods_mcr_yr} M Cr · ${r.energy_mw} MW`;
+        };
+        box.innerHTML = '';
+        routes.forEach(r => {
+            const row = document.createElement('div');
+            const isSel = r.route_id === this._selectedRouteId;
+            const col = r.scope === 'interplanetary' ? '#c084fc' : '#fbbf24';
+            row.style.cssText = `cursor:pointer;background:${isSel ? '#0f1d35' : '#090e17'};border:1px solid ${isSel ? '#38bdf8' : '#1e293b'};border-left:3px solid ${col};border-radius:4px;padding:4px 7px;font-size:9px;`;
+            row.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center;gap:6px;">
+                <b style="color:#f8fafc;">${r.direction_label}</b>
+                <span style="color:${col};font-size:8px;text-transform:uppercase;">${r.scope}</span>
+            </div>
+            <div style="display:flex;justify-content:space-between;color:#94a3b8;font-size:8.2px;margin-top:1px;">
+                <span>${r.primary_cargo}</span>
+                <span style="color:#34d399;font-family:Consolas,monospace;">${metricTxt(r)}</span>
+            </div>`;
+            row.addEventListener('click', () => {
+                this._selectedRouteId = r.route_id;
+                this._renderTradeRoutesList();
+                this._renderTradeRouteCard(r.route_id);
+            });
+            box.appendChild(row);
+        });
+    }
+
+    _renderTradeRouteCard(routeId) {
+        const card = document.getElementById('trade-route-card');
+        if (!card) return;
+        const r = (this._tradeRoutes || []).find(x => x.route_id === routeId);
+        if (!r) { card.style.display = 'none'; return; }
+        card.style.display = 'block';
+        card.innerHTML = `
+            <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:4px;">
+                <b style="color:#7dd3fc;font-size:10px;">${r.direction_label}</b>
+                <button id="btn-close-route-card" type="button" style="background:none;border:none;color:#94a3b8;cursor:pointer;font-size:11px;">✕</button>
+            </div>
+            <div style="font-size:8.5px;color:#cbd5e1;margin-bottom:4px;">Scope: <b>${r.scope}</b> · Primary Cargo: <b>${r.primary_cargo}</b></div>
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:3px;font-family:Consolas,monospace;font-size:8.4px;">
+                <div>Goods: <b style="color:#fbbf24">${r.goods_mcr_yr} M Cr/yr</b></div>
+                <div>Energy: <b style="color:#38bdf8">${r.energy_mw} MW</b></div>
+                <div>Volatiles: <b style="color:#34d399">${r.volatiles_tons_yr} t/yr</b></div>
+                <div>Metals/Ore: <b style="color:#e2e8f0">${r.metals_tons_yr} t/yr</b></div>
+                <div>People: <b style="color:#f0abfc">${r.people_migrants_yr} /yr</b></div>
+                <div>Data/Tech: <b style="color:#7dd3fc">${r.data_bandwidth_gbps} Gbps</b></div>
+                <div>Light-Lag τ: <b>${r.light_lag_min} min</b></div>
+                <div>Delta-v: <b>${r.delta_v_kms} km/s</b></div>
+                <div>Markup μ: <b>${r.tariff_markup_mu}×</b></div>
+                <div>Diffusion: <b>${r.tech_diffusion_rate}</b></div>
+            </div>
+            <div style="margin-top:5px;padding-top:4px;border-top:1px solid #1e293b;font-size:8.1px;color:#fda4af;">
+                Hornborg Net Transfer — Exergy: <b>${r.hornborg_net_exergy}</b> · Land: <b>${r.hornborg_net_land} ha</b> · Labor: <b>${r.hornborg_net_labor} yrs</b>
+            </div>
+        `;
+        const xBtn = document.getElementById('btn-close-route-card');
+        if (xBtn) xBtn.addEventListener('click', () => { card.style.display = 'none'; this._selectedRouteId = null; this._renderTradeRoutesList(); });
     }
 
     _bindEmergenceSubTabs() {
@@ -586,6 +684,14 @@ class RefinementsUI {
         const tv = document.getElementById('net-trade-vol');
         if (tv) tv.textContent = `${net.total_trade_volume} units`;
 
+        // Batch 18C: Auto-populate trade route inspector lazily when Networks tab is visible
+        const netPane = document.getElementById('tab-networks');
+        const now = Date.now();
+        if (netPane && netPane.classList.contains('active') && (!this._lastRouteFetch || (now - this._lastRouteFetch) > 4000)) {
+            this._lastRouteFetch = now;
+            this.fetchTradeRoutes();
+        }
+
         // Trade centrality & spillover table
         const tbody = document.getElementById('spatial-table-body');
         if (tbody && net.nodes) {
@@ -936,6 +1042,9 @@ class RefinementsUI {
                             const jurBadge = g.is_judicial_thinker
                                 ? `<span class="badge-pill badge-purple" style="margin-left:4px;">Judicial Thinker</span>`
                                 : '';
+                            const subBadge = (g.sub_school && g.sub_school !== g.domain_title)
+                                ? `<span class="badge-pill badge-amber" style="margin-left:4px;font-size:7.6px;">${esc(g.sub_school)}</span>`
+                                : '';
                             const portrait = SS.renderLeaderPortrait
                                 ? SS.renderLeaderPortrait({ leader_id: g.agent_id, lineage_id: g.domain, name: g.name, faction_name: g.domain_title, approval: g.breakthrough_triggered ? 0.85 : 0.55 })
                                 : '';
@@ -1022,7 +1131,7 @@ class RefinementsUI {
                                     <div style="min-width:0;flex:1;">
                                         <div style="display:flex;justify-content:space-between;align-items:center;flex-wrap:wrap;gap:3px;">
                                             <span style="font-weight:700;color:#f0abfc;font-size:10.4px;">${esc(g.name)}</span>
-                                            <span>${statusBadge}${jurBadge}</span>
+                                            <span>${statusBadge}${jurBadge}${subBadge}</span>
                                         </div>
                                         <div style="font-size:8.6px;color:#94a3b8;">${esc(g.domain_title)} · ${esc(g.state_name)}${g.breakthrough_year != null ? ` · Year ${Math.round(g.breakthrough_year)}` : (g.founded_year != null ? ` · Active since Year ${Math.round(g.founded_year)}` : '')}</div>
                                         <div style="font-size:9.6px;color:#f8fafc;margin-top:2px;font-weight:600;line-height:1.3;">${esc(g.treatise_title)}</div>

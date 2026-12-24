@@ -514,6 +514,8 @@ class GeniusAgent:
     is_judicial_thinker: bool = False
     state_name: str = ""
     founded_year: float | None = None
+    sub_school: str = ""
+    tradition_pair: tuple[str, str] = ("", "")
 
     def to_dict(self) -> dict[str, Any]:
         d_spec = GENIUS_DOMAINS.get(self.domain, {})
@@ -540,6 +542,8 @@ class GeniusAgent:
             "body_id": self.body_id,
             "domain": self.domain,
             "domain_title": d_spec.get("title", self.domain),
+            "sub_school": getattr(self, "sub_school", "") or d_spec.get("title", self.domain),
+            "tradition_pair": list(getattr(self, "tradition_pair", ("", "")) or ("", "")),
             "treatise_title": self.treatise_title,
             "age": round(self.age, 1),
             "founded_year": getattr(self, "founded_year", None),
@@ -681,6 +685,62 @@ def synthesize_genius_vector(
     return blended, inspiration
 
 
+# Batch 18B: Deterministic Sub-School Classification (Fixes Marxist/critical political economy pooling)
+_MARXIST_KEYWORDS: tuple[str, ...] = (
+    "marx", "engels", "gramsci", "luxemburg", "shaikh", "amin", "poulantzas",
+    "miliband", "varoufakis", "gindin", "panitch", "du bois", "cabral",
+    "harvey", "wallerstein", "al-husri", "anti-duhring", "das kapital", "capital",
+    "historical materialism", "dialectics", "class", "surplus value", "hegemony",
+)
+_INEQUALITY_KEYWORDS: tuple[str, ...] = ("piketty", "atkinson", "saez", "stiglitz", "bourdieu", "sen", "inequality")
+_ECOLOGICAL_KEYWORDS: tuple[str, ...] = ("hornborg", "ostrom", "bookchin", "meadows", "georgescu", "ecology", "exergy", "vernadsky")
+_MONETARY_KEYWORDS: tuple[str, ...] = ("keynes", "krugman", "hayek", "mankiw", "dalio", "varian", "smith", "central bank", "monetary")
+_ISLAMIC_KEYWORDS: tuple[str, ...] = ("shatibi", "khaldun", "ghazali", "abu zayd", "bennabi", "jabri", "sharia", "fiqh", "islam", "waqf", "maqasid")
+_DECOLONIAL_KEYWORDS: tuple[str, ...] = ("alatas", "santos", "quijano", "fanon", "chakrabarty", "decolon", "postcolon", "mignolo", "ahmad")
+_CONST_KEYWORDS: tuple[str, ...] = ("constitution", "unger", "kennedy", "acemoglu", "levitsky", "horwitz", "bobbitt", "dworkin", "court")
+
+
+def classify_sub_school(trad_a: str, trad_b: str, filenames: list[str], domain: str) -> str:
+    """Deterministically assigns an accurate sub-school label from retrieved corpus filenames."""
+    blob = " ".join(str(x or "").lower() for x in filenames)
+    if any(k in blob for k in _MARXIST_KEYWORDS):
+        return "Historical Materialist / Marxist"
+    if any(k in blob for k in _ECOLOGICAL_KEYWORDS):
+        return "Ecological & Biophysical Economist"
+    if any(k in blob for k in _ISLAMIC_KEYWORDS):
+        return "Islamic Legal-Ethical Thinker"
+    if any(k in blob for k in _DECOLONIAL_KEYWORDS):
+        return "Postcolonial & Decolonial Theorist"
+    if any(k in blob for k in _INEQUALITY_KEYWORDS):
+        return "Inequality & Welfare Economist"
+    if any(k in blob for k in _MONETARY_KEYWORDS):
+        return "Monetary & Trade Economist"
+    if any(k in blob for k in _CONST_KEYWORDS):
+        return "Critical Constitutionalist"
+    if "science_cosmos_paradigms" in (trad_a, trad_b):
+        return "Systems & Cosmological Scientist"
+    return GENIUS_DOMAINS.get(domain, {}).get("title", domain)
+
+
+def _domain_for_tradition_pair(t_a: str, t_b: str) -> str:
+    pair = {t_a, t_b}
+    if "islamic_thought" in pair:
+        return "theologian_mystic"
+    if "constitutional_law" in pair:
+        return "constitutional_jurist"
+    if "critical_surveillance_tech" in pair:
+        return "political_economist"
+    if "political_economy_inequality" in pair and "liberal_republican_statecraft" in pair:
+        return "macroeconomist"
+    if "political_economy_inequality" in pair:
+        return "political_economist"
+    if "science_cosmos_paradigms" in pair and "postcolonial_decolonial" in pair:
+        return "systems_scientist"
+    if "science_cosmos_paradigms" in pair:
+        return "natural_philosopher"
+    return "cultural_aesthetic"
+
+
 # =============================================================================
 # 3. Master Organizations & Geniuses Engine
 # =============================================================================
@@ -719,6 +779,10 @@ class OrgsAndGeniusesEngine:
         self.archived_treatises: list[dict[str, Any]] = []
         self.schools: dict[str, SchoolOfThought] = {}
         self.unlocked_mechanisms: set[str] = set()
+        self.tradition_pair_counts: dict[str, int] = {}
+        self.effective_max_geniuses: int = self.MAX_ACTIVE_GENIUSES
+        self.effective_max_orgs: int = self.MAX_ORGS
+        self.effective_tau_memory_years: float = self.TAU_MEMORY_YEARS
 
         self._next_org_num: int = 1
         self._next_genius_num: int = 1
@@ -735,6 +799,15 @@ class OrgsAndGeniusesEngine:
         self.__dict__.update(state)
         if not hasattr(self, "archived_treatises") or self.archived_treatises is None:
             self.archived_treatises = []
+        if not hasattr(self, "tradition_pair_counts") or self.tradition_pair_counts is None:
+            self.tradition_pair_counts = {}
+        for attr, default in (
+            ("effective_max_geniuses", self.MAX_ACTIVE_GENIUSES),
+            ("effective_max_orgs", self.MAX_ORGS),
+            ("effective_tau_memory_years", self.TAU_MEMORY_YEARS),
+        ):
+            if not hasattr(self, attr) or getattr(self, attr) is None:
+                setattr(self, attr, default)
         for g in getattr(self, "geniuses", {}).values():
             if not hasattr(g, "parent_links") or g.parent_links is None:
                 g.parent_links = []
@@ -743,6 +816,52 @@ class OrgsAndGeniusesEngine:
                 self.prior = get_prior_space()
             except Exception:
                 self.prior = None
+
+    def _compute_endogenous_caps(self, states: list[Any], tech_engine: Any | None = None) -> None:
+        """
+        Batch 18B: Scales genius & org caps softly with log10(N_system) and stretches
+        epistemic memory horizon tau_mem with archival/computing/vault technologies.
+        """
+        total_n = max(100.0, sum(float(getattr(s, "population", 0.0)) for s in states) if states else 100.0)
+        log_n = float(np.log10(total_n))
+        self.effective_max_geniuses = int(min(24, max(6, 4 + int(1.5 * log_n))))
+        self.effective_max_orgs = int(min(48, max(18, 12 + int(3.0 * log_n))))
+        unlocked = set(getattr(tech_engine, "unlocked", set()) or []) if tech_engine else set()
+        mem_mult = (
+            1.0
+            + (1.2 if "archival_indexing" in unlocked else 0.0)
+            + (1.5 if "computers" in unlocked else 0.0)
+            + (1.8 if "dtn_routing" in unlocked else 0.0)
+            + (2.5 if "cold_storage_vaults" in unlocked else 0.0)
+        )
+        self.effective_tau_memory_years = round(float(self.TAU_MEMORY_YEARS * mem_mult), 1)
+
+    def sample_balanced_tradition_pair(self) -> tuple[str, str]:
+        """
+        Samples across ALL 28 unordered tradition pairs using inverse-count
+        anti-repetition weighting P(a,b) proportional to 1 / (1 + count_ab),
+        preventing thematic pooling into 7 hardcoded bridge pairs.
+        """
+        trads = sorted(list(getattr(self.prior, "tradition_centroids", {}).keys())) if self.prior else []
+        if len(trads) < 2:
+            trads = sorted(list(TRADITION_FULL_NAMES.keys()))
+        pairs: list[tuple[str, str]] = []
+        weights: list[float] = []
+        counts = getattr(self, "tradition_pair_counts", {}) or {}
+        for i in range(len(trads)):
+            for j in range(i + 1, len(trads)):
+                a, b = trads[i], trads[j]
+                key = f"{a}|{b}"
+                pairs.append((a, b))
+                weights.append(1.0 / (1.0 + float(counts.get(key, 0))))
+        w_arr = np.asarray(weights, dtype=np.float64)
+        probs = w_arr / max(1e-12, float(w_arr.sum()))
+        chosen = pairs[int(self.rng.choice(len(pairs), p=probs))]
+        ckey = f"{chosen[0]}|{chosen[1]}"
+        if not hasattr(self, "tradition_pair_counts") or self.tradition_pair_counts is None:
+            self.tradition_pair_counts = {}
+        self.tradition_pair_counts[ckey] = int(self.tradition_pair_counts.get(ckey, 0)) + 1
+        return chosen
 
     def _link_treatise_lineage(
         self,
@@ -771,7 +890,8 @@ class OrgsAndGeniusesEngine:
                 continue
             dt_yr = max(0.0, t_j - t_i)
             sim = float(cosine_similarity(other.vec, genius.vec))
-            decay = float(np.exp(-dt_yr / self.TAU_MEMORY_YEARS))
+            tau_mem = max(self.TAU_MEMORY_YEARS, float(getattr(self, "effective_tau_memory_years", self.TAU_MEMORY_YEARS)))
+            decay = float(np.exp(-dt_yr / tau_mem))
             same_polity = 1.0 if other.state_id == genius.state_id else 0.0
             shared_org = 1.0 if (my_orgs and (my_orgs & set(other.disciples_orgs or []))) else 0.0
             tx_bonus = 1.0 + 0.35 * same_polity + 0.25 * shared_org
@@ -1001,9 +1121,9 @@ class OrgsAndGeniusesEngine:
         gid = f"gen_{self._next_genius_num}"
         self._next_genius_num += 1
 
-        domain = str(self.rng.choice(list(GENIUS_DOMAINS.keys())))
+        t_a, t_b = self.sample_balanced_tradition_pair()
+        domain = _domain_for_tradition_pair(t_a, t_b)
         d_spec = GENIUS_DOMAINS[domain]
-        t_a, t_b = d_spec["bridge_pair"]
         vec, inspiration = synthesize_genius_vector(self.rng, self.prior, t_a, t_b)
 
         first = str(self.rng.choice(GENIUS_FIRST_NAMES))
@@ -1011,6 +1131,11 @@ class OrgsAndGeniusesEngine:
         full_name = f"{first} {last}"
         treatise = self._compose_treatise_title(domain, d_spec, inspiration, state_obj, year)
         triad = inspiration.get("triad") or {}
+        sub_school = classify_sub_school(
+            t_a, t_b,
+            [str(triad.get("source_a_file", "")), str(triad.get("source_b_file", "")), str(triad.get("bridge_file", ""))],
+            domain,
+        )
         eff_dict = (d_spec.get("mechanism_statute") or {}).get("effect", {})
         plain_eff = build_plain_effects(eff_dict, d_spec.get("axis_shifts"))
         work_content = {
@@ -1039,6 +1164,8 @@ class OrgsAndGeniusesEngine:
             work_content=work_content,
             synthesis_triad=triad,
             plain_effects=plain_eff,
+            sub_school=sub_school,
+            tradition_pair=(t_a, t_b),
             breakthrough_readiness={
                 "probability_pct": round((0.035 + 0.14 * float(getattr(state_obj, "instability", 0.15)) * 0.8) * 100.0, 1),
                 "stress_pct": round(float(getattr(state_obj, "instability", 0.15)) * 100.0, 1),
@@ -1062,6 +1189,7 @@ class OrgsAndGeniusesEngine:
     ) -> list[dict[str, Any]]:
         events: list[dict[str, Any]] = []
         states_by_id = {s.id: s for s in states}
+        self._compute_endogenous_caps(states, tech_engine)
 
         canon_lvl = float(getattr(tech_engine, "canonical_tech_level", tech_engine.total_tech_level))
         orbital_unlocked = (
@@ -1150,7 +1278,7 @@ class OrgsAndGeniusesEngine:
 
                 # Branch Secession / Schism if peripheral branch drifts too far from HQ
                 if (
-                    len(self.organizations) + len(new_schism_orgs) < self.MAX_ORGS
+                    len(self.organizations) + len(new_schism_orgs) < int(getattr(self, "effective_max_orgs", self.MAX_ORGS))
                     and b_key != f"state:{org.hq_state_id}"
                     and cosine_similarity(new_b_vec, org.vec) < 0.87
                 ):
@@ -1190,7 +1318,7 @@ class OrgsAndGeniusesEngine:
             })
 
         # Grassroots Sub-Planetary Formation when local stress or vacuum rises
-        if len(self.organizations) < self.MAX_ORGS and self.rng.random() < 0.04 * dt:
+        if len(self.organizations) < int(getattr(self, "effective_max_orgs", self.MAX_ORGS)) and self.rng.random() < 0.04 * dt:
             stressed = [s for s in states if float(s.instability) > 0.42]
             if stressed:
                 sp_state = stressed[int(self.rng.integers(0, len(stressed)))]
@@ -1209,7 +1337,7 @@ class OrgsAndGeniusesEngine:
         # 2. Spawn & Step Paradigm-Shifting Geniuses (Kuhnian Symmetry Breakers)
         # ------------------------------------------------------------------
         active_geniuses = [g for g in self.geniuses.values() if g.active]
-        if (year - self._last_spawn_check_year) >= 6.0 and len(active_geniuses) < self.MAX_ACTIVE_GENIUSES:
+        if (year - self._last_spawn_check_year) >= 6.0 and len(active_geniuses) < int(getattr(self, "effective_max_geniuses", self.MAX_ACTIVE_GENIUSES)):
             self._last_spawn_check_year = year
             # Superlinear hub weighting (pop^1.15) + anomaly crisis bonus
             weights = np.array([
@@ -1452,6 +1580,10 @@ class OrgsAndGeniusesEngine:
         return {
             "scale_counts": scale_counts,
             "unlocked_mechanisms": sorted(list(self.unlocked_mechanisms)),
+            "effective_max_geniuses": int(getattr(self, "effective_max_geniuses", self.MAX_ACTIVE_GENIUSES)),
+            "effective_max_orgs": int(getattr(self, "effective_max_orgs", self.MAX_ORGS)),
+            "effective_tau_memory_years": float(getattr(self, "effective_tau_memory_years", self.TAU_MEMORY_YEARS)),
+            "tradition_pair_counts": dict(getattr(self, "tradition_pair_counts", {}) or {}),
             "organizations": [o.to_dict() for o in self.organizations.values()],
             "geniuses": genius_dicts,
             "schools_of_thought": [s.to_dict() for s in self.schools.values()],

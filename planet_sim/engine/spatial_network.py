@@ -115,6 +115,52 @@ class SpatialNetworkEngine:
             return 0.0
         return round(max(-1.0, min(1.0, (n / s0) * (num / denom))), 3)
 
+    def _ensure_state_nodes(self, states):
+        """Synchronizes W matrix and trade/alliance graphs when off-world states secede."""
+        n = len(states)
+        if n == self.n_states and self.w_matrix.n == n:
+            return
+        for s in states:
+            sid = s.id
+            if sid not in self.trade_graph:
+                self.trade_graph.add_node(
+                    sid,
+                    name=s.name,
+                    color=f"rgb({s.color_rgb[0]},{s.color_rgb[1]},{s.color_rgb[2]})",
+                    lon=round(s.capital_coords[0], 4),
+                    lat=round(s.capital_coords[1], 4),
+                )
+            if sid not in self.alliance_graph:
+                self.alliance_graph.add_node(sid, name=s.name)
+            if sid not in self.neighbors:
+                parent_id = getattr(s, "parent_state_id", 0)
+                if parent_id is None or parent_id == sid or parent_id not in self.neighbors:
+                    parent_id = states[0].id if states and states[0].id != sid else None
+                if parent_id is not None:
+                    self.neighbors[sid] = [parent_id]
+                    self.weights_dict[sid] = [0.25]
+                    if sid not in self.neighbors[parent_id]:
+                        self.neighbors[parent_id].append(sid)
+                        self.weights_dict[parent_id].append(0.25)
+                    comm = str(self.rng.choice(COMMODITIES))
+                    self.trade_graph.add_edge(sid, parent_id, commodity=comm, volume=6.0)
+                    self.trade_graph.add_edge(parent_id, sid, commodity=str(self.rng.choice(COMMODITIES)), volume=6.0)
+                else:
+                    self.neighbors[sid] = []
+                    self.weights_dict[sid] = []
+            self.spillover_pressures.setdefault(sid, 0.0)
+        # Keep W matrix keyed strictly to active state IDs in states order
+        active_ids = [s.id for s in states]
+        nb_sub = {sid: [nb for nb in self.neighbors.get(sid, []) if nb in active_ids] for sid in active_ids}
+        wt_sub = {}
+        for sid in active_ids:
+            nbs = self.neighbors.get(sid, [])
+            wts = self.weights_dict.get(sid, [1.0] * len(nbs))
+            wt_sub[sid] = [wts[k] for k, nb in enumerate(nbs) if nb in active_ids]
+        self.w_matrix = libpysal.weights.W(nb_sub, wt_sub, id_order=active_ids, silence_warnings=True)
+        self.w_matrix.transform = "r"
+        self.n_states = n
+
     def step(self, dt, states, relations):
         """
         1. Computes spatial lag spillover across contiguous borders (libpysal).
@@ -122,6 +168,7 @@ class SpatialNetworkEngine:
         3. Updates trade flows, chokepoint centrality, and alliance blocs (networkx).
         """
         events = []
+        self._ensure_state_nodes(states)
         n = len(states)
         psi_vec = np.array([s.instability for s in states], dtype=float)
         dev_vec = np.array([s.development for s in states], dtype=float)

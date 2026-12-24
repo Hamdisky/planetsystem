@@ -924,7 +924,7 @@
                     </section>
 
                     <section class="hud-section">
-                        <h3>Trade & Alliance Graph (NetworkX)</h3>
+                        <h3>Trade &amp; Alliance Graph (NetworkX)</h3>
                         <div style="font-size:10px;color:#8fa2bd;margin-bottom:6px;">
                             Total Trade Volume: <b id="net-trade-vol" style="color:#fbbf24">0</b>
                             &nbsp;|&nbsp; <span style="color:#fbbf24">— Trade</span> &nbsp; <span
@@ -932,6 +932,33 @@
                         </div>
                         <canvas id="network-graph-canvas" width="390" height="190"
                             style="width:100%;background:#07090e;border-radius:5px;border:1px solid #212f47;"></canvas>
+                    </section>
+
+                    <section class="hud-section">
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:5px;">
+                            <h3 style="margin:0;">Interactive Trade Route Inspector</h3>
+                            <button id="btn-refresh-routes" class="btn-ctrl" style="font-size:8.6px;padding:2px 7px;">Refresh</button>
+                        </div>
+                        <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:5px;">
+                            <select id="route-scope-filter" class="state-select" style="flex:1;margin-bottom:0;font-size:9.5px;padding:3px 5px;">
+                                <option value="all">All Routes (Surface + Interplanetary)</option>
+                                <option value="surface">Surface Routes (Qamar)</option>
+                                <option value="interplanetary">Interplanetary / Orbital</option>
+                            </select>
+                            <select id="route-channel-filter" class="state-select" style="flex:1;margin-bottom:0;font-size:9.5px;padding:3px 5px;">
+                                <option value="all">All Cargo Channels</option>
+                                <option value="goods">Goods &amp; Commodities</option>
+                                <option value="energy">Energy / Power (MW)</option>
+                                <option value="volatiles">Volatiles &amp; Metals</option>
+                                <option value="people">People &amp; Migration</option>
+                                <option value="data">Data &amp; Tech Diffusion</option>
+                                <option value="biophysical">Hornborg Biophysical</option>
+                            </select>
+                        </div>
+                        <div id="trade-route-card" style="display:none;background:#050811;border:1px solid #38bdf8;border-radius:5px;padding:7px 9px;margin-bottom:6px;font-size:9.2px;color:#e2e8f0;"></div>
+                        <div id="trade-routes-list" style="max-height:190px;overflow-y:auto;display:flex;flex-direction:column;gap:4px;">
+                            <div style="font-size:9.5px;color:#64748b;">Click Refresh or select a route to inspect Goods, Energy, Volatiles, Metals, People, Data, Light-Lag &amp; Hornborg transfers.</div>
+                        </div>
                     </section>
 
                     <section class="hud-section">

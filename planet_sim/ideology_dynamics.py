@@ -608,6 +608,23 @@ class IdeologyDynamicsEngine:
                 self.lineage_graph.add_edge(p_id, fid, relation="derived")
         return fac
 
+    def register_polity(self, state_obj: Any, parent_state_id: int | None = None) -> list[IdeologicalFaction]:
+        """Initializes a 4-tradition ideological ecosystem for a newly sovereign off-world polity."""
+        if state_obj.id in self.polity_factions:
+            return self.polity_factions[state_obj.id]
+        all_keys = list(TRADITION_ARCHETYPES.keys())
+        # Off-world sovereign states skew slightly toward autonomy, science-cosmos, and decolonial/commons traditions
+        preferred = ["postcolonial", "science_cosmos", "decolonial", "marxist", "islamic_maqasid", "liberal_republican", "critical_theory", "humanist"]
+        pool = [k for k in preferred if k in all_keys] or all_keys
+        chosen = list(self.rng.choice(pool, size=min(4, len(pool)), replace=False))
+        raw_shares = self.rng.dirichlet(np.array([2.2, 1.8, 1.5, 1.2][:len(chosen)]))
+        seats = self._allocate_seats(raw_shares, self.TOTAL_SEATS)
+        factions = [self._spawn_faction(t_key, state_obj.id, st, float(sh)) for t_key, sh, st in zip(chosen, raw_shares, seats)]
+        self.polity_factions[state_obj.id] = factions
+        self.basic_structure_invariants[state_obj.id] = {}
+        self._recompute_polity_coalition(state_obj, psi=float(getattr(state_obj, "instability", 0.15)))
+        return factions
+
     def _init_polities(self, states: list[Any]) -> None:
         all_keys = list(TRADITION_ARCHETYPES.keys())
         # Give each of the 6 polities a distinct 4-tradition ideological ecosystem

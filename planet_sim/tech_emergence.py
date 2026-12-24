@@ -312,6 +312,18 @@ TREE_RELATIONS: tuple[str, ...] = ("branch_chain", "principle_bridge")
 KARDASHEV_P0_WATTS: float = 1.0e7        # K_0 = 0.10 pre-fire / early agricultural baseline
 KARDASHEV_PHI_FLOOR: float = 0.18        # Structural floor preventing recessions collapsing K(t)
 
+# Batch 18A: Off-world & megastructure habitat carrying capacities (K_{m,max})
+# Keeps Qamar's own thermal ceiling at ~2.0T-2.2T while letting total civilization scale to 10^17+!
+HABITAT_MEGASTRUCTURE_CAP: dict[str, float] = {
+    "oneill_cylinders": 1.0e10,
+    "asteroid_terraria": 5.0e11,
+    "orbital_rings": 1.0e12,
+    "birch_world_supports": 5.0e13,
+    "dyson": 1.0e14,
+    "ringworld_segments": 1.0e16,
+    "alderson_strip_arrays": 1.0e17,
+}
+
 
 def classify_kardashev(k_val: float) -> tuple[str, str]:
     """Maps continuous Carl Sagan Kardashev float K(t) into disciplined K-0 / K-1 / K-2 age & sub-milestone."""
@@ -653,6 +665,20 @@ class CombinatorialTechEngine:
         self.kardashev_float = round(k_val, 4)
         self.kardashev_class, self.kardashev_submilestone = classify_kardashev(k_val)
         return self.kardashev_float
+
+    def compute_offworld_megastructure_capacity(self) -> float:
+        """
+        Uncapped off-world habitat capacity from absorbed & physically built
+        megastructures: sum(K_{m,max} * A_{m,t} * eta_{m,t}).
+        """
+        cap = 0.0
+        for nid, k_max in HABITAT_MEGASTRUCTURE_CAP.items():
+            if nid not in self.unlocked:
+                continue
+            a_k = float(np.clip(self.node_absorption.get(nid, 0.25), 0.0, 1.0))
+            eta_m = float(np.clip(self.megastructure_buildout.get(nid, 0.0), 0.0, 1.0))
+            cap += float(k_max) * a_k * eta_m
+        return float(cap)
 
     def _compute_spanning_arborescence(self) -> None:
         """
@@ -1213,6 +1239,7 @@ class CombinatorialTechEngine:
             "p_eff_watts": self.p_eff_watts,
             "p_cap_watts": self.p_cap_watts,
             "p_actual_watts": self.p_actual_watts,
+            "offworld_mega_capacity": self.compute_offworld_megastructure_capacity(),
             "ip_regime": self.ip_regime_state["regime"],
             "unlocked_principles": sorted([t for t in self.unlocked if self.catalog.get(t, {}).get("kind") == "principle"]),
             "unlocked_space_artifacts": sorted([t for t in self.unlocked if t in SPACEFARING_ARTIFACTS]),
@@ -1285,6 +1312,7 @@ class CombinatorialTechEngine:
             "p_eff_watts": self.p_eff_watts,
             "p_cap_watts": self.p_cap_watts,
             "p_actual_watts": self.p_actual_watts,
+            "offworld_mega_capacity": self.compute_offworld_megastructure_capacity(),
             "principle_count": sum(1 for d in self.catalog.values() if d["kind"] == "principle"),
             "unlocked_principles": sum(
                 1 for nid in self.unlocked if self.catalog.get(nid, {}).get("kind") == "principle"

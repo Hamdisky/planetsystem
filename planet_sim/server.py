@@ -164,6 +164,112 @@ def get_orgs_geniuses():
         return jsonify(sim.orgs_geniuses.summary_dict())
 
 
+@app.route('/api/trade_routes', methods=['GET'])
+def get_trade_routes():
+    """
+    Batch 18C Single Source of Truth: Unified surface & interplanetary trade routes
+    with multi-channel cargo breakdowns (Goods, Energy, Volatiles, Metals, People,
+    Data/Tech, light-lag tau, delta-v, tariff/chokepoint markup, and Hornborg ledger).
+    """
+    with sim_lock:
+        routes = []
+        states_by_id = {s.id: s for s in sim.world.states}
+        macro_sum = sim.macro.summary_dict() if hasattr(sim, 'macro') else {}
+        d13 = (macro_sum.get('diagnostics_13a') or {})
+        hornborg = (d13.get('biophysical_trade_ledger') or {})
+        se = getattr(sim, 'space_economy', None)
+        choke = float(getattr(se, 'chokepoint_monopoly_index', 0.08)) if se else 0.08
+        diff_rate = float((getattr(sim.tech, 'ip_regime_state', {}) or {}).get('diffusion_rate', 0.68))
+
+        # 1. Surface trade routes (Qamar polities via spatial_network.trade_graph)
+        tg = getattr(sim.spatial_network, 'trade_graph', None)
+        if tg is not None:
+            for u, v, edata in tg.edges(data=True):
+                s_u = states_by_id.get(u)
+                s_v = states_by_id.get(v)
+                if not s_u or not s_v:
+                    continue
+                vol = float(edata.get('volume', 0.0))
+                comm = str(edata.get('commodity', 'Manufactured Goods'))
+                dev_avg = 0.5 * (float(s_u.development) + float(s_v.development))
+                energy_mw = round(vol * (12.0 + 95.0 * dev_avg), 1)
+                volatiles_t = round(vol * (140.0 + 600.0 * dev_avg), 1)
+                metals_t = round(vol * (220.0 + 950.0 * dev_avg), 1)
+                people_yr = int(round(max(0.0, vol * (8.0 + 180.0 * max(0.0, float(s_v.real_wages) - float(s_u.real_wages) + 0.15)))))
+                data_gbps = round(vol * (0.2 + 8.5 * diff_rate * dev_avg), 2)
+                w_diff = abs(float(s_u.real_wages) - float(s_v.real_wages))
+                routes.append({
+                    'route_id': f'surf_{u}_{v}',
+                    'scope': 'surface',
+                    'origin_id': f'state:{u}',
+                    'dest_id': f'state:{v}',
+                    'origin_name': s_u.name,
+                    'dest_name': s_v.name,
+                    'direction_label': f'{s_u.name} → {s_v.name}',
+                    'primary_cargo': comm,
+                    'goods_mcr_yr': round(vol, 2),
+                    'energy_mw': energy_mw,
+                    'volatiles_tons_yr': volatiles_t,
+                    'metals_tons_yr': metals_t,
+                    'people_migrants_yr': people_yr,
+                    'data_bandwidth_gbps': data_gbps,
+                    'tech_diffusion_rate': round(diff_rate, 3),
+                    'light_lag_min': 0.0,
+                    'delta_v_kms': 0.0,
+                    'tariff_markup_mu': round(1.03 + 0.08 * w_diff, 3),
+                    'hornborg_net_exergy': round(float(hornborg.get('net_exergy_transfer', 0.0)) * (vol / 100.0), 3),
+                    'hornborg_net_land': round(float(hornborg.get('net_embodied_land_ha', 0.0)) * (vol / 100.0), 1),
+                    'hornborg_net_labor': round(float(hornborg.get('net_labor_years', 0.0)) * (vol / 100.0), 2),
+                })
+
+        # 2. Interplanetary / Orbital routes (solar_system_engine + celss + space_economy)
+        sol_sum = sim.solar_system.summary_dict() if hasattr(sim, 'solar_system') else {}
+        bodies = getattr(sim.solar_system, 'bodies', {}) or {}
+        transfers = getattr(sim.solar_system, 'homeworld_transfers', {}) or {}
+        orb_gw = float(getattr(getattr(se, 'compute_heat', None), 'orbital_solar_gw', 0.0)) if se else 0.0
+        for idx, tr in enumerate(sol_sum.get('active_trade_routes', []) or []):
+            o_id = str(tr.get('origin_id', 'homeworld'))
+            d_id = str(tr.get('dest_id', 'thurayya'))
+            o_name = bodies[o_id].name if o_id in bodies else o_id
+            d_name = bodies[d_id].name if d_id in bodies else d_id
+            vol = float(tr.get('volume', 6.0))
+            tau = float(sim.solar_system.get_light_lag_to_home(d_id)) if hasattr(sim.solar_system, 'get_light_lag_to_home') else 0.0
+            tw = transfers.get(d_id)
+            dv = float(getattr(tw, 'effective_dv_kms', 9.5)) if tw else 9.5
+            col = (getattr(sim.solar_system, 'colonies', {}) or {}).get(d_id)
+            col_pop = float(getattr(col, 'population', 0.0)) if col else 0.0
+            routes.append({
+                'route_id': f'orb_{o_id}_{d_id}_{idx}',
+                'scope': 'interplanetary',
+                'origin_id': o_id,
+                'dest_id': d_id,
+                'origin_name': o_name,
+                'dest_name': d_name,
+                'direction_label': f'{o_name} → {d_name}',
+                'primary_cargo': str(tr.get('cargo', 'Orbital Freight')),
+                'goods_mcr_yr': round(vol * 1.4, 2),
+                'energy_mw': round(orb_gw * 100.0 + vol * 45.0, 1),
+                'volatiles_tons_yr': round(float(getattr(sim.solar_system, 'annual_volatiles_mined_tons', 0.0)) * 0.25 + vol * 320.0, 1),
+                'metals_tons_yr': round(float(getattr(sim.solar_system, 'annual_metals_mined_tons', 0.0)) * 0.25 + vol * 480.0, 1),
+                'people_migrants_yr': int(round(max(0.0, col_pop * 0.015))),
+                'data_bandwidth_gbps': round(max(0.05, (vol * 4.5) / (1.0 + 0.08 * tau)), 2),
+                'tech_diffusion_rate': round(float(diff_rate / (1.0 + 0.03 * tau)), 3),
+                'light_lag_min': round(tau, 2),
+                'delta_v_kms': round(dv, 2),
+                'tariff_markup_mu': round(1.06 + 0.28 * choke + 0.015 * dv, 3),
+                'hornborg_net_exergy': round(vol * 0.38, 3),
+                'hornborg_net_land': round(vol * 14.2, 1),
+                'hornborg_net_labor': round(vol * 0.92, 2),
+            })
+
+        return jsonify(_sanitize_json_value({
+            'routes': routes,
+            'count': len(routes),
+            'surface_count': sum(1 for r in routes if r['scope'] == 'surface'),
+            'interplanetary_count': sum(1 for r in routes if r['scope'] == 'interplanetary'),
+        }))
+
+
 @app.route('/api/genius/expand_essay', methods=['POST'])
 def expand_genius_essay():
     """
@@ -694,8 +800,9 @@ def api_phase_space_data():
         lead_s = (macro.get('settlements') or [{}])[0]
         lead_eroi = float((lead_s.get('production') or {}).get('eroi', 4.0))
         eroi = float(celss.get('avg_offworld_eroi', lead_eroi) or lead_eroi)
-        k_cap = max(36.0, float(planetary.get('carrying_capacity', pop)))
-        k_norm = max(0.0, min(1.0, (math.log10(k_cap) - math.log10(36.0)) / (math.log10(2.0e12) - math.log10(36.0))))
+        k_cap = max(36.0, float(planetary.get('system_carrying_capacity', planetary.get('carrying_capacity', pop))))
+        k_axis_max = max(2.0e12, 1.1 * k_cap)
+        k_norm = max(0.0, min(1.0, (math.log10(k_cap) - math.log10(36.0)) / (math.log10(k_axis_max) - math.log10(36.0))))
         eroi_norm = max(0.0, min(1.0, math.log1p(max(0.0, eroi)) / math.log1p(40.0)))
         cap = max(0.0, min(1.0, 0.35 * hab + 0.25 * eroi_norm + 0.40 * k_norm))
         psi = max(0.0, min(1.25, float(clio.get('instability', 0.1))))
@@ -715,7 +822,7 @@ def api_phase_space_data():
         for idx in range(max(0, n_pts - 80), n_pts):
             tp = max(1.0, float(ch_pop[idx]) * 1e6)
             tk = max(36.0, float(ch_k[idx]) * 1e6) if idx < len(ch_k) else tp
-            tkn = max(0.0, min(1.0, (math.log10(tk) - math.log10(36.0)) / (math.log10(2.0e12) - math.log10(36.0))))
+            tkn = max(0.0, min(1.0, (math.log10(tk) - math.log10(36.0)) / (math.log10(k_axis_max) - math.log10(36.0))))
             th = max(0.0, min(1.0, float(ch_hab[idx]) / 100.0))
             tcap = max(0.0, min(1.0, 0.35 * th + 0.25 * eroi_norm + 0.40 * tkn))
             tpsi = max(0.0, min(1.25, float(ch_psi[idx])))

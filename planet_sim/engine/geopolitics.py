@@ -4,12 +4,14 @@ Diplomacy, inter-state trade networks, geopolitical conflicts,
 civilization milestone tracking, and chronological news feed management.
 """
 
+import random
 from config import MILESTONES, N_STATES
 
 
 class GeopoliticalManager:
-    def __init__(self, states):
+    def __init__(self, states, rng_seed=42):
         self.states = states
+        self.rng = random.Random(rng_seed)
         # Relations matrix: -100 (Hostile / War) to +100 (Alliance)
         self.relations = {}
         for i in range(len(states)):
@@ -62,11 +64,22 @@ class GeopoliticalManager:
                 break
         return out
 
-    def update(self, dt, year, planet, tech_engine, sdt_engine):
+    def update(self, dt, year, planet, tech_engine, sdt_engine, total_system_pop=None):
         """
         Updates bilateral diplomatic trust, evaluates trade flow and conflict risk,
         and checks for civilization milestone progression.
         """
+        # Ensure relations matrix includes any newly sovereign off-world states
+        rng = getattr(self, 'rng', None)
+        if rng is None:
+            rng = random.Random(42)
+            self.rng = rng
+        for i in range(len(self.states)):
+            for j in range(i + 1, len(self.states)):
+                if (i, j) not in self.relations:
+                    self.relations[(i, j)] = round(float(rng.uniform(-10.0, 25.0)), 1)
+                if (j, i) not in self.relations:
+                    self.relations[(j, i)] = self.relations[(i, j)]
         # 1. Update diplomacy & trade based on stability and ideological alignment
         for i, s1 in enumerate(self.states):
             for j, s2 in enumerate(self.states):
@@ -107,8 +120,9 @@ class GeopoliticalManager:
                         causes=['diplomatic_alignment']
                     )
 
-        # 2. Check civilization milestones
+        # 2. Check civilization milestones (system-wide population for K-1 / K-2!)
         total_pop = sum(s.population for s in self.states)
+        eff_pop = max(total_pop, float(total_system_pop)) if total_system_pop is not None else total_pop
         avg_instab = sum(s.instability * s.population for s in self.states) / max(1.0, total_pop)
         
         k_float = float(getattr(tech_engine, 'kardashev_float', 0.10))
@@ -128,7 +142,7 @@ class GeopoliticalManager:
                     continue
             elif tech_engine.total_tech_level < req['tech_tier']:
                 continue
-            if total_pop < req['pop_req']:
+            if eff_pop < req['pop_req']:
                 continue
             if avg_instab > req['max_instab']:
                 continue

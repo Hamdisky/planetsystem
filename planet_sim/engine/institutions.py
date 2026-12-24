@@ -1732,6 +1732,39 @@ class InstitutionsManager:
             },
         }
 
+    @staticmethod
+    def compute_nested_council_tiers(population: float) -> dict:
+        """
+        Preserves the realistic 1499-seat deliberative ceiling per chamber while
+        scaling representation for billion- to quadrillion-scale federations via
+        nested council tiers: T(N) = 1 + max(0, ceil(log10(N / 1e7) / 3)).
+        """
+        n_pop = max(1.0, float(population))
+        if n_pop <= 1.0e7:
+            tiers = 1
+        else:
+            tiers = 1 + max(0, int(math.ceil(math.log10(n_pop / 1.0e7) / 3.0)))
+        labels = [
+            "Local Citizen Assemblies",
+            "Regional / District Councils",
+            "Planetary Parliament",
+            "Orbital & System Senate",
+            "Interstellar Confederation Council",
+        ]
+        return {
+            "chamber_seat_cap": 1499,
+            "tier_count": tiers,
+            "tier_labels": labels[:min(len(labels), tiers)],
+        }
+
+    def register_sovereign_state(self, state_obj, year: float = 0.0, formal_active: bool = True):
+        """Registers a newly independent off-world sovereign state with full institutions."""
+        if state_obj.id in self.systems:
+            return self.systems[state_obj.id]
+        sys_s = StateInstitutionalSystem(state_obj, rng_seed=self.seed + state_obj.id * 31 + int(year), formal_active=formal_active)
+        self.systems[state_obj.id] = sys_s
+        return sys_s
+
     def proclaim_one_world_government(self, states, year, reason="Constitutional Planetary Compact"):
         if self.one_world_gov["active"]:
             return None
@@ -2016,9 +2049,16 @@ class InstitutionsManager:
         return {k: round(v, 3) for k, v in agg.items()}
 
     def to_dict(self):
-        out = {
-            str(sid): sys_s.to_dict() for sid, sys_s in self.systems.items()
-        }
-        out["one_world_gov"] = dict(self.one_world_gov)
+        out = {}
+        total_pop = 0.0
+        for sid, sys_s in self.systems.items():
+            d = sys_s.to_dict()
+            p_est = float(getattr(sys_s.state, "population", 100.0))
+            total_pop += p_est
+            d["nested_council_tiers"] = self.compute_nested_council_tiers(p_est)
+            out[str(sid)] = d
+        owg = dict(self.one_world_gov)
+        owg["nested_council_tiers"] = self.compute_nested_council_tiers(total_pop)
+        out["one_world_gov"] = owg
         out["political_dynamics_13c"] = dict(self.political_dynamics)
         return out
