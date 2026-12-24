@@ -111,6 +111,7 @@ class GeopoliticalManager:
         total_pop = sum(s.population for s in self.states)
         avg_instab = sum(s.instability * s.population for s in self.states) / max(1.0, total_pop)
         
+        k_float = float(getattr(tech_engine, 'kardashev_float', 0.10))
         for key, req in MILESTONES.items():
             if key in self.unlocked_milestones:
                 continue
@@ -119,8 +120,13 @@ class GeopoliticalManager:
             if 'requires' in req:
                 if not all(r in self.unlocked_milestones for r in req['requires']):
                     continue
-                    
-            if tech_engine.total_tech_level < req['tech_tier']:
+            
+            # Primary gate: continuous Sagan Kardashev float K(t); fallback: tech_tier
+            k_min = req.get('kardashev_min')
+            if k_min is not None:
+                if k_float < float(k_min):
+                    continue
+            elif tech_engine.total_tech_level < req['tech_tier']:
                 continue
             if total_pop < req['pop_req']:
                 continue

@@ -274,6 +274,211 @@
         }).join('');
     }
 
+    // -------------------------------------------------------------------------
+    // 100% Offline LaTeX-Style Mathematical Typesetter (zero CDN / zero libs)
+    // -------------------------------------------------------------------------
+    const _TEX_SYMS = {
+        alpha: 'α', beta: 'β', gamma: 'γ', delta: 'δ', Delta: 'Δ',
+        epsilon: 'ε', varepsilon: 'ε', zeta: 'ζ', eta: 'η', theta: 'θ',
+        kappa: 'κ', lambda: 'λ', mu: 'μ', nu: 'ν', xi: 'ξ', Xi: 'Ξ',
+        pi: 'π', Pi: 'Π', rho: 'ρ', sigma: 'σ', Sigma: 'Σ', tau: 'τ',
+        phi: 'φ', varphi: 'φ', Phi: 'Φ', chi: 'χ', psi: 'ψ', Psi: 'Ψ',
+        omega: 'ω', Omega: 'Ω',
+        cdot: '·', times: '×', pm: '±', mp: '∓',
+        ge: '≥', geq: '≥', le: '≤', leq: '≤', ne: '≠', neq: '≠',
+        approx: '≈', to: '→', rightarrow: '→', leftarrow: '←',
+        implies: '⇒', infty: '∞', partial: '∂', nabla: '∇',
+        langle: '⟨', rangle: '⟩', sum: '∑', prod: '∏', int: '∫',
+        quad: '\u2003', qquad: '\u2003\u2003',
+    };
+    const _TEX_FUNCS = new Set(['ln', 'log', 'exp', 'sin', 'cos', 'tan', 'tanh', 'max', 'min', 'mean']);
+
+    function _escHtml(s) {
+        return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;');
+    }
+
+    function _readBraceGroup(src, i) {
+        if (src[i] !== '{') return { content: src[i] || '', next: i + 1 };
+        let depth = 0;
+        let start = i + 1;
+        for (let k = i; k < src.length; k++) {
+            if (src[k] === '{') depth++;
+            else if (src[k] === '}') {
+                depth--;
+                if (depth === 0) return { content: src.slice(start, k), next: k + 1 };
+            }
+        }
+        return { content: src.slice(start), next: src.length };
+    }
+
+    function renderLatexMath(tex) {
+        const s = String(tex || '');
+        let out = '';
+        let i = 0;
+        while (i < s.length) {
+            const ch = s[i];
+            if (ch === '\\') {
+                if (s[i + 1] === ',' || s[i + 1] === ';') {
+                    out += s[i + 1] === ';' ? '\u2002' : '\u2009';
+                    i += 2;
+                    continue;
+                }
+                if (s[i + 1] === '|') { out += '‖'; i += 2; continue; }
+                let j = i + 1;
+                while (j < s.length && /[a-zA-Z]/.test(s[j])) j++;
+                const cmd = s.slice(i + 1, j);
+                i = j;
+                if (cmd === 'left' || cmd === 'right') continue;
+                if (cmd === 'frac') {
+                    while (s[i] === ' ') i++;
+                    const num = _readBraceGroup(s, i); i = num.next;
+                    while (s[i] === ' ') i++;
+                    const den = _readBraceGroup(s, i); i = den.next;
+                    out += `<span class="m-frac"><span class="m-num">${renderLatexMath(num.content)}</span><span class="m-den">${renderLatexMath(den.content)}</span></span>`;
+                } else if (cmd === 'text' || cmd === 'mathrm' || cmd === 'operatorname') {
+                    while (s[i] === ' ') i++;
+                    const g = _readBraceGroup(s, i); i = g.next;
+                    out += `<span class="m-fn">${_escHtml(g.content)}</span>`;
+                } else if (cmd === 'mathbf') {
+                    while (s[i] === ' ') i++;
+                    const g = _readBraceGroup(s, i); i = g.next;
+                    out += `<b class="m-vec">${renderLatexMath(g.content)}</b>`;
+                } else if (cmd === 'mathcal') {
+                    while (s[i] === ' ') i++;
+                    const g = _readBraceGroup(s, i); i = g.next;
+                    out += `<span class="m-cal">${_escHtml(g.content)}</span>`;
+                } else if (cmd === 'dot') {
+                    while (s[i] === ' ') i++;
+                    const g = _readBraceGroup(s, i); i = g.next;
+                    out += `<span class="m-dot">${renderLatexMath(g.content)}</span>`;
+                } else if (cmd === 'sum') {
+                    out += `<span class="m-bigop">∑</span>`;
+                } else if (_TEX_FUNCS.has(cmd)) {
+                    out += `<span class="m-fn">${cmd}</span>`;
+                } else if (_TEX_SYMS[cmd]) {
+                    out += `<span class="m-sym">${_TEX_SYMS[cmd]}</span>`;
+                } else {
+                    out += _escHtml(cmd);
+                }
+            } else if (ch === '^' || ch === '_') {
+                const tag = ch === '^' ? 'sup' : 'sub';
+                i++;
+                while (s[i] === ' ') i++;
+                let g;
+                if (s[i] === '{') {
+                    g = _readBraceGroup(s, i);
+                    i = g.next;
+                } else if (s[i] === '\\') {
+                    let j = i + 1;
+                    while (j < s.length && /[a-zA-Z]/.test(s[j])) j++;
+                    g = { content: s.slice(i, j), next: j };
+                    i = j;
+                } else {
+                    g = { content: s[i] || '', next: i + 1 };
+                    i++;
+                }
+                out += `<${tag} class="m-${tag}">${renderLatexMath(g.content)}</${tag}>`;
+            } else if (ch === '{') {
+                const g = _readBraceGroup(s, i);
+                i = g.next;
+                out += renderLatexMath(g.content);
+            } else if (ch === '}') {
+                i++;
+            } else if (/[a-zA-Z]/.test(ch)) {
+                out += `<i class="m-var">${ch}</i>`;
+                i++;
+            } else if (/[=+\-*/<>]/.test(ch)) {
+                const op = ch === '-' ? '−' : _escHtml(ch);
+                out += `<span class="m-op">${op}</span>`;
+                i++;
+            } else {
+                out += _escHtml(ch);
+                i++;
+            }
+        }
+        return out;
+    }
+
+    // -------------------------------------------------------------------------
+    // Zero-Abbreviation Offline SVG Visuals for Geniuses & Schools (Batch 16)
+    // -------------------------------------------------------------------------
+    function renderSynthesisTriangle(triad) {
+        if (!triad || !triad.tradition_a_label || !triad.tradition_b_label) return '';
+        const bw = triad.blend_weights || {};
+        const af = triad.affinities || {};
+        const aPct = bw.tradition_a_pct ?? 40;
+        const bPct = bw.tradition_b_pct ?? 40;
+        const nPct = bw.novel_synthesis_pct ?? 20;
+        const cosAB = Number(af.tradition_a_to_b ?? 0).toFixed(2);
+        const cosAC = Number(af.tradition_a_to_bridge ?? 0).toFixed(2);
+        const cosBC = Number(af.tradition_b_to_bridge ?? 0).toFixed(2);
+        const wA = Math.max(1.4, Math.min(4.0, (aPct / 15)));
+        const wB = Math.max(1.4, Math.min(4.0, (bPct / 15)));
+        const trim = (s, n) => (s && s.length > n ? s.slice(0, n - 1) + '…' : (s || ''));
+        return `<div style="margin:6px 0;background:#050811;border:1px solid #1e293b;border-radius:5px;padding:6px;">
+            <div style="font-size:8.6px;color:#94a3b8;margin-bottom:3px;font-weight:600;">Semantic Synthesis Triangle (Blend Weights &amp; Cosine Similarity)</div>
+            <svg viewBox="0 0 320 112" style="width:100%;height:auto;display:block;" role="img" aria-label="Synthesis Triangle">
+                <line x1="60" y1="84" x2="160" y2="20" stroke="#38bdf8" stroke-width="${wA.toFixed(1)}" stroke-opacity="0.85"/>
+                <line x1="260" y1="84" x2="160" y2="20" stroke="#c084fc" stroke-width="${wB.toFixed(1)}" stroke-opacity="0.85"/>
+                <line x1="60" y1="84" x2="260" y2="84" stroke="#64748b" stroke-width="1.3" stroke-dasharray="4 3"/>
+                <circle cx="160" cy="20" r="8" fill="#34d399" stroke="#0f172a" stroke-width="2"/>
+                <circle cx="60" cy="84" r="7" fill="#38bdf8" stroke="#0f172a" stroke-width="2"/>
+                <circle cx="260" cy="84" r="7" fill="#c084fc" stroke="#0f172a" stroke-width="2"/>
+                <text x="160" y="9" text-anchor="middle" fill="#6ee7b7" font-size="8.2" font-weight="700">Emergent Bridge (${nPct}% novel)</text>
+                <text x="86" y="47" text-anchor="middle" fill="#7dd3fc" font-size="7.4">${aPct}% · sim ${cosAC}</text>
+                <text x="234" y="47" text-anchor="middle" fill="#d8b4fe" font-size="7.4">${bPct}% · sim ${cosBC}</text>
+                <text x="160" y="79" text-anchor="middle" fill="#94a3b8" font-size="7.2">Mutual similarity: ${cosAB}</text>
+                <text x="60" y="102" text-anchor="middle" fill="#cbd5e1" font-size="7.3">${_escHtml(trim(triad.tradition_a_label, 24))}</text>
+                <text x="260" y="102" text-anchor="middle" fill="#cbd5e1" font-size="7.3">${_escHtml(trim(triad.tradition_b_label, 24))}</text>
+            </svg>
+        </div>`;
+    }
+
+    function renderAxisPullBars(axisDetails) {
+        if (!Array.isArray(axisDetails) || !axisDetails.length) return '';
+        return `<div style="margin:6px 0;background:#050811;border:1px solid #1e293b;border-radius:5px;padding:6px;">
+            <div style="font-size:8.6px;color:#94a3b8;margin-bottom:4px;font-weight:600;">Ideological Pull Across Structural Axes (Centered at Zero)</div>` +
+            axisDetails.map(ax => {
+                const v = Math.max(-1, Math.min(1, Number(ax.value || 0)));
+                const halfPct = Math.abs(v) * 50;
+                const leftPct = v >= 0 ? 50 : (50 - halfPct);
+                const col = v >= 0 ? '#a78bfa' : '#38bdf8';
+                return `<div style="margin-bottom:5px;font-size:7.8px;color:#cbd5e1;">
+                    <div style="display:flex;justify-content:space-between;gap:6px;margin-bottom:2px;">
+                        <span style="color:${v < 0 ? '#7dd3fc' : '#64748b'};text-align:left;flex:1;">${_escHtml(ax.neg_label)}</span>
+                        <span style="color:${v >= 0 ? '#d8b4fe' : '#64748b'};text-align:right;flex:1;">${_escHtml(ax.pos_label)}</span>
+                    </div>
+                    <div style="position:relative;height:6px;background:#0f172a;border:1px solid #1e293b;border-radius:3px;">
+                        <div style="position:absolute;left:50%;top:-1px;bottom:-1px;width:1px;background:#64748b;"></div>
+                        <div style="position:absolute;left:${leftPct.toFixed(1)}%;width:${Math.max(2, halfPct).toFixed(1)}%;top:0;bottom:0;background:${col};border-radius:2px;"></div>
+                    </div>
+                    <div style="font-size:7.4px;color:#94a3b8;margin-top:1px;">${_escHtml(ax.sentence)}</div>
+                </div>`;
+            }).join('') + `</div>`;
+    }
+
+    function renderAdoptionBar(discCount, resCount, totalEligible) {
+        const d = Number(discCount || 0);
+        const r = Number(resCount || 0);
+        const tot = Math.max(d + r, Number(totalEligible || 0), 1);
+        const neutral = Math.max(0, tot - d - r);
+        const dPct = (100 * d) / tot;
+        const rPct = (100 * r) / tot;
+        const nPct = Math.max(0, 100 - dPct - rPct);
+        return `<div style="margin:5px 0;">
+            <div style="display:flex;height:7px;border-radius:4px;overflow:hidden;border:1px solid #1e293b;background:#0f172a;">
+                <div style="width:${dPct.toFixed(1)}%;background:#34d399;" title="Adopting Organizations: ${d}"></div>
+                <div style="width:${rPct.toFixed(1)}%;background:#fb7185;" title="Resisting Organizations: ${r}"></div>
+                <div style="width:${nPct.toFixed(1)}%;background:#334155;" title="Neutral or Out of Reach: ${neutral}"></div>
+            </div>
+            <div style="display:flex;justify-content:space-between;font-size:7.8px;color:#94a3b8;margin-top:2px;">
+                <span style="color:#6ee7b7;">Adopting Organizations: <b>${d}</b></span>
+                <span style="color:#fda4af;">Resisting Organizations: <b>${r}</b></span>
+                <span>Neutral or Out of Reach: <b>${neutral}</b></span>
+            </div>
+        </div>`;
+    }
+
     window.SimShared = {
         PARTY_COLORS,
         factionColor,
@@ -285,5 +490,9 @@
         renderELJBar,
         renderBobbittBars,
         renderOvertonBars,
+        renderLatexMath,
+        renderSynthesisTriangle,
+        renderAxisPullBars,
+        renderAdoptionBar,
     };
 })();

@@ -186,6 +186,7 @@ class PlanetaryAtmosphere:
         offworld_metals_yr=0.0,
         offworld_volatiles_yr=0.0,
         orbital_solar_gw=0.0,
+        ip_regime_rd_mult=1.0,
     ):
         """
         Computes coupled thermodynamic & material ceilings on population,
@@ -257,6 +258,7 @@ class PlanetaryAtmosphere:
         offworld_metals_yr=0.0,
         offworld_volatiles_yr=0.0,
         orbital_solar_gw=0.0,
+        ip_regime_rd_mult=1.0,
     ):
         """
         Expands pressurized pod/dome/arcology capacity H(t) subject to finite crustal
@@ -318,7 +320,7 @@ class PlanetaryAtmosphere:
         phi_rd = 0.55
         l_rd = max(1.0, float(population) * (0.004 + 0.008 * min(1.0, t_lvl / 4.0)))
         a_stock = max(1.0, 1.0 + 2.5 * t_lvl)
-        self.directed_rd_rate = float(max(0.002, min(0.18, 0.015 * math.log1p(l_rd) / (a_stock ** (1.0 - phi_rd)))))
+        self.directed_rd_rate = float(max(0.002, min(0.18, 0.015 * float(ip_regime_rd_mult) * math.log1p(l_rd) / (a_stock ** (1.0 - phi_rd)))))
         prev_mat = self.material_intensity
         self.material_intensity = float(
             self.material_floor + (self.material_intensity - self.material_floor) * math.exp(-0.22 * self.directed_rd_rate * min(5.0, dt))
@@ -392,6 +394,7 @@ class PlanetaryAtmosphere:
         offworld_metals_yr=0.0,
         offworld_volatiles_yr=0.0,
         orbital_solar_gw=0.0,
+        ip_regime_rd_mult=1.0,
     ):
         """
         Calculates resource-restrained carrying capacity K(t):

@@ -387,6 +387,11 @@ def load_simworld_from_bytes(raw_bytes: bytes) -> tuple[Any, dict[str, Any]]:
     restored_sim.emergence.prior = dual.doctrinal
     if hasattr(restored_sim, "space_economy") and restored_sim.space_economy is not None:
         restored_sim.space_economy.corpus_prior = dual.space_economy
+    if hasattr(restored_sim, "tech") and hasattr(restored_sim.tech, "_ensure_batch15_defaults"):
+        restored_sim.tech._ensure_batch15_defaults()
+    if hasattr(restored_sim, "macro") and restored_sim.macro is not None:
+        # Force live_equations rebuild with latest LaTeX & Batch 15/16 bindings on next /api/state
+        restored_sim.macro.live_equations = []
     restored_sim.running = False  # Pause on branch load so user can inspect before advancing
 
     if hasattr(restored_sim, "narrator") and restored_sim.narrator and narrator_raw:

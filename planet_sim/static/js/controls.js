@@ -31,6 +31,7 @@ class DashboardController {
         this.batch3 = new Batch3UI();
         this.macroUI = typeof MacroEconUI === 'function' ? new MacroEconUI() : null;
         
+        this.initSidebarResizer();
         this._bindUI();
         this._initCanvases();
         this.fetchFullState();
@@ -43,6 +44,136 @@ class DashboardController {
             requestAnimationFrame(loop);
         };
         requestAnimationFrame(loop);
+    }
+
+    initSidebarResizer() {
+        const resizer = document.getElementById('sidebar-resizer');
+        const panel = document.getElementById('sidebar-panel');
+        if (!resizer || !panel) return;
+
+        const MIN_W = 320;
+        const DEFAULT_W = 440;
+        const WIDE_W = 680;
+        const STORAGE_KEY = 'hamdi_sim_sidebar_width';
+
+        const clampW = (w) => {
+            const maxW = Math.max(MIN_W + 60, Math.floor(window.innerWidth * 0.78));
+            return Math.max(MIN_W, Math.min(maxW, Math.round(w)));
+        };
+
+        let rafId = null;
+        const applyWidth = (w, persist = false) => {
+            const next = clampW(w);
+            panel.style.width = `${next}px`;
+            if (persist) {
+                try { localStorage.setItem(STORAGE_KEY, String(next)); } catch (_) {}
+            }
+            if (!rafId) {
+                rafId = requestAnimationFrame(() => {
+                    rafId = null;
+                    window.dispatchEvent(new Event('resize'));
+                });
+            }
+        };
+
+        try {
+            const saved = parseInt(localStorage.getItem(STORAGE_KEY) || '', 10);
+            if (!Number.isNaN(saved) && saved >= MIN_W) applyWidth(saved, false);
+        } catch (_) {}
+
+        let dragging = false;
+        const onMove = (clientX) => {
+            if (!dragging) return;
+            applyWidth(window.innerWidth - clientX, false);
+        };
+        const stopDrag = () => {
+            if (!dragging) return;
+            dragging = false;
+            resizer.classList.remove('dragging');
+            document.body.classList.remove('sidebar-resizing');
+            const cur = panel.getBoundingClientRect().width;
+            applyWidth(cur, true);
+        };
+
+        resizer.addEventListener('pointerdown', (e) => {
+            e.preventDefault();
+            dragging = true;
+            resizer.classList.add('dragging');
+            document.body.classList.add('sidebar-resizing');
+            try { resizer.setPointerCapture(e.pointerId); } catch (_) {}
+        });
+        resizer.addEventListener('pointermove', (e) => onMove(e.clientX));
+        resizer.addEventListener('pointerup', stopDrag);
+        resizer.addEventListener('pointercancel', stopDrag);
+        resizer.addEventListener('dblclick', () => {
+            const cur = panel.getBoundingClientRect().width;
+            applyWidth(cur > 560 ? DEFAULT_W : WIDE_W, true);
+        });
+        window.addEventListener('resize', () => {
+            const cur = panel.getBoundingClientRect().width;
+            if (cur > window.innerWidth * 0.78) applyWidth(cur, false);
+        });
+
+        // Vertical drag splitter between BranchedMenu and lower tab reading window
+        const vResizer = document.getElementById('sidebar-v-resizer');
+        const menuEl = document.getElementById('sidebar-branched-menu');
+        const fsBtn = document.getElementById('btn-sidebar-fullscreen');
+        const V_KEY = 'hamdi_sim_menu_height';
+        const clampH = (h) => Math.max(64, Math.min(Math.floor(window.innerHeight * 0.72), Math.round(h)));
+
+        if (vResizer && menuEl) {
+            try {
+                const savedH = parseInt(localStorage.getItem(V_KEY) || '', 10);
+                if (!Number.isNaN(savedH) && savedH >= 64) {
+                    menuEl.style.maxHeight = `${clampH(savedH)}px`;
+                    menuEl.style.height = `${clampH(savedH)}px`;
+                }
+            } catch (_) {}
+
+            let vDragging = false;
+            const stopVDrag = () => {
+                if (!vDragging) return;
+                vDragging = false;
+                vResizer.classList.remove('dragging');
+                document.body.classList.remove('sidebar-v-resizing');
+                try { localStorage.setItem(V_KEY, String(Math.round(menuEl.getBoundingClientRect().height))); } catch (_) {}
+            };
+            vResizer.addEventListener('pointerdown', (e) => {
+                if (e.target === fsBtn || document.body.classList.contains('tab-fullscreen-active')) return;
+                e.preventDefault();
+                vDragging = true;
+                vResizer.classList.add('dragging');
+                document.body.classList.add('sidebar-v-resizing');
+                try { vResizer.setPointerCapture(e.pointerId); } catch (_) {}
+            });
+            vResizer.addEventListener('pointermove', (e) => {
+                if (!vDragging) return;
+                const top = menuEl.getBoundingClientRect().top;
+                const nextH = clampH(e.clientY - top);
+                menuEl.style.maxHeight = `${nextH}px`;
+                menuEl.style.height = `${nextH}px`;
+            });
+            vResizer.addEventListener('pointerup', stopVDrag);
+            vResizer.addEventListener('pointercancel', stopVDrag);
+        }
+
+        // Toggleable Fullscreen Reading Mode for the active lower tab pane
+        if (fsBtn) {
+            const setFs = (on) => {
+                document.body.classList.toggle('tab-fullscreen-active', on);
+                fsBtn.textContent = on ? '✕ Exit Fullscreen' : '⤢ Fullscreen';
+                if (!on) window.dispatchEvent(new Event('resize'));
+            };
+            fsBtn.addEventListener('click', (e) => {
+                e.stopPropagation();
+                setFs(!document.body.classList.contains('tab-fullscreen-active'));
+            });
+            document.addEventListener('keydown', (e) => {
+                if (e.key === 'Escape' && document.body.classList.contains('tab-fullscreen-active')) {
+                    setFs(false);
+                }
+            });
+        }
     }
 
     _initCanvases() {
@@ -298,6 +429,7 @@ class DashboardController {
                             { value: 'tab-clio', label: 'Cliodynamics', icon: '📈' },
                             { value: 'tab-ideology', label: 'Ideology', icon: '⚖' },
                             { value: 'tab-emergence', label: 'Orgs & Systems', icon: '🏛' },
+                            { value: 'tab-geniuses', label: 'Geniuses & Schools', icon: '💡' },
                             { value: 'tab-factions', label: 'Society', icon: '👥' },
                             { value: 'tab-lineages', label: 'Lineages & Legends', icon: '📜' },
                         ]
@@ -453,12 +585,17 @@ class DashboardController {
     }
 
     fetchFullState() {
-        fetch('/api/state')
-            .then(r => r.json())
+        fetch(`/api/state?t=${Date.now()}`, { cache: 'no-store' })
+            .then(r => {
+                if (!r.ok) throw new Error(`HTTP ${r.status} from /api/state`);
+                return r.json();
+            })
             .then(data => {
                 this.currentState = data;
                 if (this.rendererMap) this.rendererMap.cachedTerrainSig = '';
                 if (this.renderer3D && this.renderer3D.lod) this.renderer3D.lod.stateSignature = '';
+                if (this.refinements) this.refinements._panelSigs = {};
+                if (this.macroUI) this.macroUI._eqSig = '';
                 this.updateUI(data);
                 this.updateTechTree(data.technology);
                 this.updateFactionsList(data.states);
@@ -669,15 +806,39 @@ class DashboardController {
     }
 
     updateMilestones(unlocked) {
-        const milestones = ['satellites', 'space_elevator', 'kardashev_1', 'ecumenopolis', 'dyson_swarm'];
+        const milestones = [
+            'k0_agrarian', 'k0_industrial', 'satellites', 'space_elevator',
+            'kardashev_1', 'k1_cislunar', 'ecumenopolis', 'k1_interplanetary',
+            'dyson_swarm', 'k2_matrioshka', 'k2_trans_stellar',
+        ];
+        const list = Array.isArray(unlocked) ? unlocked : [];
         milestones.forEach(m => {
             const el = document.getElementById(`ms-${m}`);
             if (el) {
-                const isUnlocked = unlocked.includes(m);
+                const isUnlocked = list.includes(m);
                 el.style.color = isUnlocked ? '#34d399' : '#576982';
-                el.querySelector('.ms-icon').textContent = isUnlocked ? '●' : '○';
+                const icon = el.querySelector('.ms-icon');
+                if (icon) icon.textContent = isUnlocked ? '●' : '○';
             }
         });
+        // Update Carl Sagan Kardashev Float gauge live from single source of truth (state.technology)
+        const tech = this.currentState && this.currentState.technology;
+        if (tech) {
+            const k = Number(tech.kardashev_float ?? 0.10);
+            const kCls = tech.kardashev_class || 'Kardashev-0';
+            const kSub = tech.kardashev_submilestone || '';
+            const pEff = Number(tech.p_eff_watts ?? 1e7);
+            const kValEl = document.getElementById('kardashev-float-val');
+            const kBadge = document.getElementById('kardashev-class-badge');
+            const kWatts = document.getElementById('kardashev-watts-val');
+            const kFill = document.getElementById('kardashev-bar-fill');
+            const kSubEl = document.getElementById('kardashev-submilestone-lbl');
+            if (kValEl) kValEl.textContent = `K ${k.toFixed(3)}`;
+            if (kBadge) kBadge.textContent = kCls;
+            if (kWatts) kWatts.textContent = `P_eff: ${pEff.toExponential(2)} W`;
+            if (kFill) kFill.style.width = `${Math.max(1, Math.min(100, (k / 2.60) * 100)).toFixed(1)}%`;
+            if (kSubEl) kSubEl.textContent = kSub;
+        }
     }
 
     updateNewsFeed(news) {
@@ -708,30 +869,11 @@ class DashboardController {
     }
 
     updateTechTree(tech) {
-        if (!tech) return;
-        const container = document.getElementById('tech-tree-container');
-        if (!container) return;
-        const unlocked = new Set(tech.unlocked || []);
-        const available = new Set(tech.available || []);
-        const current = tech.current;
-
-        const nameToId = {
-            'Fire': 'fire', 'Combustion': 'combustion', 'Electricity': 'electricity', 'Nuclear': 'nuclear', 'Fusion': 'fusion',
-            'Agriculture': 'agriculture', 'Medicine': 'medicine', 'Genetics': 'genetics', 'Biotech': 'biotech', 'Eco-Eng': 'eco_eng',
-            'Writing': 'writing', 'Math': 'mathematics', 'Printing': 'printing', 'Computers': 'computers', 'AI': 'ai',
-            'Metallurgy': 'metallurgy', 'Bronze': 'bronze', 'Steel': 'steel', 'Nanotech': 'nanotech', 'Smart Matter': 'smart_matter',
-            'Astronomy': 'astronomy', 'Navigation': 'navigation', 'Telescopes': 'telescopes', 'Rocketry': 'rocketry',
-            'Space Elevator': 'space_elev', 'Dyson Swarm': 'dyson'
-        };
-
-        container.querySelectorAll('.tech-chip').forEach(chip => {
-            const tid = nameToId[chip.textContent.trim()];
-            if (!tid) return;
-            chip.classList.remove('unlocked', 'researching', 'available');
-            if (unlocked.has(tid)) chip.classList.add('unlocked');
-            else if (tid === current) chip.classList.add('researching');
-            else if (available.has(tid)) chip.classList.add('available');
-        });
+        // Legacy manual `nameToId` retired in Batch 15C.
+        // Single source of truth is `state.tech_dag` rendered by `RefinementsUI.updateCombinatorialTechSection`.
+        if (this.refinements && this.currentState && this.currentState.tech_dag) {
+            this.refinements.updateCombinatorialTechSection(this.currentState);
+        }
     }
 
     showCitySelected(city) {

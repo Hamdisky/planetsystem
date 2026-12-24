@@ -7,6 +7,7 @@ Provides REST and polling endpoints for real-time telemetry, controls, and calcu
 import os
 import sys
 import json
+import math
 import time
 import threading
 from flask import Flask, jsonify, request, render_template, send_file
@@ -76,12 +77,23 @@ def index():
     return render_template('index.html')
 
 
+def _sanitize_json_value(obj):
+    """Recursively converts NaN/Infinity floats to 0.0 so browser JSON.parse never fails."""
+    if isinstance(obj, float):
+        return obj if math.isfinite(obj) else 0.0
+    if isinstance(obj, dict):
+        return {k: _sanitize_json_value(v) for k, v in obj.items()}
+    if isinstance(obj, (list, tuple)):
+        return [_sanitize_json_value(v) for v in obj]
+    return obj
+
+
 @app.route('/api/state', methods=['GET'])
 def get_state():
     """Returns the complete simulation snapshot, including world grid."""
     with sim_lock:
         state = sim.get_full_state()
-    return jsonify(state)
+    return jsonify(_sanitize_json_value(state))
 
 
 @app.route('/api/tick', methods=['GET'])
@@ -89,7 +101,7 @@ def get_tick():
     """Lightweight incremental telemetry update (fast, no elevation grid)."""
     with sim_lock:
         tick_data = sim.get_tick_state()
-    return jsonify(tick_data)
+    return jsonify(_sanitize_json_value(tick_data))
 
 
 @app.route('/api/state_detail/<int:state_id>', methods=['GET'])
@@ -150,6 +162,54 @@ def get_orgs_geniuses():
     """Returns multi-scale organizations, paradigm-shifting geniuses, and schools of thought."""
     with sim_lock:
         return jsonify(sim.orgs_geniuses.summary_dict())
+
+
+@app.route('/api/genius/expand_essay', methods=['POST'])
+def expand_genius_essay():
+    """
+    Optional, strictly on-demand essay expander (NEVER called during ticks).
+    Defaults to deterministic 3-point corpus synthesis unless `use_llm=True`
+    and an API key is configured on `sim.narrator`.
+    """
+    payload = request.get_json(silent=True) or {}
+    agent_id = str(payload.get('agent_id', '')).strip()
+    use_llm = bool(payload.get('use_llm', False))
+    with sim_lock:
+        g = sim.orgs_geniuses.geniuses.get(agent_id)
+        if g is None:
+            return jsonify({'error': 'Thinker not found'}), 404
+        gd = g.to_dict()
+        triad = gd.get('synthesis_triad') or {}
+        pe = gd.get('plain_effects') or {}
+        det_essay = (
+            f"{gd['name']} ({gd['domain_title']}, {gd['state_name']}) builds a synthesis between "
+            f"{triad.get('tradition_a_label', 'first tradition')} (drawing on {triad.get('source_a_title', 'primary source')}) and "
+            f"{triad.get('tradition_b_label', 'second tradition')} (drawing on {triad.get('source_b_title', 'counterpart source')}), "
+            f"converging through {triad.get('bridge_title', 'a complementary bridge work')}. "
+            + " ".join(pe.get('statute_sentences', []) + pe.get('axis_sentences', []))
+        )
+        if use_llm and sim.narrator and getattr(sim.narrator, 'api_key', ''):
+            try:
+                ctx = {
+                    'narrative_kind': 'paradigm_treatise_essay',
+                    'thinker': gd['name'],
+                    'domain': gd['domain_title'],
+                    'treatise_title': gd['treatise_title'],
+                    'polity': gd['state_name'],
+                    'synthesis_triad': triad,
+                    'plain_effects': pe,
+                }
+                res = sim.narrator.generate_narrative('paradigm_treatise_essay', ctx, force_on_demand=True)
+                essay_txt = (res.get('narrative') or res.get('text') or det_essay)
+                return jsonify({'agent_id': agent_id, 'source': res.get('source', 'llm'), 'essay': essay_txt})
+            except Exception as exc:
+                return jsonify({'agent_id': agent_id, 'source': 'deterministic_fallback', 'essay': det_essay, 'note': str(exc)})
+        return jsonify({
+            'agent_id': agent_id,
+            'source': 'deterministic_offline',
+            'essay': det_essay,
+            'note': 'Offline 3-point synthesis (enable an LLM API key to expand via DeepSeek).' if use_llm else '',
+        })
 
 
 @app.route('/api/emergence', methods=['GET'])
@@ -292,6 +352,7 @@ def get_equations():
             space_law=sim.space_law,
             ideology=sim.ideology,
             atmosphere_gcm=sim.atmosphere_gcm,
+            tech=sim.tech,
         )
         sim.macro.live_equations = eqs
         return jsonify({'equations': eqs, 'year': round(sim.year, 1)})

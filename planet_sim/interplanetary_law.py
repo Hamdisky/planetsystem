@@ -547,6 +547,14 @@ class InterplanetaryLawEngine:
                     ),
                 })
 
+        # Batch 15B (N5 feedback): export live safeguard treaty coverage back to tech_engine
+        active_treaties = [tr for tr in self.dual_use_treaties.values() if tr.active]
+        if active_treaties:
+            compliant_n = sum(1 for tr in active_treaties if tr.compliance_status == "compliant")
+            tech_engine.treaty_coverage = round(compliant_n / float(len(active_treaties)), 3)
+        else:
+            tech_engine.treaty_coverage = 0.0
+
         return events
 
     def step(

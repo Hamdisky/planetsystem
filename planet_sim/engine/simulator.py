@@ -244,9 +244,12 @@ class PlanetSimulator:
             for tid in ('electricity', 'computers', 'steel', 'rocketry'):
                 if tid not in self.tech.unlocked:
                     self.tech.unlocked.add(tid)
-            self.tech.total_tech_level = float(
-                sum(self.tech.catalog[t]['boost'] for t in self.tech.unlocked if t in self.tech.catalog)
-            )
+            if hasattr(self.tech, '_recompute_tech_levels'):
+                self.tech._recompute_tech_levels()
+            else:
+                self.tech.total_tech_level = float(
+                    sum(self.tech.catalog[t]['boost'] for t in self.tech.unlocked if t in self.tech.catalog)
+                )
             if 'cislunar_depot' not in self.solar_system.colonies:
                 sponsor = max(self.world.states, key=lambda s: s.development)
                 ev = self.solar_system.found_colony(
@@ -509,6 +512,7 @@ class PlanetSimulator:
             orgs_engine=self.orgs_geniuses,
             institutions_mgr=self.institutions,
             spatial_network=self.spatial_network,
+            space_economy=self.space_economy,
             kg=self.kg,
         )
         for ev in tech_events:
@@ -560,6 +564,7 @@ class PlanetSimulator:
         offworld_metals_yr = getattr(self.solar_system, 'annual_metals_mined_tons', 0.0)
         offworld_vols_yr = getattr(self.solar_system, 'annual_volatiles_mined_tons', 0.0)
         orbital_solar_gw = getattr(getattr(self.space_economy, 'compute_heat', None), 'orbital_solar_gw', 0.0)
+        _ip_rd = float((getattr(self.tech, 'ip_regime_state', None) or {}).get('artifact_rd_mult', 1.0))
         self.atmosphere.update_habitat_capacity(
             dt, self.sdt.N, self.tech.total_tech_level,
             real_wage=self.sdt.W, ox_effort=eff_ox,
@@ -567,6 +572,7 @@ class PlanetSimulator:
             offworld_metals_yr=offworld_metals_yr,
             offworld_volatiles_yr=offworld_vols_yr,
             orbital_solar_gw=orbital_solar_gw,
+            ip_regime_rd_mult=_ip_rd,
         )
         k_target = self.atmosphere.carrying_capacity(
             self.tech.total_tech_level,
@@ -802,9 +808,10 @@ class PlanetSimulator:
                 tick_events.append(ecu_ev)
 
         # 12. Batch 2A-D: Multi-Body Solar System, CELSS, Spacers & Space Law
+        canon_tech_lvl = float(getattr(self.tech, 'canonical_tech_level', self.tech.total_tech_level))
         if run_heavy_graph_pass and self.era.industrial_habitats_active and (
             'rocketry' in self.tech.unlocked
-            or self.tech.total_tech_level >= 0.85
+            or canon_tech_lvl >= 0.85
             or len(self.solar_system.colonies) > 0
         ):
             solar_events = self.solar_system.step(
@@ -978,7 +985,7 @@ class PlanetSimulator:
                 )
             tick_events.extend(space_econ_events)
 
-        # 14E. Single unified refresh of Live Equations & Variables Inspector (all 14 cross-domain equations)
+        # 14E. Single unified refresh of Live Equations & Variables Inspector (all 18 cross-domain equations)
         if not fast_skip:
             self.macro.live_equations = self.macro.build_live_equations_snapshot(
                 self.atmosphere, self.sdt, self.space_economy,
@@ -986,6 +993,7 @@ class PlanetSimulator:
                 space_law=self.space_law,
                 ideology=self.ideology,
                 atmosphere_gcm=self.atmosphere_gcm,
+                tech=self.tech,
             )
 
         # 15. Batch 3: Auto-Checkpoint Counterfactual Branches & Optional Grounded Narrator
@@ -1068,6 +1076,7 @@ class PlanetSimulator:
             space_law=self.space_law,
             ideology=self.ideology,
             atmosphere_gcm=self.atmosphere_gcm,
+            tech=self.tech,
         )
 
         return {
@@ -1113,6 +1122,7 @@ class PlanetSimulator:
                 space_law=self.space_law,
                 ideology=self.ideology,
                 atmosphere_gcm=self.atmosphere_gcm,
+                tech=self.tech,
             )
 
         return {

@@ -486,6 +486,87 @@ class PriorEmbeddingSpace:
         idx = int(rng.integers(0, len(self.concepts)))
         return idx, self.embeddings[idx].copy(), self.concepts[idx]
 
+    @staticmethod
+    def extract_clean_sentence(text: str, max_chars: int = 260) -> str:
+        """
+        Extracts a readable, complete sentence from a corpus chunk—skipping
+        truncated mid-sentence openings, page headers, and trailing fragments.
+        """
+        import re as _re
+        raw = _re.sub(r"\s+", " ", str(text or "")).strip()
+        if not raw:
+            return ""
+        # Drop leading non-alphabetic/lowercase fragment up to first sentence break
+        if raw[0].islower() or not raw[0].isalpha():
+            m = _re.search(r"[.!?]\s+([A-Z][^.!?]{24,})", raw)
+            if m:
+                raw = raw[m.start(1):].strip()
+        # Split into candidate sentences and pick the best substantive complete one
+        parts = _re.split(r"(?<=[.!?])\s+", raw)
+        good = [
+            p.strip() for p in parts
+            if len(p.strip()) >= 42
+            and p.strip()[0].isupper()
+            and p.strip()[-1] in ".!?"
+            and not p.strip().lower().startswith(("chapter ", "figure ", "table ", "see ", "ibid", "copyright"))
+        ]
+        if good:
+            chosen = good[0]
+            if len(chosen) > max_chars:
+                # Trim cleanly on a clause or word boundary
+                cut = chosen[:max_chars - 1].rsplit(" ", 1)[0].rstrip(",;:")
+                return cut + "."
+            return chosen
+        # Fallback: word-boundary slice ending cleanly
+        if len(raw) > max_chars:
+            raw = raw[:max_chars - 3].rsplit(" ", 1)[0].rstrip(",;:") + "..."
+        return raw
+
+    def query_nearest_excluding(
+        self,
+        query_vec: np.ndarray,
+        exclude_sources: set[str] | None = None,
+        top_k: int = 3,
+        max_excerpt_chars: int = 260,
+    ) -> list[dict[str, Any]]:
+        """
+        Vectorized nearest-neighbor lookup excluding specified source filenames
+        so dialectical synthesis discovers a genuinely complementary third bridge book.
+        """
+        if not self.concepts:
+            return []
+        excl = {str(x) for x in (exclude_sources or set()) if x}
+        q = normalize_vec(query_vec)
+        scores = self.embeddings @ q
+        # Inspect top candidate pool large enough to skip excluded parent books
+        pool_k = min(len(self.concepts), max(top_k * 12, 80))
+        if len(self.concepts) > pool_k:
+            part = np.argpartition(scores, -pool_k)[-pool_k:]
+            order = part[np.argsort(scores[part])[::-1]]
+        else:
+            order = np.argsort(scores)[::-1]
+
+        out: list[dict[str, Any]] = []
+        seen_src = set(excl)
+        for idx in order:
+            c = self.concepts[int(idx)]
+            sf = str(c.get("source_file", ""))
+            if sf in seen_src:
+                continue
+            seen_src.add(sf)
+            out.append({
+                "index": int(idx),
+                "id": c.get("id", f"idx_{int(idx)}"),
+                "similarity": round(float(scores[int(idx)]), 4),
+                "source_file": sf,
+                "traditions": c.get("traditions", []),
+                "excerpt": self.extract_clean_sentence(str(c.get("excerpt", "")), max_chars=max_excerpt_chars),
+                "vec": self.embeddings[int(idx)].copy(),
+            })
+            if len(out) >= max(1, int(top_k)):
+                break
+        return out
+
     def summary_dict(self) -> dict[str, Any]:
         return {
             "active_run_tag": self.active_run_tag,

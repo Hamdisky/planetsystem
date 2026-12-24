@@ -313,9 +313,10 @@ class EmergenceEngine:
             if aut_vals:
                 avg_autonomy = float(np.mean(aut_vals))
 
+        mono_hazard = float(getattr(tech_engine, "monoculture_hazard", 0.0))
         self.coupling_tightness = float(
             np.clip(
-                0.28 + 0.42 * avg_dev + 0.25 * tech_progress - 0.16 * fiscal_slack - 0.12 * max(0.0, avg_autonomy),
+                0.28 + 0.42 * avg_dev + 0.25 * tech_progress + 0.22 * mono_hazard - 0.16 * fiscal_slack - 0.12 * max(0.0, avg_autonomy),
                 0.12,
                 0.98,
             )

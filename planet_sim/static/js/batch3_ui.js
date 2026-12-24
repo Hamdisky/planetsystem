@@ -325,19 +325,71 @@ class Batch3UI {
             uploadInput.addEventListener('change', (e) => {
                 const file = e.target.files && e.target.files[0];
                 if (!file) return;
+
+                const wrap = document.getElementById('world-upload-progress-wrap');
+                const stage = document.getElementById('world-upload-stage');
+                const pctEl = document.getElementById('world-upload-pct');
+                const fill = document.getElementById('world-upload-fill');
+                const fmtMB = (b) => `${(b / (1024 * 1024)).toFixed(2)} MB`;
+
+                if (wrap) wrap.style.display = 'block';
+                if (fill) {
+                    fill.classList.remove('upload-progress-indeterminate');
+                    fill.style.width = '0%';
+                }
+                if (stage) stage.textContent = `Uploading ${file.name}…`;
+                if (pctEl) pctEl.textContent = '0%';
+                this._setWorldStatus(`Preparing upload (${fmtMB(file.size)})…`);
+
                 const fd = new FormData();
                 fd.append('file', file);
-                fetch('/api/world/upload', { method: 'POST', body: fd })
-                    .then(r => r.json())
-                    .then(data => {
-                        if (data.error) {
-                            this._setWorldStatus(data.error, true);
-                        } else {
-                            this._setWorldStatus(`Loaded uploaded archive (Year ${data.manifest.year})`);
-                            if (window.app) window.app.fetchFullState();
-                        }
-                    })
-                    .catch(() => this._setWorldStatus('Upload failed.', true));
+
+                const xhr = new XMLHttpRequest();
+                xhr.open('POST', '/api/world/upload', true);
+
+                xhr.upload.onprogress = (ev) => {
+                    if (!ev.lengthComputable) return;
+                    const pct = Math.min(100, Math.round((ev.loaded / ev.total) * 100));
+                    if (fill) fill.style.width = `${pct}%`;
+                    if (pctEl) pctEl.textContent = `${pct}%`;
+                    if (stage) {
+                        stage.textContent = pct < 100
+                            ? `Uploading (${fmtMB(ev.loaded)} / ${fmtMB(ev.total)})…`
+                            : 'Restoring .simworld into simulation…';
+                    }
+                    if (pct >= 100 && fill) {
+                        fill.classList.add('upload-progress-indeterminate');
+                        if (pctEl) pctEl.textContent = 'Applying…';
+                    }
+                };
+
+                xhr.onload = () => {
+                    if (fill) fill.classList.remove('upload-progress-indeterminate');
+                    let data = {};
+                    try { data = JSON.parse(xhr.responseText || '{}'); } catch (_) {}
+                    if (xhr.status >= 200 && xhr.status < 300 && !data.error) {
+                        if (fill) fill.style.width = '100%';
+                        if (pctEl) pctEl.textContent = '100%';
+                        if (stage) stage.textContent = 'World restored!';
+                        const yr = data.manifest && data.manifest.year != null ? data.manifest.year : '?';
+                        this._setWorldStatus(`Loaded uploaded archive (Year ${yr})`);
+                        if (window.app) window.app.fetchFullState();
+                        setTimeout(() => { if (wrap) wrap.style.display = 'none'; }, 2200);
+                    } else {
+                        if (wrap) wrap.style.display = 'none';
+                        this._setWorldStatus(data.error || `Upload failed (HTTP ${xhr.status}).`, true);
+                    }
+                    uploadInput.value = '';
+                };
+
+                xhr.onerror = () => {
+                    if (fill) fill.classList.remove('upload-progress-indeterminate');
+                    if (wrap) wrap.style.display = 'none';
+                    this._setWorldStatus('Upload failed (network error).', true);
+                    uploadInput.value = '';
+                };
+
+                xhr.send(fd);
             });
         }
 

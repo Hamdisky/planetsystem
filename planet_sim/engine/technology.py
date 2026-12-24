@@ -149,6 +149,12 @@ TECH_TREE = {
 
 
 class TechnologyEngine:
+    """
+    Legacy 26-node linear tech engine (superseded at runtime by
+    `planet_sim.tech_emergence.CombinatorialTechEngine`).
+    Kept for backwards compatibility; `TECH_TREE` remains the read-only
+    canonical Base 26 catalog imported by `CombinatorialTechEngine`.
+    """
     def __init__(self):
         self.unlocked = set()
         self.current_research = 'fire'
@@ -169,8 +175,8 @@ class TechnologyEngine:
 
     def update(self, dt, population, instability):
         """
-        Accumulates research points and advances technology.
-        Returns list of unlocked tech events.
+        DEPRECATED: Runtime ticks execute `CombinatorialTechEngine.update()`.
+        Retained solely as a standalone fallback; returns unlocked tech events.
         """
         events = []
         

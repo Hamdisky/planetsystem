@@ -326,11 +326,19 @@ class MacroEconUI {
     updateEquationsTab(m) {
         const box = document.getElementById('equations-live-list');
         if (!box || !m.live_equations) return;
+        const sel = window.getSelection && window.getSelection();
+        if (sel && !sel.isCollapsed && ((sel.anchorNode && box.contains(sel.anchorNode)) || (sel.focusNode && box.contains(sel.focusNode)))) {
+            return;
+        }
         const q = (this.eqFilterQuery || '').trim().toLowerCase();
+        const sig = JSON.stringify([q, m.live_equations.map(eq => [eq.id, eq.variables])]);
+        if (this._eqSig === sig) return;
+        this._eqSig = sig;
         box.innerHTML = '';
+        const renderMath = (window.SimShared && window.SimShared.renderLatexMath) ? window.SimShared.renderLatexMath : (x => x);
         m.live_equations.forEach(eq => {
             if (q) {
-                const hay = `${eq.title} ${eq.formula} ${Object.keys(eq.variables || {}).join(' ')}`.toLowerCase();
+                const hay = `${eq.title} ${eq.formula || ''} ${eq.latex || ''} ${Object.keys(eq.variables || {}).join(' ')}`.toLowerCase();
                 if (!hay.includes(q)) return;
             }
             const card = document.createElement('div');
@@ -341,9 +349,10 @@ class MacroEconUI {
                     <b style="color:#34d399;font-family:Consolas,monospace;">${vv}</b>
                 </div>
             `).join('');
+            const mathHtml = eq.latex ? renderMath(eq.latex) : renderMath(eq.formula || '');
             card.innerHTML = `
-                <div style="font-size:10px;font-weight:700;color:#fff;margin-bottom:3px;">${eq.title}</div>
-                <div style="font-family:Consolas,monospace;font-size:9.5px;color:#fbbf24;background:#050811;padding:4px 6px;border-radius:4px;margin-bottom:5px;word-break:break-word;">${eq.formula}</div>
+                <div style="font-size:10px;font-weight:700;color:#fff;margin-bottom:4px;">${eq.title}</div>
+                <div class="eq-math" title="${(eq.formula || '').replace(/"/g, '&quot;')}">${mathHtml}</div>
                 <div>${varsHtml}</div>
             `;
             box.appendChild(card);

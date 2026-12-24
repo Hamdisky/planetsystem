@@ -1052,14 +1052,33 @@ class MacroEconomyEngine:
                 0.10 + 0.45 * min(1.0, t_lvl / 3.5) + (0.18 if "srv_education" in unlocked_s else 0.0) + 0.22 * dev,
                 0.08, 1.25,
             ))
+            # Batch 15B: Absorption gate (N1), monoculture reliability (N3) & stranded-capital shock (N4)
+            _unlocked_list = list(getattr(tech, "unlocked", set()) or [])
+            _abs_map = getattr(tech, "node_absorption", None) or {}
+            _mean_abs = (
+                float(np.mean([float(_abs_map.get(t, 0.7)) for t in _unlocked_list]))
+                if _unlocked_list else 0.75
+            )
+            _h_mono = float(
+                (getattr(tech, "polity_monoculture_hazard", None) or {}).get(
+                    s.state_id, getattr(tech, "monoculture_hazard", 0.0)
+                )
+            )
+            _xi_strand = float(
+                (getattr(tech, "polity_stranded_capital", None) or {}).get(
+                    s.state_id, getattr(tech, "stranded_capital", 0.0)
+                )
+            )
+
             s.education_index += (edu_target - s.education_index) * min(1.0, 0.12 * dt)
-            s.variety_n = max(2.0, (len(unlocked_s) * 1.5 + 3.0 * t_lvl) * genius_variety_boost)
+            s.variety_n = max(2.0, (len(unlocked_s) * 1.5 + 3.0 * t_lvl) * (0.55 + 0.45 * _mean_abs) * genius_variety_boost)
 
             eroi_factor = math.log1p(max(0.5, s.eroi_local)) / math.log(6.0)
             edu_factor = 0.65 + 0.95 * s.education_index
             variety_factor = math.pow(s.variety_n / 4.0, 1.0 - self.ALPHA)
             endow_mean = sum(s.resource_endowment.values()) / 4.0
-            base_a = eroi_factor * edu_factor * variety_factor * (0.75 + 0.35 * endow_mean) * s.density_mult
+            reliability_mult = max(0.55, 1.0 - 0.30 * _h_mono)
+            base_a = eroi_factor * edu_factor * variety_factor * (0.75 + 0.35 * endow_mean) * s.density_mult * reliability_mult
 
             # Solow/Barro conditional convergence ("miracle growth") gated by labor immobility
             trade_open = float(np.clip((s.X + s.M) / max(1e-3, s.gdp_real), 0.0, 0.8))
@@ -1068,10 +1087,11 @@ class MacroEconomyEngine:
             absorb_cap = float(np.clip(0.22 + 0.50 * s.education_index + 0.35 * trade_open + 0.25 * mob_gate, 0.1, 1.0)) * max(0.2, 1.0 - 0.65 * min(1.2, l_psi))
             s.convergence_boost = float(0.28 * a_gap * absorb_cap)
 
-            # Batch 13B: Aghion inverted-U competition & frontier-distance multiplier Phi_comp
+            # Batch 13B/15B: Aghion inverted-U competition + incumbent lock-in on stranded capital
             a_rel = float(np.clip(s.productivity_a / max(0.5, frontier_a), 0.05, 1.0))
             comp_level = float(np.clip(1.0 / max(1.0, s.markup_mu), 0.45, 1.0))
-            phi_comp = float(np.clip(0.88 + 0.24 * a_rel * comp_level - 0.12 * (1.0 - a_rel) * (comp_level - 0.72) ** 2, 0.78, 1.18))
+            lock_in_drag = 1.0 - (0.25 * _xi_strand if s.markup_mu > 1.08 else 0.0)
+            phi_comp = float(np.clip((0.88 + 0.24 * a_rel * comp_level - 0.12 * (1.0 - a_rel) * (comp_level - 0.72) ** 2) * lock_in_drag, 0.72, 1.18))
             s.productivity_a = float(max(0.35, base_a * (1.0 + s.convergence_boost) * phi_comp))
 
             # Batch 13B: Depletable Social-Reproduction / Care Stock Psi_{s,t} (Fraser)
@@ -1132,7 +1152,7 @@ class MacroEconomyEngine:
             # Exact CES marginal products dy/dk and dy/dtheta
             dy_dk = self.ALPHA * y_pc * (k_pc ** (rho_s - 1.0)) / max(1e-6, ces_inner)
             dy_dl = (1.0 - self.ALPHA) * y_pc * (eff_l ** (rho_s - 1.0)) * (s.care_stock_psi ** 0.30) / max(1e-6, ces_inner)
-            delta_k_eff = self.DELTA * (1.0 + 0.65 * max(0.0, 1.0 - omega_eco))
+            delta_k_eff = self.DELTA * (1.0 + 0.65 * max(0.0, 1.0 - omega_eco)) + 0.08 * _xi_strand
             s.capital_return_r = float(np.clip(dy_dk - delta_k_eff, -0.04, 0.30))
             s.r_minus_g = float(s.capital_return_r - s.gdp_growth_rate)  # Strictly endogenous!
 
@@ -1486,6 +1506,7 @@ class MacroEconomyEngine:
         space_law: Any = None,
         ideology: Any = None,
         atmosphere_gcm: Any = None,
+        tech: Any = None,
     ) -> list[dict[str, Any]]:
         """Builds the live Equations & Variables Inspector payload for Tool & Sandbox (Batches 11–13C)."""
         tot_gdp = sum(self.planet_sector_gdps.values())
@@ -1532,6 +1553,7 @@ class MacroEconomyEngine:
                 "id": "eq_prod",
                 "title": "1. Ultimate CES Production Function (Batch 13B + Convergence)",
                 "formula": "Y_s = A_endog * D_psi(psi) * Phi_comp * Omega_eco * [a_K*K^rho + a_L*(L*Psi^eta)^rho]^(1/rho)",
+                "latex": "Y_s = A_{\\text{endog}}\\,\\mathcal{D}_\\psi(\\psi)\\,\\Phi_{\\text{comp}}\\,\\Omega_{\\text{eco}}\\,\\left[\\alpha_K K^\\rho + (1-\\alpha_K)(L\\,\\Psi^\\eta)^\\rho\\right]^{1/\\rho}",
                 "variables": {
                     "y_t (GDP/capita, k Cr)": round(self.planet_gdp_per_capita, 3),
                     "A_endog (Beyond-TFP)": round(self.planet_endog_a, 3),
@@ -1547,6 +1569,7 @@ class MacroEconomyEngine:
                 "id": "eq_endog_a",
                 "title": "2. Endogenous Productivity, Directed R&D & Jevons Rebound",
                 "formula": "A_endog = f(EROI)*g(Edu)*(N_var/4)^(1-a) ; dA_R/A_R = gamma_RD*L_RD/A_R^(1-phi) ; F_mat >= eps_floor",
+                "latex": "A_{\\text{endog}} = f(\\text{EROI})\\,g(\\text{Edu})\\left(\\frac{N_{\\text{var}}}{4}\\right)^{1-\\alpha} ;\\quad \\frac{\\dot{A}_R}{A_R} = \\frac{\\gamma_{\\text{RD}}\\,L_{\\text{RD}}}{A_R^{1-\\phi}} ;\\quad F_{\\text{mat}} \\ge \\epsilon_{\\text{floor}}",
                 "variables": {
                     "A_endog": round(self.planet_endog_a, 3),
                     "EROI (Lead)": round(lead_s.eroi_local, 2) if lead_s else 4.5,
@@ -1561,6 +1584,7 @@ class MacroEconomyEngine:
                 "id": "eq_gdp_exp",
                 "title": "3. Disaggregated Expenditure GDP & 16-Sector Value Added",
                 "formula": "Y_t = C_t + I_t + G_t + (X_t - M_t) ; MPC_s = f(wage_share u_s)",
+                "latex": "Y_t = C_t + I_t + G_t + (X_t - M_t) ;\\quad \\text{MPC}_s = f(u_s)",
                 "variables": {
                     "Y_t (Total GDP, M Cr)": round(tot_gdp, 3),
                     "C_t (Consumption)": self.planet_expenditure["C"],
@@ -1575,6 +1599,7 @@ class MacroEconomyEngine:
                 "id": "eq_mpl_wage",
                 "title": "4. CES Real Wage, Cloud Rent & 13-Category CPI (100-Yr Rebase)",
                 "formula": "w_t = MPL_CES / mu_t ; W_nom = w_t * (P_chained / 100) ; mu_t = 1 + choke + cloud_rent",
+                "latex": "w_t = \\frac{\\text{MPL}_{\\text{CES}}}{\\mu_t} ;\\quad W_{\\text{nom}} = w_t\\cdot\\frac{P_{\\text{chained}}}{100} ;\\quad \\mu_t = 1 + \\mu_{\\text{choke}} + \\mu_{\\text{cloud}}",
                 "variables": {
                     "w_t (MPL Real Wage)": round(self.planet_mpl_wage, 3),
                     "W_SDT (Turchin Real Wage)": round(float(sdt.W), 3),
@@ -1589,6 +1614,7 @@ class MacroEconomyEngine:
                 "id": "eq_r_disc",
                 "title": "5. Soft-Bounded Endogenous Discount Rate (Ideal 1.5%–28%)",
                 "formula": "r_disc = r_soft_tanh(r_base + phi_psi*psi + phi_tau*tau + phi_debt*(Debt/Y) + phi_pol*PolRisk)",
+                "latex": "r_{\\text{disc}} = r_{\\text{soft}}\\left(r_0 + \\phi_\\psi\\psi + \\phi_\\tau\\tau + \\phi_d\\frac{D}{Y} + \\phi_p\\,\\text{PolRisk}\\right)",
                 "variables": {
                     "r_disc (%)": round(self.planet_discount_rate * 100.0, 2),
                     "Ideal Band (Soft Overflow)": "1.5% – 28.0%",
@@ -1603,6 +1629,7 @@ class MacroEconomyEngine:
                 "id": "eq_nk_3eq",
                 "title": "6. New Keynesian 3-Equation Monetary Block (Strict ZLB i_t >= 0)",
                 "formula": "x_t = E[x] - (1/sigma)(r - r^n) ; pi_t = beta*E[pi] + kappa*x_t + u_t ; i_t = max(0, r^n + pi + (phi_pi-1)(pi-pi*) + phi_x*x)",
+                "latex": "x_t = E[x] - \\frac{1}{\\sigma}(r - r^n) ;\\quad \\pi_t = \\beta E[\\pi] + \\kappa x_t + u_t ;\\quad i_t = \\max\\left(0,\\, r^n + \\pi + (\\phi_\\pi - 1)(\\pi - \\pi^*) + \\phi_x x\\right)",
                 "variables": {
                     "i_t (Avg Nominal Rate %)": self.planet_avg_nominal_rate_pct,
                     "pi_t (Inflation %/yr)": self.planet_inflation_pct,
@@ -1615,6 +1642,7 @@ class MacroEconomyEngine:
                 "id": "eq_utility",
                 "title": "7. Ultimate Class Utility & Sufficiency Welfare (c_sat ~$9k/cap)",
                 "formula": "U_i = [c/(G^mu*G_A^(1-mu))]^(1-sigma)/(1-sigma)*(1+c/c_sat)^(-zeta) - chi*L^(1+phi)/(1+phi) + theta_Psi*ln(Psi) - theta_G*Gini",
+                "latex": "U_i = \\frac{\\left(c / (G^\\mu G_A^{1-\\mu})\\right)^{1-\\sigma}}{1-\\sigma}\\left(1 + \\frac{c}{c_{\\text{sat}}}\\right)^{-\\zeta} - \\chi\\frac{L^{1+\\phi}}{1+\\phi} + \\theta_\\Psi\\ln\\Psi - \\theta_G\\,\\text{Gini}",
                 "variables": {
                     "U_composite": round(self.planet_composite_utility, 3),
                     "Sufficiency Welfare Index": round(float(d13.get("sufficiency_welfare_index", 0.0)), 3),
@@ -1628,6 +1656,7 @@ class MacroEconomyEngine:
                 "id": "eq_piketty_goodwin",
                 "title": "8. Piketty Laws, Goodwin Cycle & Slanina Wealth Distribution",
                 "formula": "alpha = r*beta ; beta = s/g ; b = mu_death*m*beta ; dv/v = g - a - n ; du/u = -gamma + rho*v - a",
+                "latex": "\\alpha = r\\beta ;\\quad \\beta = \\frac{s}{g} ;\\quad b = \\mu_d m\\beta ;\\quad \\frac{\\dot{v}}{v} = g - a - n ;\\quad \\frac{\\dot{u}}{u} = -\\gamma + \\rho v - a",
                 "variables": {
                     "alpha_eff (Capital Share)": round(self.planet_alpha_eff, 3),
                     "beta (K / Y Ratio)": round(self.planet_beta_ratio, 2),
@@ -1641,6 +1670,7 @@ class MacroEconomyEngine:
                 "id": "eq_ising_cusp",
                 "title": "9. Financial Instability: Bornholdt Ising & Cusp Catastrophe",
                 "formula": "V_c(x) = x^4/4 - b*x^2/2 - a*x ; D_cusp = 8*b^3 - 27*a^2 ; <S> = Ising(5x5)",
+                "latex": "V_c(x) = \\frac{x^4}{4} - \\frac{bx^2}{2} - ax ;\\quad D_{\\text{cusp}} = 8b^3 - 27a^2 ;\\quad \\langle S \\rangle = \\text{Ising}_{5\\times 5}",
                 "variables": {
                     "Ising Sentiment <S>": round(self.ising_sentiment, 3),
                     "Lead Cusp D_cusp": round(getattr(lead_s, "cusp_discriminant", 1.0), 3) if lead_s else 1.0,
@@ -1652,6 +1682,7 @@ class MacroEconomyEngine:
                 "id": "eq_hornborg_trade",
                 "title": "10. Hornborg Biophysical Unequal Exchange & Spatial Trade",
                 "formula": "w_C/w_P > a_C/a_P ; gamma_{L,intl} = 0.02 ; Net Transfer = (Exergy, Land, Labor-Yrs)",
+                "latex": "\\frac{w_C}{w_P} > \\frac{a_C}{a_P} ;\\quad \\gamma_{L,\\text{intl}} = 0.02 ;\\quad \\Delta B = (\\text{Exergy},\\,\\text{Land},\\,\\text{Labor})",
                 "variables": {
                     "LP Settlement Trade (M Cr)": self.total_settlement_trade_volume,
                     "Unequal-Exchange Edges": int(b_ledger.get("unequal_exchange_edges", 0)),
@@ -1664,6 +1695,7 @@ class MacroEconomyEngine:
                 "id": "eq_space_econ",
                 "title": "11. Gravity-Well Shadow Price, K-Factor, & Radiator Ceiling",
                 "formula": "R = exp(dv / (Isp*g0)) ; K = C_ISRU / C_launch ; Q_compute <= eps*sigma*A*T^4",
+                "latex": "R = \\exp\\left(\\frac{\\Delta v}{I_{\\text{sp}} g_0}\\right) ;\\quad K = \\frac{C_{\\text{ISRU}}}{C_{\\text{launch}}} ;\\quad Q_{\\text{comp}} \\le \\epsilon\\sigma A T^4",
                 "variables": {
                     "Launch Shadow ($/t)": round(float(launch_cost), 0),
                     "Cis-Lunar K-Factor": round(float(k_fac), 3),
@@ -1675,6 +1707,7 @@ class MacroEconomyEngine:
                 "id": "eq_systems_13c",
                 "title": "12. Urban Scaling (Bettencourt), Ashby Variety & Kuramoto Sync",
                 "formula": "Y = Y_0*N^1.15 ; A_n = A_0*N^0.85 ; V_O >= V_D - V_R ; R_sync = |mean(exp(i*theta_s))|",
+                "latex": "Y = Y_0 N^{1.15} ;\\quad A_n = A_0 N^{0.85} ;\\quad V_O \\ge V_D - V_R ;\\quad R_{\\text{sync}} = |\\text{mean}(e^{i\\theta_s})|",
                 "variables": {
                     "Singularity Pressure (t_c)": sys13.get("singularity_pressure", 0.0),
                     "Ashby Reg / Disturb (bits)": f"{sys13.get('ashby_regulator_bits', 0.0)} / {sys13.get('ashby_disturbance_variety', 0.0)}",
@@ -1688,6 +1721,7 @@ class MacroEconomyEngine:
                 "id": "eq_parliament_dyn",
                 "title": "13. Dynamic Closed-Form Parliament Sizing & Amendment Gates",
                 "formula": "S_{t+1} = odd(clamp([5,1499], f(N*(0.4E+0.4M+0.2A)^0.45 * Phi_regime * Phi_state * Phi_spatial))) ; Gates(Collapse, Drift, Align)",
+                "latex": "S_{\\text{target}} = \\text{odd}\\left(\\frac{150\\,[N(0.4E+0.4M+0.2A)]^{0.45}}{1500 + 0.10\\,[N(0.4E+0.4M+0.2A)]^{0.45}}\\,\\Phi_{\\text{reg}}\\,\\Phi_{\\text{state}}\\,\\Phi_{\\text{spat}}\\right)",
                 "variables": {
                     "Lead Polity Seats": lead_seats_str,
                     "One-World Parliament": ow_seats_str,
@@ -1700,6 +1734,7 @@ class MacroEconomyEngine:
                 "id": "eq_pol_hegemony_gcm",
                 "title": "14. 'Asabiyyah Cohesion, Hegemony, Legal Standing & Coriolis GCM",
                 "formula": "dA_coh/dt = Renewal(psi) - LuxuryDecay(S,Gini) ; Guardrails(T_mut, F_inst) ; f_cor = 2*Omega*sin(phi)",
+                "latex": "\\frac{dA_{\\text{coh}}}{dt} = \\text{Renewal}(\\psi) - \\text{Decay}(S,\\text{Gini}) ;\\quad f_{\\text{cor}} = 2\\Omega\\sin\\phi",
                 "variables": {
                     "'Asabiyyah / Bennabi": f"{pd13.get('asabiyyah_cohesion', 0.65)} / {pd13.get('bennabi_synthesis', 0.55)}",
                     "Corruption (Idx / Stage)": f"{pd13.get('corruption_index', 0.12)} / Stage {pd13.get('corruption_stage', 1)}",
@@ -1713,6 +1748,7 @@ class MacroEconomyEngine:
                 "id": "eq_selectorate",
                 "title": "15. Selectorate Theory (sel_W, sel_S, Loyalty Norm & x vs g)",
                 "formula": "LoyaltyNorm = 1 - sel_W/sel_S ; Slack = R - M ; p*V_g = sel_W*V_x",
+                "latex": "\\text{Loyalty} = 1 - \\frac{W}{S} ;\\quad \\text{Slack} = R - M ;\\quad p\\,V_g = W\\,V_x",
                 "variables": {
                     "Lead sel_W / sel_W_eff / sel_S": f"{(getattr(lead_inst, 'selectorate', {}) or {}).get('sel_W', 0.50)} / {(getattr(lead_inst, 'selectorate', {}) or {}).get('sel_W_eff', 0.45)} / {(getattr(lead_inst, 'selectorate', {}) or {}).get('sel_S', 0.80)}",
                     "Loyalty Norm (1 - W/S)": (getattr(lead_inst, "selectorate", {}) or {}).get("loyalty_norm", 0.375),
@@ -1726,6 +1762,7 @@ class MacroEconomyEngine:
                 "id": "eq_elj_balance",
                 "title": "16. Separation of Powers (E, L, J), Crisis Ratchet & Apex Court",
                 "formula": "E + L + J = 1.0 ; H_crisis(t+dt) = H*exp(-dt/55) + ratchet ; H(w) = -sum(w*ln(w))/ln(6)",
+                "latex": "E + L + J = 1 ;\\quad H_{\\text{crisis}} \\leftarrow H\\,e^{-dt/55} + \\Delta_{\\text{ratchet}} ;\\quad H(w) = -\\frac{\\sum w_i\\ln w_i}{\\ln 6}",
                 "variables": {
                     "Lead Form / Vertical": f"{getattr(lead_inst, 'regime_type', 'kin_band')} / {getattr(lead_inst, 'vertical_structure', 'unitary')}",
                     "E / L / J Balance": f"{(getattr(lead_inst, 'elj_balance', {}) or {}).get('E', 0.34)} / {(getattr(lead_inst, 'elj_balance', {}) or {}).get('L', 0.44)} / {(getattr(lead_inst, 'elj_balance', {}) or {}).get('J', 0.22)}",
@@ -1733,6 +1770,48 @@ class MacroEconomyEngine:
                     "Bench Philosophy / H(w)": f"{lead_inst.court.bench_dominant_philosophy()[0] if (lead_inst and hasattr(lead_inst, 'court')) else '—'} ({lead_inst.court.bench_dominant_philosophy()[1] if (lead_inst and hasattr(lead_inst, 'court')) else 0.0})",
                     "Expansion / Imperial": f"{art13.get('expansion_frontier', 0.0)} / {art13.get('imperial_extraction', 0.0)}",
                     "Lead Executive": (getattr(lead_inst, "executive_leader", {}) or {}).get("name", "—"),
+                },
+            },
+            {
+                "id": "eq_tech_absorption_doctrine",
+                "title": "17. Tech Absorption Gate (N1) & Doctrine Fork Speciation (N2)",
+                "formula": "dA/dt = r*(sig(bE*Edu + bP*Headroom + bI*InstFit - th) - A) ; Delta_fork = 0.5*||d_i - d_j||",
+                "latex": "\\frac{d\\mathcal{A}}{dt} = r_{\\text{abs}}\\left(\\sigma(\\beta_E\\,\\text{Edu} + \\beta_P\\,\\text{Head} + \\beta_I\\,\\text{Fit} - \\theta_k) - \\mathcal{A}\\right) ;\\quad \\Delta_{\\text{fork}} = \\frac{1}{2}\\|\\mathbf{d}_i - \\mathbf{d}_j\\|_2",
+                "variables": {
+                    "Canonical (Base 26)": round(float(getattr(tech, "canonical_tech_level", 0.0)), 3) if tech else 0.0,
+                    "Composite (Full Catalog)": round(float(getattr(tech, "composite_tech_level", getattr(tech, "total_tech_level", 0.0))), 3) if tech else 0.0,
+                    "Mean Absorption A": (tech.dag_summary_dict().get("mean_absorption", 0.0) if (tech and hasattr(tech, "dag_summary_dict")) else 0.0),
+                    "Max Doctrine Fork Δ": round(float(getattr(tech, "max_doctrine_divergence", 0.0)), 3) if tech else 0.0,
+                    "IP Regime": (getattr(tech, "ip_regime_state", {}) or {}).get("regime", "—") if tech else "—",
+                    "deep_space_lag": ((getattr(tech, "active_bottlenecks", {}) or {}).get("deep_space_lag", 0.0) if tech else 0.0),
+                },
+            },
+            {
+                "id": "eq_tech_hazard_dualuse",
+                "title": "18. Monoculture Hazard (N3), Stranded Capital (N4) & Dual-Use (N5)",
+                "formula": "H_mono = 1-exp(-lam*scale^g*conc*(1+env)*(1-maint)) ; dK = d0 + d_str*Xi ; Pi_dual",
+                "latex": "H_{\\text{mono}} = 1 - \\exp\\left(-\\lambda\\,S^\\gamma C(1+E)(1-M)\\right) ;\\quad \\delta_K = \\delta_0 + \\delta_{\\text{strand}}\\Xi ;\\quad \\Pi_{\\text{dual}}",
+                "variables": {
+                    "H_mono (Monoculture)": round(float(getattr(tech, "monoculture_hazard", 0.0)), 3) if tech else 0.0,
+                    "Xi_strand (Stranded Cap)": round(float(getattr(tech, "stranded_capital", 0.0)), 3) if tech else 0.0,
+                    "Pi_dual (Proliferation)": round(float(getattr(tech, "dual_use_pressure", 0.0)), 3) if tech else 0.0,
+                    "Treaty Coverage": round(float(getattr(tech, "treaty_coverage", 0.0)), 3) if tech else 0.0,
+                    "dA_R/A_R (Physics RD)": round(float(getattr(atmosphere, "directed_rd_rate", 0.01)), 4),
+                    "Unlocked / Total": f"{len(getattr(tech, 'unlocked', set()))} / {len(getattr(tech, 'catalog', {}))}" if tech else "0 / 0",
+                },
+            },
+            {
+                "id": "eq_kardashev_sagan",
+                "title": "19. Carl Sagan Kardashev Float & Absorbed Megastructure Power",
+                "formula": "K(t) = (log10(P_eff) - 6) / 10 ; P_cap = P0*exp(sum(w_k*A_k)) + sum(P_max*A_m*eta_m)",
+                "latex": "K(t) = \\frac{\\log_{10}(P_{\\text{eff}}) - 6}{10} ;\\quad P_{\\text{cap}} = P_0\\,\\exp\\left(\\sum w_k\\mathcal{A}_k\\right) + \\sum P_{m,\\max}\\mathcal{A}_m\\eta_m",
+                "variables": {
+                    "Kardashev K(t)": round(float(getattr(tech, "kardashev_float", 0.10)), 4) if tech else 0.10,
+                    "Age Class": getattr(tech, "kardashev_class", "Kardashev-0") if tech else "Kardashev-0",
+                    "Sub-Milestone": getattr(tech, "kardashev_submilestone", "—") if tech else "—",
+                    "P_eff (Watts)": f"{float(getattr(tech, 'p_eff_watts', 1e7)):.2e}" if tech else "1.00e+07",
+                    "P_cap (Watts)": f"{float(getattr(tech, 'p_cap_watts', 1e7)):.2e}" if tech else "1.00e+07",
+                    "P_actual (Watts)": f"{float(getattr(tech, 'p_actual_watts', 1e7)):.2e}" if tech else "1.00e+07",
                 },
             },
         ]

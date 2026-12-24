@@ -1,6 +1,6 @@
 # Terraform: Master Project Details (`master_project_details/MASTER_PROJECT_DETAILS.md`)
 
-> **Project:** Hamdi's Planenatary Simulator
+> **Project:** Hamdi's Planetary Simulator
 > **Scope:** Comprehensive technical specification covering every domain of the project: system architecture, climate & planetary physics, macroeconomics & finance, space & astrodynamics, politics & law, sociology & cliodynamics, technology & semantic AI substrates, persistence, multi-scale offline WebGPU/WebGL rendering, and API/UI controls.  
 
 ---
@@ -449,3 +449,19 @@ python run_simulator.py
 | `planet_sim/static/js/branched_menu.js` | UI | Collapsible SVG tree sidebar |
 | `planet_sim/static/js/controls.js` | UI | Sliders, Autopilot toggles, Time-Skip modal |
 | `planet_sim/templates/index.html` | UI | 100% offline dashboard HTML & local importmap |
+
+---
+
+## Batch 15 Update — Consolidated Technology Domain, Equations N1–N5 & True Branching Tech Tree
+
+- **Active Engine:** `CombinatorialTechEngine` (`planet_sim/tech_emergence.py` + `planet_sim/tech_catalog_206.py`, **206 nodes, 401 edges, `T0`–`T6`**, acyclic DAG preserving all 26 Base `TECH_TREE` IDs, 8 principles, 8 spacefaring artifacts, and 31 megastructures). Legacy `TechnologyEngine.update()` is deprecated.
+- **Sagan Kardashev Float & Milestone Ages (Batch 17):** Continuous $K(t) = (\log_{10}(P_{\text{eff}}) - 6)/10$ driven by absorption-weighted $P_{\text{cap}}(t)$ + megastructure build-out $\eta_{m,t} \in [0, 1]$ (`eq_kardashev_sagan`, Equation #19); 11 `kardashev_min`-gated milestones disciplined across **Kardashev-0** (`K-0.15`–`K-0.85`), **Kardashev-1** (`K-1.00`–`K-1.70`), and **Kardashev-2** (`K-2.00`–`K-2.55`).
+- **Canonical vs. Composite Tech Levels:** `canonical_tech_level` (Base 26) gates legacy spaceflight/org fallbacks (`0.85`, `0.90`, `1.35`, `1.65`, `1.85`); `composite_tech_level` (All 42, aliased to `total_tech_level`) feeds variety & telemetry.
+- **Fixed Bottleneck & Diffusion Wiring:** Populated `deep_space_lag` from orbital two-way light-lag $\tau$; wired `spatial_network` trade/alliance weights $W_{ij}$ and doctrine cosine compatibility into `_diffuse_across_networks()`.
+- **New Equations (N1–N5, exposed in `/api/equations` #17–#18):**
+  - **N1 (Absorption $\mathcal{A}_{s,k,t}$):** Scales realized `variety_n` & $A_{\text{endog}}$ via workforce education, scarcity headroom, and IP compatibility.
+  - **N2 (Doctrine Fork Speciation $\mathbf{d}_{s,t}, \Delta_{\text{fork}}$):** Tracks `balanced` / `distributed_autonomy` / `centralized_scale` / `bio_regenerative` divergence across lag $\tau$, scarcity, and ideology.
+  - **N3 (Monoculture Hazard $H_{\text{mono}}$):** Feeds productivity reliability drag (`macro_economy.py`) and systemic `coupling_tightness` (`emergence_engine.py`).
+  - **N4 (Stranded Capital $\Xi_{\text{strand}}$):** Adds incumbent lock-in drag on $\Phi_{\text{comp}}$ and obsolescence write-down on $\delta_K$.
+  - **N5 (Dual-Use Proliferation $\Pi_{\text{dual}}$):** Coupled to safeguard `treaty_coverage` from `interplanetary_law.py`.
+- **UI Tree (`#tech-tree-modal`):** 100% offline fullscreen trunk-to-canopy Bézier tree driven solely by `dag_summary_dict()` (`tree_edges` + `bridge_edges`); hardcoded 26-chip HTML and manual `nameToId` retired.

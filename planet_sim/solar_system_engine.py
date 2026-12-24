@@ -1133,22 +1133,23 @@ class SolarSystemEngine:
         )
 
         # 2. Check autonomous off-world colony founding as propulsion & tech unlock
+        canon_lvl = float(getattr(tech_engine, "canonical_tech_level", tech_engine.total_tech_level))
         space_capable = (
             "rocketry" in tech_engine.unlocked
             or "space_elev" in tech_engine.unlocked
-            or tech_engine.total_tech_level >= 0.85
+            or canon_lvl >= 0.85
         )
         deep_space_capable = (
             "space_elev" in tech_engine.unlocked
             or "nuclear_thermal_drive" in tech_engine.unlocked
             or "robotic_isru" in tech_engine.unlocked
             or "fusion" in tech_engine.unlocked
-            or tech_engine.total_tech_level >= 1.35
+            or canon_lvl >= 1.35
         )
         outer_system_capable = (
             "fusion" in tech_engine.unlocked
             or "fusion_torch_drive" in tech_engine.unlocked
-            or tech_engine.total_tech_level >= 1.85
+            or canon_lvl >= 1.85
         )
 
         if space_capable and (year - self._last_expansion_check_year) >= 3.5 and states:

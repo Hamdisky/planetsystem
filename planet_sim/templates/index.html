@@ -162,11 +162,25 @@
             </div>
         </main>
 
+        <!-- Draggable Splitter Handle for Resizing Right Reading Panel -->
+        <div id="sidebar-resizer" class="sidebar-resizer" role="separator" aria-orientation="vertical"
+            aria-label="Drag to resize right panel" title="Drag left/right to resize panel (double-click to toggle wide mode)">
+            <span class="sidebar-resizer-grip">◂▸</span>
+        </div>
+
         <!-- Right Side Control HUD -->
         <aside id="sidebar-panel">
             <nav id="sidebar-branched-menu"></nav>
 
-            <div class="sidebar-content">
+            <!-- Horizontal Splitter Handle for Vertical Resizing + Fullscreen Toggle -->
+            <div id="sidebar-v-resizer" class="sidebar-v-resizer" role="separator" aria-orientation="horizontal"
+                aria-label="Drag to resize menu and tab reading area" title="Drag up/down to resize reading space">
+                <span class="sidebar-v-grip">▴▾</span>
+                <button id="btn-sidebar-fullscreen" type="button" class="sidebar-fs-btn"
+                    title="Toggle fullscreen reading mode for active tab (Esc to exit)">⤢ Fullscreen</button>
+            </div>
+
+            <div class="sidebar-content" id="sidebar-content">
 
                 <!-- Tab 1: Terraforming Sliders & Governance -->
                 <div id="tab-terra" class="tab-pane active">
@@ -303,13 +317,38 @@
                     </section>
 
                     <section class="hud-section">
-                        <h3>Civilization Milestones</h3>
-                        <div style="font-size:11px;display:flex;flex-direction:column;gap:5px;">
-                            <div id="ms-satellites"><span class="ms-icon">○</span> Orbital Satellite Constellation</div>
-                            <div id="ms-space_elevator"><span class="ms-icon">○</span> Equatorial Space Elevator</div>
-                            <div id="ms-kardashev_1"><span class="ms-icon">○</span> Kardashev Type I Civilization</div>
-                            <div id="ms-ecumenopolis"><span class="ms-icon">○</span> Planetary Ecumenopolis</div>
-                            <div id="ms-dyson_swarm"><span class="ms-icon">○</span> Stellar Dyson Swarm Node</div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:5px;">
+                            <h3 style="margin:0;">Kardashev Scale &amp; Milestone Ages</h3>
+                            <span id="kardashev-class-badge" class="badge-pill badge-purple" style="font-size:9px;">Kardashev-0</span>
+                        </div>
+                        <div style="background:#090e17;border:1px solid #1e293b;border-radius:6px;padding:7px 9px;margin-bottom:7px;">
+                            <div style="display:flex;justify-content:space-between;align-items:baseline;margin-bottom:3px;">
+                                <span style="font-size:10px;color:#cbd5e1;">Carl Sagan Float: <b id="kardashev-float-val" style="color:#38bdf8;font-family:Consolas,monospace;font-size:13px;">K 0.100</b></span>
+                                <span id="kardashev-watts-val" style="font-size:8.6px;color:#94a3b8;font-family:Consolas,monospace;">P_eff: 1.00e+07 W</span>
+                            </div>
+                            <div style="height:6px;background:#0f172a;border-radius:3px;overflow:hidden;border:1px solid #1e293b;position:relative;">
+                                <div id="kardashev-bar-fill" style="width:3.8%;height:100%;background:linear-gradient(90deg,#38bdf8,#a855f7,#fbbf24);transition:width 0.25s ease;"></div>
+                            </div>
+                            <div style="display:flex;justify-content:space-between;font-size:7.6px;color:#64748b;font-family:Consolas,monospace;margin-top:2px;">
+                                <span>K-0 (10⁶ W)</span><span>K-1 (10¹⁶ W)</span><span>K-2 (10²⁶ W)</span>
+                            </div>
+                            <div id="kardashev-submilestone-lbl" style="font-size:9px;color:#fbbf24;margin-top:3px;">Pre-Industrial Thermal &amp; Agrarian</div>
+                        </div>
+                        <div style="font-size:10px;display:flex;flex-direction:column;gap:4px;">
+                            <div style="font-size:8.6px;color:#7dd3fc;font-weight:700;margin-top:1px;">Kardashev-0 · Planetary Sub-Scale (K &lt; 1.00)</div>
+                            <div id="ms-k0_agrarian"><span class="ms-icon">○</span> K-0.15 · Agrarian &amp; Thermal Base</div>
+                            <div id="ms-k0_industrial"><span class="ms-icon">○</span> K-0.45 · Industrial Grid &amp; Electrification</div>
+                            <div id="ms-satellites"><span class="ms-icon">○</span> K-0.70 · Orbital Satellite Constellation</div>
+                            <div id="ms-space_elevator"><span class="ms-icon">○</span> K-0.85 · High-Orbit Infrastructure &amp; Elevator</div>
+                            <div style="font-size:8.6px;color:#c084fc;font-weight:700;margin-top:4px;">Kardashev-1 · Planetary Scale (1.00 ≤ K &lt; 2.00)</div>
+                            <div id="ms-kardashev_1"><span class="ms-icon">○</span> K-1.00 · Kardashev Type I Civilization</div>
+                            <div id="ms-k1_cislunar"><span class="ms-icon">○</span> K-1.25 · Fusion &amp; Cis-Lunar Economy</div>
+                            <div id="ms-ecumenopolis"><span class="ms-icon">○</span> K-1.45 · Planetary Ecumenopolis &amp; Rings</div>
+                            <div id="ms-k1_interplanetary"><span class="ms-icon">○</span> K-1.70 · Interplanetary Commonwealth</div>
+                            <div style="font-size:8.6px;color:#fbbf24;font-weight:700;margin-top:4px;">Kardashev-2 · Stellar Scale (K ≥ 2.00)</div>
+                            <div id="ms-dyson_swarm"><span class="ms-icon">○</span> K-2.00 · Kardashev Type II — Dyson Swarm</div>
+                            <div id="ms-k2_matrioshka"><span class="ms-icon">○</span> K-2.25 · Matrioshka &amp; Stellar Lifting</div>
+                            <div id="ms-k2_trans_stellar"><span class="ms-icon">○</span> K-2.55 · Trans-Stellar Engineering</div>
                         </div>
                     </section>
                 </div>
@@ -558,83 +597,41 @@
                     </section>
                 </div>
 
-                <!-- Tab 3: Technology Tree -->
+                <!-- Tab 3: Combinatorial Technology Tree (SSOT: state.tech_dag) -->
                 <div id="tab-tech" class="tab-pane">
                     <section class="hud-section">
-                        <h3>Research Progression (26 Tiers)</h3>
-                        <div id="tech-tree-container">
-                            <!-- Energy -->
-                            <div class="tech-branch-container">
-                                <div class="tech-branch-title" style="color:#f59e0b">Energy Branch</div>
-                                <div class="tech-node-row">
-                                    <span class="tech-chip unlocked">Fire</span>
-                                    <span class="tech-chip">Combustion</span>
-                                    <span class="tech-chip">Electricity</span>
-                                    <span class="tech-chip">Nuclear</span>
-                                    <span class="tech-chip">Fusion</span>
-                                </div>
-                            </div>
-                            <!-- Biology -->
-                            <div class="tech-branch-container">
-                                <div class="tech-branch-title" style="color:#10b981">Bio Branch</div>
-                                <div class="tech-node-row">
-                                    <span class="tech-chip">Agriculture</span>
-                                    <span class="tech-chip">Medicine</span>
-                                    <span class="tech-chip">Genetics</span>
-                                    <span class="tech-chip">Biotech</span>
-                                    <span class="tech-chip">Eco-Eng</span>
-                                </div>
-                            </div>
-                            <!-- Computing -->
-                            <div class="tech-branch-container">
-                                <div class="tech-branch-title" style="color:#06b6d4">Computing Branch</div>
-                                <div class="tech-node-row">
-                                    <span class="tech-chip">Writing</span>
-                                    <span class="tech-chip">Math</span>
-                                    <span class="tech-chip">Printing</span>
-                                    <span class="tech-chip">Computers</span>
-                                    <span class="tech-chip">AI</span>
-                                </div>
-                            </div>
-                            <!-- Materials -->
-                            <div class="tech-branch-container">
-                                <div class="tech-branch-title" style="color:#ec4899">Materials Branch</div>
-                                <div class="tech-node-row">
-                                    <span class="tech-chip">Metallurgy</span>
-                                    <span class="tech-chip">Bronze</span>
-                                    <span class="tech-chip">Steel</span>
-                                    <span class="tech-chip">Nanotech</span>
-                                    <span class="tech-chip">Smart Matter</span>
-                                </div>
-                            </div>
-                            <!-- Space -->
-                            <div class="tech-branch-container">
-                                <div class="tech-branch-title" style="color:#8b5cf6">Space Branch</div>
-                                <div class="tech-node-row">
-                                    <span class="tech-chip">Astronomy</span>
-                                    <span class="tech-chip">Navigation</span>
-                                    <span class="tech-chip">Telescopes</span>
-                                    <span class="tech-chip">Rocketry</span>
-                                    <span class="tech-chip">Space Elevator</span>
-                                    <span class="tech-chip">Dyson Swarm</span>
-                                </div>
-                            </div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
+                            <h3 style="margin:0;">Combinatorial Research DAG</h3>
+                            <button id="btn-open-tech-tree" class="btn-ctrl"
+                                style="font-size:9px;padding:2px 8px;white-space:nowrap;">
+                                Tech Tree ⤢
+                            </button>
                         </div>
-                    </section>
-
-                    <section class="hud-section">
-                        <h3>Combinatorial DAG, Principles & IP Regime</h3>
-                        <div style="font-size:10px;color:#8fa2bd;margin-bottom:6px;">
+                        <div style="font-size:10px;color:#8fa2bd;margin-bottom:5px;">
                             IP / Commons Regime: <b id="tech-ip-regime" style="color:#38bdf8">—</b>
-                            &nbsp;|&nbsp; Unlocked: <b id="tech-dag-count" style="color:#34d399">0 / 42</b>
+                            &nbsp;|&nbsp; Unlocked: <b id="tech-dag-count" style="color:#34d399">0 / 206</b>
+                        </div>
+                        <div id="tech-levels-bar"
+                            style="font-size:9.2px;color:#cbd5e1;font-family:Consolas,monospace;margin-bottom:5px;">
+                            Canonical (26): 0.000 | Composite (206): 0.000 | K 0.100
+                        </div>
+                        <div id="tech-n15-bar"
+                            style="display:grid;grid-template-columns:1fr 1fr;gap:4px;font-size:8.8px;font-family:Consolas,monospace;margin-bottom:6px;">
+                            <div style="background:#090e17;border:1px solid #1e293b;border-radius:4px;padding:3px 6px;">Absorb A: <b id="tech-n1-abs" style="color:#34d399">0.00</b></div>
+                            <div style="background:#090e17;border:1px solid #1e293b;border-radius:4px;padding:3px 6px;">Fork Δ: <b id="tech-n2-fork" style="color:#a78bfa">0.00</b></div>
+                            <div style="background:#090e17;border:1px solid #1e293b;border-radius:4px;padding:3px 6px;">H_mono: <b id="tech-n3-mono" style="color:#fbbf24">0.00</b></div>
+                            <div style="background:#090e17;border:1px solid #1e293b;border-radius:4px;padding:3px 6px;">Ξ_strand: <b id="tech-n4-strand" style="color:#fb7185">0.00</b></div>
+                            <div style="grid-column:span 2;background:#090e17;border:1px solid #1e293b;border-radius:4px;padding:3px 6px;">Π_dual (Proliferation): <b id="tech-n5-dual" style="color:#38bdf8">0.00</b> · Treaty Cov: <b id="tech-n5-treaty" style="color:#34d399">0%</b></div>
                         </div>
                         <div id="tech-bottlenecks-bar"
                             style="font-size:9px;color:#fbbf24;font-family:Consolas,monospace;margin-bottom:6px;"></div>
-                        <div style="font-size:10px;color:#c084fc;font-weight:700;margin-bottom:4px;">Scientific
-                            Principles</div>
+                        <div style="font-size:10px;color:#38bdf8;font-weight:700;margin-bottom:4px;">Active Frontier Research</div>
+                        <div id="tech-frontier-row" style="display:flex;flex-direction:column;gap:4px;margin-bottom:8px;"></div>
+                        <div style="font-size:10px;color:#cbd5e1;font-weight:700;margin-bottom:4px;">Core Branch Summary</div>
+                        <div id="tech-branch-summary" style="display:flex;flex-direction:column;gap:4px;margin-bottom:8px;"></div>
+                        <div style="font-size:10px;color:#c084fc;font-weight:700;margin-bottom:4px;">Scientific Principles</div>
                         <div id="tech-principles-row" class="tech-node-row" style="margin-bottom:8px;"></div>
-                        <div style="font-size:10px;color:#38bdf8;font-weight:700;margin-bottom:4px;">Off-World & CELSS
-                            Artifacts</div>
+                        <div style="font-size:10px;color:#38bdf8;font-weight:700;margin-bottom:4px;">Off-World &amp; CELSS Artifacts</div>
                         <div id="tech-space-artifacts-row" class="tech-node-row"></div>
                     </section>
                 </div>
@@ -797,7 +794,7 @@
                                 style="font-size:9px;padding:2px 7px;text-decoration:none;border-color:#38bdf8;color:#7dd3fc;">3D Phase Space ↗</a>
                         </div>
                         <div style="font-size:9.5px;color:#8fa2bd;margin-bottom:6px;">
-                            Live telemetry of all 16 active mathematical equations (Batches 11–14, Dynamic Parliament, Selectorate &amp; ELJ) and their current variable values.
+                            Live telemetry of all 19 active mathematical equations (Batches 11–17, Dynamic Parliament, Selectorate, ELJ, Tech N1–N5 &amp; Sagan Kardashev K(t)) and their current variable values.
                         </div>
                         <input id="equations-filter-input" type="text" placeholder="Filter equations or variables (e.g. CES, Piketty, Ashby, Parliament)..."
                             style="width:100%;box-sizing:border-box;background:#090e17;border:1px solid #1e293b;border-radius:4px;color:#e6edf8;font-size:10px;padding:5px 7px;margin-bottom:7px;">
@@ -1031,18 +1028,18 @@
                     </section>
                 </div>
 
-                <!-- Tab 11: Multi-Scale Organizations, Geniuses & Systems Theory -->
+                <!-- Tab 11: Multi-Scale Organizations & Systems Theory -->
                 <div id="tab-emergence" class="tab-pane">
                     <section class="hud-section">
-                        <h3>Scaling Laws, Criticality & Tail Shocks</h3>
+                        <h3>Scaling Laws, Criticality &amp; Tail Shocks</h3>
                         <div
                             style="display:grid;grid-template-columns:1fr 1fr;gap:6px;font-size:10px;margin-bottom:6px;">
                             <div style="background:#090e17;padding:6px;border-radius:5px;border:1px solid #212f47;">
-                                <div style="color:#8fa2bd">Infra Efficiency (N^0.80)</div>
+                                <div style="color:#8fa2bd">Infrastructure Efficiency</div>
                                 <b id="em-infra-eff" style="color:#34d399;font-size:12px;">0%</b>
                             </div>
                             <div style="background:#090e17;padding:6px;border-radius:5px;border:1px solid #212f47;">
-                                <div style="color:#8fa2bd">Gov Friction (N^1.15)</div>
+                                <div style="color:#8fa2bd">Governance Friction</div>
                                 <b id="em-gov-fric" style="color:#f43f5e;font-size:12px;">0.00</b>
                             </div>
                             <div style="background:#090e17;padding:6px;border-radius:5px;border:1px solid #212f47;">
@@ -1061,12 +1058,33 @@
                     <section class="hud-section">
                         <h3>Multi-Scale Organizations</h3>
                         <div id="orgs-scale-summary" style="font-size:10px;color:#38bdf8;margin-bottom:6px;"></div>
-                        <div id="orgs-list-box" style="max-height:190px;overflow-y:auto;"></div>
+                        <div id="orgs-list-box" style="max-height:280px;overflow-y:auto;"></div>
                     </section>
+                </div>
 
+                <!-- Tab 11B: Standalone Paradigm-Shifting Geniuses & Schools -->
+                <div id="tab-geniuses" class="tab-pane">
                     <section class="hud-section">
-                        <h3>Paradigm-Shifting Geniuses & Schools</h3>
-                        <div id="geniuses-list-box" style="max-height:190px;overflow-y:auto;"></div>
+                        <div style="display:flex;justify-content:space-between;align-items:center;gap:6px;margin-bottom:6px;">
+                            <h3 style="margin:0;">Paradigm-Shifting Geniuses &amp; Schools</h3>
+                            <button id="btn-open-paradigm-tree" class="btn-ctrl"
+                                style="font-size:9px;padding:2px 7px;white-space:nowrap;">
+                                Paradigm Tree ⤢
+                            </button>
+                        </div>
+                        <div id="geniuses-stats-strip" style="font-size:9.2px;color:#cbd5e1;margin-bottom:6px;">
+                            Active Thinkers: 0 | Published Breakthroughs: 0 | Persistent Schools: 0
+                        </div>
+                        <div style="display:flex;flex-wrap:wrap;gap:4px;margin-bottom:7px;">
+                            <select id="genius-filter-select" class="state-select" style="margin-bottom:0;font-size:10px;padding:3px 6px;">
+                                <option value="all">Show All Thinkers &amp; Promoted Justices</option>
+                                <option value="formulating">Formulating Works Only</option>
+                                <option value="published">Published Breakthroughs Only</option>
+                                <option value="judicial">Promoted Judicial Thinkers Only</option>
+                                <option value="schools">Persistent Schools of Thought</option>
+                            </select>
+                        </div>
+                        <div id="geniuses-list-box" style="max-height:540px;overflow-y:auto;display:flex;flex-direction:column;gap:6px;"></div>
                     </section>
                 </div>
 
@@ -1138,6 +1156,15 @@
                             <input type="checkbox" id="toggle-save-console-logs">
                             <span>Console Logs on Save (Browser + Server)</span>
                         </label>
+                        <div id="world-upload-progress-wrap" style="display:none;margin-bottom:6px;background:#090e17;border:1px solid #1e293b;border-radius:5px;padding:5px 7px;">
+                            <div style="display:flex;justify-content:space-between;align-items:center;font-size:9.5px;color:#cbd5e1;margin-bottom:3px;">
+                                <span id="world-upload-stage">Uploading .simworld…</span>
+                                <b id="world-upload-pct" style="color:#38bdf8;font-family:Consolas,monospace;">0%</b>
+                            </div>
+                            <div style="height:6px;background:#0f172a;border-radius:3px;overflow:hidden;border:1px solid #1e293b;">
+                                <div id="world-upload-fill" style="width:0%;height:100%;background:linear-gradient(90deg,#38bdf8,#34d399);transition:width 0.12s ease;"></div>
+                            </div>
+                        </div>
                         <div id="world-status-msg" style="font-size:10px;color:#34d399;margin-bottom:6px;"></div>
                         <div style="font-size:10px;color:#8fa2bd;font-weight:700;margin-bottom:4px;">Saved Worlds &
                             Milestone Checkpoints</div>
@@ -1282,6 +1309,76 @@
 
             </div>
         </aside>
+    </div>
+
+    <!-- Fullscreen Toggleable Paradigm-Shifting Treatise Tree Modal (100% Offline) -->
+    <div id="paradigm-tree-modal" class="fullscreen-modal" style="display:none;" role="dialog" aria-modal="true" aria-label="Paradigm-Shifting Treatise Tree">
+        <div class="ptree-header">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                <h2 style="margin:0;font-size:15px;color:#f8fafc;letter-spacing:0.3px;">Intellectual Lineage &amp; Paradigm-Shift Tree</h2>
+                <span id="ptree-stats-badge" class="badge-pill badge-purple" style="font-size:10px;">0 Treatises · 0 Links</span>
+            </div>
+            <div class="ptree-controls">
+                <label class="ptree-toggle"><input type="checkbox" id="ptree-edge-influence" checked> <span style="color:#38bdf8;">— Influence</span></label>
+                <label class="ptree-toggle"><input type="checkbox" id="ptree-edge-synthesis" checked> <span style="color:#a78bfa;">╌ Synthesis</span></label>
+                <label class="ptree-toggle"><input type="checkbox" id="ptree-edge-rupture" checked> <span style="color:#fb7185;">— Rupture</span></label>
+                <select id="ptree-domain-filter" class="ptree-select">
+                    <option value="all">All Domains</option>
+                </select>
+                <button id="ptree-reset-view" class="btn-ctrl" style="font-size:10px;padding:3px 8px;">Reset View</button>
+                <button id="ptree-refresh-btn" class="btn-ctrl" style="font-size:10px;padding:3px 8px;">Refresh</button>
+                <button id="btn-close-paradigm-tree" class="btn-ctrl" style="font-size:11px;padding:3px 10px;border-color:#fb7185;color:#fecdd3;">✕ Close</button>
+            </div>
+        </div>
+        <div class="ptree-body">
+            <div class="ptree-canvas-wrap">
+                <canvas id="paradigm-tree-canvas"></canvas>
+                <div class="ptree-hint">Drag to pan · Scroll to zoom · Click any treatise node to inspect · Esc to close</div>
+            </div>
+            <aside id="ptree-inspector" class="ptree-inspector">
+                <div style="color:#64748b;font-size:11px;line-height:1.5;">
+                    Select any treatise node on the timeline to inspect its thesis, corpus source, world effects, adopting/resisting organizations, and incoming/outgoing intellectual links.
+                </div>
+            </aside>
+        </div>
+    </div>
+
+    <!-- Fullscreen Toggleable True Branching Technology Tree Modal (100% Offline, SSOT: /api/tech_dag) -->
+    <div id="tech-tree-modal" class="fullscreen-modal" style="display:none;" role="dialog" aria-modal="true" aria-label="Combinatorial Technology Tree">
+        <div class="ptree-header">
+            <div style="display:flex;align-items:center;gap:10px;min-width:0;">
+                <h2 style="margin:0;font-size:15px;color:#f8fafc;letter-spacing:0.3px;">Combinatorial Technology Tree (Trunk → Limbs → Doctrine Forks)</h2>
+                <span id="ttree-stats-badge" class="badge-pill badge-green" style="font-size:10px;">0 / 206 Unlocked</span>
+            </div>
+            <div class="ptree-controls">
+                <label class="ptree-toggle"><input type="checkbox" id="ttree-show-limbs" checked> <span style="color:#34d399;">— Branch Limbs</span></label>
+                <label class="ptree-toggle"><input type="checkbox" id="ttree-show-bridges" checked> <span style="color:#c084fc;">╌ Principle Bridges</span></label>
+                <label class="ptree-toggle"><input type="checkbox" id="ttree-show-forks" checked> <span style="color:#fbbf24;">◆ Doctrine Forks</span></label>
+                <label class="ptree-toggle"><input type="checkbox" id="ttree-show-heat"> <span style="color:#fb7185;">● Bottleneck Heat</span></label>
+                <select id="ttree-branch-filter" class="ptree-select">
+                    <option value="all">All Branches</option>
+                    <option value="energy">Energy</option>
+                    <option value="bio">Bio</option>
+                    <option value="comp">Computing</option>
+                    <option value="mats">Materials</option>
+                    <option value="space">Space</option>
+                </select>
+                <button id="ttree-reset-view" class="btn-ctrl" style="font-size:10px;padding:3px 8px;">Reset View</button>
+                <button id="ttree-refresh-btn" class="btn-ctrl" style="font-size:10px;padding:3px 8px;">Refresh</button>
+                <button id="btn-close-tech-tree" class="btn-ctrl" style="font-size:11px;padding:3px 10px;border-color:#fb7185;color:#fecdd3;">✕ Close</button>
+            </div>
+        </div>
+        <div class="ptree-body">
+            <div class="ptree-canvas-wrap">
+                <canvas id="tech-tree-canvas"></canvas>
+                <div class="ptree-hint">◆ Principle · ● Artifact · Drag to pan · Scroll to zoom · Click any node to inspect · Esc to close</div>
+            </div>
+            <aside id="ttree-inspector" class="ptree-inspector">
+                <div style="color:#64748b;font-size:11px;line-height:1.5;">
+                    Select any technology node on the tree to inspect its prerequisite limbs, downstream unlocks, absorption maturity (N1), doctrine fork (N2), reliability (N3), stranded-capital displacement (N4), and dual-use risk (N5).
+                </div>
+            </aside>
+        </div>
     </div>
 
     <!-- Scripts (100% Offline / Local) -->

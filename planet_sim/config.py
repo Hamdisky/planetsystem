@@ -99,55 +99,141 @@ SDT_THETA_S      = 1.00       # Weight of state fiscal distress in PSI
 SDT_PSI_DECAY    = 0.025      # Natural social tension dissipation rate
 
 # =============================================================================
-# Civilization Milestones
+# Civilization Milestones — Disciplined Kardashev-0 / 1 / 2 Scale (Batch 17)
+# Continuous Sagan float K(t) = (log10(P_eff) - 6) / 10 drives sub-milestones.
+# Legacy keys (satellites, space_elevator, kardashev_1, ecumenopolis, dyson_swarm)
+# are preserved verbatim for checkpoint & narrator backwards compatibility.
 # =============================================================================
 MILESTONES = {
+    # --- Kardashev-0 (Planetary Sub-Scale: K < 1.00) ---
+    'k0_agrarian': {
+        'id': 'k0_agrarian',
+        'kardashev_class': 'Kardashev-0',
+        'kardashev_min': 0.15,
+        'label': 'K-0.15 · Agrarian & Thermal Base',
+        'tech_tier': 0.06,
+        'pop_req': 50.0,
+        'max_instab': 0.90,
+        'min_habit': 0.0,
+        'desc': 'Sustained fire, kilns, and agricultural food surpluses anchor permanent domes.'
+    },
+    'k0_industrial': {
+        'id': 'k0_industrial',
+        'kardashev_class': 'Kardashev-0',
+        'kardashev_min': 0.45,
+        'label': 'K-0.45 · Industrial Grid & Electrification',
+        'tech_tier': 0.45,
+        'pop_req': 2.5e5,
+        'max_instab': 0.65,
+        'min_habit': 0.10,
+        'desc': 'Steam/combustion power cycles transition into continental electrical grids.'
+    },
     'satellites': {
         'id': 'satellites',
-        'label': 'Orbital Satellite Constellation',
-        'tech_tier': 1.20,
-        'pop_req': 5.0e7,
-        'max_instab': 0.45,
-        'min_habit': 0.25,
-        'desc': 'Low-orbit comms and remote sensing satellites deployed.'
+        'kardashev_class': 'Kardashev-0',
+        'kardashev_min': 0.70,
+        'label': 'K-0.70 · Orbital Satellite Constellation',
+        'tech_tier': 1.10,
+        'pop_req': 1.0e7,
+        'max_instab': 0.50,
+        'min_habit': 0.20,
+        'desc': 'Global computing, comms, and low-orbit remote sensing satellites deployed.'
     },
     'space_elevator': {
         'id': 'space_elevator',
-        'label': 'Equatorial Space Elevator',
-        'tech_tier': 2.00,
-        'pop_req': 5.0e8,
-        'max_instab': 0.35,
-        'min_habit': 0.50,
-        'desc': 'Carbon nanotube tether anchoring planetary surface to geosynchronous orbit.'
+        'kardashev_class': 'Kardashev-0',
+        'kardashev_min': 0.85,
+        'label': 'K-0.85 · High-Orbit Infrastructure & Elevator',
+        'tech_tier': 1.85,
+        'pop_req': 1.0e8,
+        'max_instab': 0.42,
+        'min_habit': 0.35,
+        'desc': 'Carbon-nanotube tether or reusable megastack anchoring surface-to-orbit logistics.'
     },
+    # --- Kardashev-1 (Planetary Scale: 1.00 <= K < 2.00) ---
     'kardashev_1': {
         'id': 'kardashev_1',
-        'label': 'Kardashev Type I Civilization',
-        'tech_tier': 2.60,
+        'kardashev_class': 'Kardashev-1',
+        'kardashev_min': 1.00,
+        'label': 'K-1.00 · Kardashev Type I Civilization',
+        'tech_tier': 2.40,
+        'pop_req': 1.0e9,
+        'max_instab': 0.38,
+        'min_habit': 0.50,
+        'requires': ['satellites'],
+        'desc': 'Planetary civilization harnesses full 10^16 W planetary energy budget.'
+    },
+    'k1_cislunar': {
+        'id': 'k1_cislunar',
+        'kardashev_class': 'Kardashev-1',
+        'kardashev_min': 1.25,
+        'label': 'K-1.25 · Fusion & Cis-Lunar Economy',
+        'tech_tier': 3.20,
         'pop_req': 1.5e10,
-        'max_instab': 0.28,
-        'min_habit': 0.70,
-        'requires': ['satellites', 'space_elevator'],
-        'desc': 'Planetary civilization harnesses 100% of available planetary energy flux.'
+        'max_instab': 0.36,
+        'min_habit': 0.60,
+        'requires': ['kardashev_1'],
+        'desc': 'Controlled fusion and orbital solar depots power a multi-body cis-lunar economy.'
     },
     'ecumenopolis': {
         'id': 'ecumenopolis',
-        'label': 'Planetary Ecumenopolis',
-        'tech_tier': 3.20,
-        'pop_req': 5.0e11,
-        'max_instab': 0.35,
-        'min_habit': 0.70,
-        'requires': ['kardashev_1', 'satellites', 'space_elevator'],
-        'desc': 'A world-spanning 500B+ cityscape merging all settlements into unified planetary districts.'
+        'kardashev_class': 'Kardashev-1',
+        'kardashev_min': 1.45,
+        'label': 'K-1.45 · Planetary Ecumenopolis & Rings',
+        'tech_tier': 4.00,
+        'pop_req': 2.5e11,
+        'max_instab': 0.38,
+        'min_habit': 0.65,
+        'requires': ['kardashev_1', 'space_elevator'],
+        'desc': 'World-spanning arcology districts linked by active-support orbital rings.'
     },
+    'k1_interplanetary': {
+        'id': 'k1_interplanetary',
+        'kardashev_class': 'Kardashev-1',
+        'kardashev_min': 1.70,
+        'label': 'K-1.70 · Interplanetary Commonwealth',
+        'tech_tier': 4.80,
+        'pop_req': 6.0e11,
+        'max_instab': 0.38,
+        'min_habit': 0.68,
+        'requires': ['ecumenopolis'],
+        'desc': 'Fusion-torch corridors and asteroid megahabitats unify the entire star system.'
+    },
+    # --- Kardashev-2 (Stellar Scale: K >= 2.00) ---
     'dyson_swarm': {
         'id': 'dyson_swarm',
-        'label': 'Stellar Dyson Swarm Node',
-        'tech_tier': 3.80,
+        'kardashev_class': 'Kardashev-2',
+        'kardashev_min': 2.00,
+        'label': 'K-2.00 · Kardashev Type II — Dyson Swarm',
+        'tech_tier': 5.50,
+        'pop_req': 1.0e12,
+        'max_instab': 0.40,
+        'min_habit': 0.70,
+        'requires': ['kardashev_1'],
+        'desc': 'Full stellar luminosity (10^26 W) captured by orbital Dyson Swarm collectors.'
+    },
+    'k2_matrioshka': {
+        'id': 'k2_matrioshka',
+        'kardashev_class': 'Kardashev-2',
+        'kardashev_min': 2.25,
+        'label': 'K-2.25 · Matrioshka & Stellar Lifting',
+        'tech_tier': 6.20,
+        'pop_req': 1.2e12,
+        'max_instab': 0.42,
+        'min_habit': 0.70,
+        'requires': ['dyson_swarm'],
+        'desc': 'Concentric waste-heat shells and magnetic stellar lifting harvest the host star directly.'
+    },
+    'k2_trans_stellar': {
+        'id': 'k2_trans_stellar',
+        'kardashev_class': 'Kardashev-2',
+        'kardashev_min': 2.55,
+        'label': 'K-2.55 · Trans-Stellar Engineering',
+        'tech_tier': 7.00,
         'pop_req': 1.5e12,
-        'max_instab': 0.35,
-        'min_habit': 0.72,
-        'requires': ['ecumenopolis', 'kardashev_1'],
-        'desc': 'Stellar collector arrays sustaining trillion-scale planetary arcologies and deep-space megaprojects.'
-    }
+        'max_instab': 0.45,
+        'min_habit': 0.70,
+        'requires': ['k2_matrioshka'],
+        'desc': 'Kugelblitz reactors, ringworld sectors, and Shkadov thrusters command stellar-scale mass.'
+    },
 }
